@@ -33,7 +33,7 @@ Insights：Rage clicks / **Dead clicks** / Excessive scrolling / **Quick backs**
 
 - 列表按 `Entry / Exit / Duration / Clicks / Pages / User ID` 快速筛选可疑会话：**时长极短 + 点击多 + 页面多 = 卡壳**；**时长长 + 点击多 = 最丰富的行为样本**
 - 打开回放 → `Event timeline` 打开事件时间线，按页面分组读事件，重建用户行为链
-- **工具提示**：Clarity SPA 偶发交互失效（卡片/按钮点击全部无响应，但页面仍渲染）。先 `tab.reload()` 刷新，再点击即可恢复——不要误判为页面结构变化
+- **工具提示**：Clarity SPA 偶发交互失效（卡片/按钮点击全部无响应，但页面仍渲染）。先 `tab.reload()` 刷新，再点击即可恢复——不要误判为页面结构变化。**止损线**：reload + dispatch click + 坐标点击累计 2 次尝试仍打不开 Event timeline 就停手，记录会话 ID（用户 ID/时长/点击/页面/入口出口）标注「待人工查看」——2026-11-27~12-01 该播放器曾连续四轮无法自动化打开，属平台侧问题，不要继续消耗巡检时间
 
 ### 4. 代码验证
 
@@ -95,6 +95,7 @@ Insights：Rage clicks / **Dead clicks** / Excessive scrolling / **Quick backs**
 | Smart events 的 Login 数为 0，但存在带交互的 /my/dashboard 会话 | Login 事件绑定在「点击登录元素」而非真实鉴权成功，指标不可信 | 以「/my/dashboard 或 /my/edit 出现带点击的会话」作为登录成功的真实信号 |
 | 同地区 + 同浏览器 + 时长高度一致的批量直链 /play，全部 0 点击 | 可执行 JS 的爬虫/AI 链接预览，不是真实用户 | 按时长分布与地区一致性识别；统计落地转化时剔除 |
 | 同一短链来源（t.co 等）多个会话长停留 0 点击 | 社交访客认真读但无下一步动作，或挂后台 | 用 GA4 按 source 拆分对比；回放确认是否挂后台 |
+| 单会话点击密度极高（约 14 点击/页）并触发 Rage clicks | 某页面的按钮/卡片反复点不动或反馈缺失 | 用 Rage clicks 卡片内「Set as filter and go to recordings」直接定位会话；按入口/出口缩小页面范围，优先查图标按钮密集的列表页 |
 | 同一 URL 反复出现且无点击 | 移动端返回键/手势后退 | 无 click 事件 + 相邻 Page visit 成对出现 |
 | 时长 ≤1s + 0 点击 + 1 页面 | **可执行 JS 的爬虫/链接预览**（Clarity 未必标为 bot），或极快 bounce | 看入口 URL 是否分散、是否有 referrer；占比高时先剔除再算转化率 |
 | 登录成功后访问 /my/dashboard 被弹回首页 | ① 登录入口（Header/Pricing 免费档）的 `/sign-in` 不带 `redirect`，回退首页是确定行为；② 登录成功 `router.push` + `router.refresh` 同 tick 连调，session atom 尚有 10ms 延迟投递，客户端守卫可能把人推回登录页（#35，已修） | 看登录入口 href 有没有 `redirect`；无点击的 Page visit 才是程序跳转。已改为整页跳转 + 默认落地 `/my/dashboard`，复现时确认是否仍出现 |
@@ -120,6 +121,7 @@ Insights：Rage clicks / **Dead clicks** / Excessive scrolling / **Quick backs**
 | 2026-11-27 | 23→29 / 22→28 | 3.30→4.03 | 21.7%→20.7% | 34.8%→34.5% | 3.9→2.5 s | **540 ms（poor）** | 0.11→0.088 | 移动端占比 ~30%；INP 连续两轮 poor；JS 错误无新增；首次出现编辑器会话 |
 | 2026-11-28 | 31 / 30 | 3.35 | 12.9%（4） | 22.6%（7） | 3.9 s | **190 ms（good）** | 0.24 | JS 错误归零；INP 恢复、CLS 恶化；新来源 t.co（X/Twitter）；33 bot 会话被排除 |
 | 2026-11-30 | 24 / 23 | **1.83** | 4.17%（1） | 8.33%（2） | 无数据 | 无数据 | 无数据 | 爬虫直链成会话主力（29 bot 被排除 + 约 10 个 JS 爬虫会话），真实用户个位数；性能卡片无数据 |
+| 2026-12-01 | 34 / 32 | 1.94 | 8.82%（3） | 17.65%（6） | 3.3 s | 100 ms | 0 | **首次愤怒点击（1 会话）**；38 bot 被排除；性能 4 pageviews（LCP 3.3s 唯一待改进） |
 
 判读注意：quick back 的绝对数随流量增长而增加是正常的；关注其**构成**（坏链 vs 主动抽样浏览）而不是只看百分比。2026-11-25 起流量以桌面 Chrome/Edge + 搜索引擎（bing/google）为主。
 
@@ -137,3 +139,4 @@ Insights：Rage clicks / **Dead clicks** / Excessive scrolling / **Quick backs**
 - **2026-11-30**：24 会话 / 23 用户，**爬虫直链成为会话主力**（29 bot 被排除 + 约 10 个 US 直链 /play 的 JS 爬虫会话，真实用户个位数）。会话指标全面"变好"（死点击 4.17%、quick back 8.33%）实为分母被 0 点击会话撑大的失真；pages/会话 1.83、活跃 14 秒同样被拉低。#33 建议建「排除直链短会话」segment；#32 性能卡片无数据，改为 Lighthouse/PSI 做回归。#39 t.co 无新增（推文引流窗口已过），重申发推直链作品页。7fk67n 登录链路仍待人工验证（播放器连续三轮无法自动化打开）。**同日修正 #31 根因**：公开 CTA 均为原生 Next `Link`，无遮挡层，「水合前点击被吞」不成立；「连点 2–3 次」的真实机制是匿名点「开始创作」进入客户端守卫的 `/my/dashboard`（先渲染「加载中...」再拉 session、再客户端跳登录）+ 全站无导航反馈。已改为 middleware 无 cookie 直接 307 到 `/sign-in?redirect=...`，并加全局导航进度条与 CTA active 态；静态进度条确认只读，不作缺陷。
 - **2026-11-30（#37 复查）**：用浏览器自动化在线上实操 `/play/zhumadian-exorcist`：高频点击推进剧情 50+ 步、切换 BGM、复制分享链接、打开评论弹窗、操作 Google One-Tap 与评论输入框，**未复现任何 JS 错误**（与会话窗口内零新增一致）。代码侧确认：应用 chunk 全部同源不会被抹堆栈；该页独有的跨域可执行脚本为 unpkg 的 awesome-comment/awesome-auth ESM、Google 登录 GIS、Turnstile，以及全站的 GA4 与 Clarity（`scripts.clarity.ms/0.8.79-beta/clarity.js` 为 beta 包）；小游戏节点在该作品里均未配置 url，实际不渲染。结论：原有 3 个错误最可能来自第三方脚本自身或浏览器扩展，无法稳定复现。已上线 GA4 `client_error` 自建上报（含 window error / unhandledrejection / React 边界 / 评论与小游戏 catch），后续再出现时按上面的「自建前端错误上报」一节读 message 与来源。
 - **2026-11-30（#38 修复）**：代码与本地 390×844 实测确认移动端编辑器此前没有布局——侧栏 288px + AI 面板 320px 默认全开，编辑区宽度归零；ChatPanel 无关闭按钮；新建作品后自动打开的导入器遮罩点击不关闭；工具栏目标 26–30px；流程图画布高度为 0。已改为面板默认关闭 + 抽屉覆盖 + 遮罩/关闭按钮、触控目标 ≥40px、编辑器骨架（SSR 可见）、导入器遮罩可关闭，并把 MDEditor 等非首屏依赖移出首屏包（初始 JS ≈2.65MB → ≈1.69MB）。原始「9 分钟 0 点击」维持「挂后台」判断。下一轮巡检复核 `/my/edit` 死点击与会话时长后再关闭 #38。
+- **2026-12-01**：34 会话 / 32 用户（38 bot 被排除，爬虫活动继续增强）。**首次出现 Rage clicks**（2.94%，1 会话），用「Rage clicks 卡片内 Set as filter」定位到 1xx0rhb（Japan / Google 来源 / 9:08 / **70 点击 5 页面**，入口 /games 出口 /skills）——点击密度约 14 次/页，指向某页按钮/卡片反复点不动，需人工看时间线（播放器连续四轮不可自动化）→ #31。性能 4 pageviews：综合 86、INP 100ms、CLS 0，仅 LCP 3.3s 待改进 → #32。新直链作品 /play/-7277（2 pageviews）→ #33。t.co 的 3 个会话即将滚出窗口。
