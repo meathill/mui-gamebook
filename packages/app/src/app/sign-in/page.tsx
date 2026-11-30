@@ -2,14 +2,13 @@
 
 import { useRef, useState } from 'react';
 import { authClient } from '@/lib/auth-client';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { trackLogin } from '@mui-gamebook/site-common/utils';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { OTPField, OTPFieldInput } from '@/components/ui/otp-field';
-import { getSafeRedirect } from '@/lib/sign-in-redirect';
+import { redirectAfterSignIn } from '@/lib/sign-in-redirect';
 
 type Step = 'email' | 'otp';
 /** root 的应急密码登录（服务端只放行 NEXT_PUBLIC_ROOT_USER_EMAIL 对应邮箱） */
@@ -27,7 +26,6 @@ export default function SignInPage() {
   const [loading, setLoading] = useState(false);
   // 填满自动提交与手动按钮可能并发，用 ref 防重复请求
   const verifying = useRef(false);
-  const router = useRouter();
   const t = useTranslations('auth');
 
   async function sendOtp() {
@@ -69,8 +67,7 @@ export default function SignInPage() {
       } else {
         // OTP 无法在发送前区分注册/登录，统一按登录事件上报
         trackLogin();
-        router.push(getSafeRedirect(window.location.search));
-        router.refresh();
+        redirectAfterSignIn(window.location.search);
       }
     } catch (err) {
       setError(t('unknownError') + ' ' + (err as Error).message);
@@ -103,8 +100,7 @@ export default function SignInPage() {
         setError(signInError.message || t('signInError'));
       } else {
         trackLogin();
-        router.push(getSafeRedirect(window.location.search));
-        router.refresh();
+        redirectAfterSignIn(window.location.search);
       }
     } catch (err) {
       setError(t('unknownError') + ' ' + (err as Error).message);

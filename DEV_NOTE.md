@@ -143,6 +143,12 @@
 - 修法：① `/my/*` 无 session cookie 时由 `src/lib/my-auth-guard.ts` + `middleware.ts` 在边缘直接 307 到登录页（带 redirect 回跳）。cookie 只做**存在性**判断，真正的鉴权仍归 API 与 `(my)/my/layout.tsx`，名称失配只退回原客户端跳转（fail-open）；② `components/navigation-progress.tsx` 全局监听站内链接点击，顶部 2px 进度条直到 pathname 变化，兜底 10s 超时；③ CTA 加 `active:` 态，水合前后都有按压反馈。
 - 教训：**客户端 auth 门禁会把静态落地页的主 CTA 变成多 RTT 的「假死」**。凡是「公开页面 → 需要登录的页面」的跳转，优先在 middleware/服务端判断并 307，不要依赖客户端 `useEffect` + router。静态展示控件（进度条/属性条）按约定保持只读，Clarity 对它们的 dead click 属误判，不要为指标给它加交互。
 
+### 登录后跳转与默认落地页（2026-11-30，issue #35）
+
+- **认证状态变化后用整页跳转，不要 `router.push` + `router.refresh`**。better-auth 登录成功后把 session 信号 `setTimeout(…, 10)` 延迟投递，共享 session atom 在那一瞬间仍是匿名态；同 tick 再调 `refresh()` 刷新的是推送前的路由。两者叠加会让 `(my)/my/layout` 的客户端守卫拿着旧 atom 把人推回登录页。`sign-in/page.tsx` 现在统一走 `redirectAfterSignIn()`（`lib/sign-in-redirect.ts`，内部 `window.location.replace`）：新文档才会重新拉 session，且登录页不留在历史里。
+- `/sign-in` 没有 `redirect` 参数时默认落到 `/my/dashboard`（`DEFAULT_SIGN_IN_REDIRECT`）。Header「登录」和 Pricing 免费档都是裸 `/sign-in`，回退首页会让「登录完发现什么都没发生」；回跳参数只接受站内相对路径，且必须拒绝含 `\` 的值（`/\evil.com` 会被浏览器归一化成 `//evil.com`）。
+- 排查这类问题时先分清两件事：**回跳参数丢没丢**（确定性，看登录入口的 href）和**session 读没读到**（竞态，看 atom 与 cookie）。#31 的中间件只在「完全没有 cookie」时 307，cookie 存在但 session 拉取失败仍是客户端守卫的职责。
+
 ### UI 框架演进
 
 **Radix UI 引入**

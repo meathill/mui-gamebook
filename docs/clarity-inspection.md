@@ -96,7 +96,7 @@ Insights：Rage clicks / **Dead clicks** / Excessive scrolling / **Quick backs**
 | 同一短链来源（t.co 等）多个会话长停留 0 点击 | 社交访客认真读但无下一步动作，或挂后台 | 用 GA4 按 source 拆分对比；回放确认是否挂后台 |
 | 同一 URL 反复出现且无点击 | 移动端返回键/手势后退 | 无 click 事件 + 相邻 Page visit 成对出现 |
 | 时长 ≤1s + 0 点击 + 1 页面 | **可执行 JS 的爬虫/链接预览**（Clarity 未必标为 bot），或极快 bounce | 看入口 URL 是否分散、是否有 referrer；占比高时先剔除再算转化率 |
-| 登录成功后访问 /my/dashboard 被弹回首页 | 会话态竞态（useSession 缓存未失效）或路由竞态，机制待复现（#35） | 按 issue 复现步骤验证；留意是否有点击事件（无点击 = 程序跳转） |
+| 登录成功后访问 /my/dashboard 被弹回首页 | ① 登录入口（Header/Pricing 免费档）的 `/sign-in` 不带 `redirect`，回退首页是确定行为；② 登录成功 `router.push` + `router.refresh` 同 tick 连调，session atom 尚有 10ms 延迟投递，客户端守卫可能把人推回登录页（#35，已修） | 看登录入口 href 有没有 `redirect`；无点击的 Page visit 才是程序跳转。已改为整页跳转 + 默认落地 `/my/dashboard`，复现时确认是否仍出现 |
 | JavaScript errors 卡片显示 100% script error | 跨域脚本抛错且无 CORS 头，浏览器不提供堆栈 | 点卡片内「Recordings」按钮过滤出对应会话，看错误所在页面；长期方案是自建 `window.onerror` 上报 |
 
 **定位 JS 错误会话的快捷方式**：JavaScript errors 卡片 → 卡片内 `Recordings` 按钮 → 会话列表被过滤（URL 带 `ScriptErrorText` 参数）→ 打开会话看 Event timeline 的按页面事件分组（如 `Visited: /play/xxx  01:11  Events: 16 Click / 3 JavaScript error`），可精确定位到出错页面与时间窗。

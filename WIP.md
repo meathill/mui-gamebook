@@ -12,6 +12,17 @@
 - [x] 更新 docs/clarity-inspection.md、DEV_NOTE.md
 - [ ] 下一轮巡检复核「连点 2–3 次」是否消失，然后关闭 #31 并清理本节
 
+## 登录后回跳与 dashboard 被弹回（issue #35）
+
+背景：Clarity 回放 1fzjqy4（UAE / Edge PC）OTP 登录后始终进不了控制面板。核对代码确认两段机制：① Header「登录」`href="/sign-in"` 不带 `redirect`，`getSafeRedirect` 回退 `/`，登录成功必然回首页；② 登录成功同 tick 连调 `router.push` + `router.refresh`，而 better-auth 的 session 信号延迟 10ms 投递，`(my)/my/layout` 客户端守卫可能拿旧匿名 atom 把人推回登录页。11-30 上线的 #31 中间件只覆盖「无 cookie」，不覆盖这一层。
+
+- [x] `sign-in-redirect.ts`：默认落地页改 `/my/dashboard`，新增 `redirectAfterSignIn`（整页 `location.replace`），拒绝含 `\` 的 redirect
+- [x] `sign-in/page.tsx`：OTP 与 root 密码成功分支改整页跳转，移除 push + refresh
+- [x] 更新 getSafeRedirect 用例 + 新增 sign-in 页面用例（断言不再走客户端路由）
+- [x] 本地冒烟 / test / typecheck / build
+- [ ] 线上部署冒烟 + 真实 OTP 登录验收
+- [ ] Clarity 复核「登录 → 开始创作 → 回首页」链路消失后关闭 #35
+
 ## OTP 登录 + 用户封禁 + NSFW 发布审查
 
 背景：发现用户创建 NSFW 内容。用邮箱 OTP 替换密码登录（邮箱可达 = 可封禁锚点），补用户封禁能力，发布动作加内容审查。决策：OTP 完全替换密码但 root 保留密码后门；管理员手动上架跳过审查；图片 vision 审查/举报功能/一次性邮箱域名黑名单列为后续 TODO。
