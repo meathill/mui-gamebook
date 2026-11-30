@@ -103,7 +103,7 @@ Insights：Rage clicks / **Dead clicks** / Excessive scrolling / **Quick backs**
 
 **自建前端错误上报（2026-11 起，issue #37）**：页面已通过 `components/error-reporter.tsx` 监听 `window.onerror` / `unhandledrejection`，React 错误边界与小游戏/评论区 catch 也接入同一函数，统一发 GA4 `client_error` 事件。
 
-- 查询：GA4 → 报告 → 实时（或事件报告）筛 `client_error`；参数 `error_type`（window/unhandledrejection/react/caught）、`error_message`、`error_source`、`error_context`、`page_path` 需先在「管理 > 自定义定义」注册为自定义维度才能在常规报告里分组。
+- 查询：GA4 → 报告 → 实时（或事件报告）筛 `client_error`；参数 `error_type`（window/unhandledrejection/react/caught）、`error_message`、`error_source`、`error_context` 已在「管理 > 数据显示 > 自定义设置」（2026-11-30 注册，24–48h 生效）中登记为自定义维度，可直接在常规报告里分组；新增参数时同样要先登记。
 - 判读：`error_source` 为空 + message 为 `Script error.` → 仍是跨域无 CORS 的第三方脚本（GA4、Clarity、unpkg 模块、Turnstile、Google 登录）；`error_type=caught` + `error_context=comment-init` → 评论区模块加载/初始化失败（unpkg/CDN/授权）；`error_context=minigame-load` → 小游戏代码加载或执行失败。
 - 上报器有会话去重（同签名只报一次）与每会话 10 条上限；不要用它统计错误总量，只用它定位来源与 message。
 

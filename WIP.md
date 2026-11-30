@@ -10,7 +10,7 @@
 - [x] 测试：`site-common/tests/ga-events.test.ts`、`app/tests/components/error-reporter.test.tsx`
 - [x] 文档：DEV_NOTE「统计与埋点」、docs/clarity-inspection.md、本节
 - [x] 部署完成（2026-11-30），线上验证上报链路：dataLayer 收到 client_error、GA4 收集请求确认；受控 smoke test 已记录在 #37
-- [ ] GA4 后台注册自定义维度（error_type/error_message/error_source/error_context）——需要用户手动操作
+- [x] GA4 后台注册自定义维度（error_type/error_message/error_source/error_context，muistory 属性「自定义设置」）
 - [ ] 观察一周：无新增 script error 则关闭 #37；再出现时按 GA4 `client_error` 的 message/source 定位
 
 ## 死点击治理（issue #31）
