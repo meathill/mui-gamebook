@@ -19,6 +19,8 @@ import { AI_PROVIDER_LABELS, useAiPermissions } from '@/lib/editor/useAiPermissi
 import { MAX_CHAT_IMAGES } from '@/lib/editor/chat-declarations';
 import type { EditorToolBatchResult } from '@/lib/editor/chatFunctionHandlers';
 import { isImeComposing } from '@/lib/keyboard';
+import { cn } from '@/lib';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { FunctionCall, Message, useChatbot } from './useChatbot';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -51,6 +53,7 @@ export default function ChatPanel({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const isMobile = useIsMobile();
 
   // 待发送的参考图（已上传到 R2 的 URL，≤MAX_CHAT_IMAGES）
   const [pendingImages, setPendingImages] = useState<string[]>([]);
@@ -163,7 +166,27 @@ export default function ChatPanel({
   if (!isOpen) return null;
 
   return (
-    <div className="editor-sidebar w-80 h-[calc(100dvh-7rem-2px)] max-h-[calc(100dvh-7rem-2px)] sticky top-28 shrink-0 flex flex-col bg-white border-l border-gray-200">
+    <div
+      className={cn(
+        'editor-sidebar shrink-0 flex flex-col bg-white border-l border-gray-200',
+        // 小屏改为右侧抽屉；桌面端保持 320px 固定列
+        isMobile
+          ? 'fixed bottom-0 right-0 top-16 z-40 w-[85vw] max-w-80 shadow-xl'
+          : 'w-80 h-[calc(100dvh-7rem-2px)] max-h-[calc(100dvh-7rem-2px)] sticky top-28',
+      )}>
+      <div className="flex items-center justify-between border-b border-gray-200 px-3 shrink-0">
+        <span className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
+          <RobotIcon className="size-4" />
+          AI 助手
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="关闭 AI 助手"
+          className="inline-flex min-h-10 min-w-10 items-center justify-center text-gray-500 active:bg-gray-100">
+          <XIcon size={18} />
+        </button>
+      </div>
       {/* Messages */}
       <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 && (
@@ -211,7 +234,7 @@ export default function ChatPanel({
                 <button
                   type="button"
                   onClick={() => setPendingImages((prev) => prev.filter((u) => u !== url))}
-                  className="absolute top-0.5 right-0.5 p-0.5 bg-black/50 text-white rounded-full hover:bg-black/70"
+                  className="absolute top-0.5 right-0.5 max-md:p-1.5 p-0.5 bg-black/50 text-white rounded-full hover:bg-black/70"
                   title="移除">
                   <XIcon className="size-3" />
                 </button>
@@ -234,7 +257,7 @@ export default function ChatPanel({
             <button
               type="button"
               onClick={clearMessages}
-              className="absolute top-1.5 right-1.5 p-1 text-gray-300 hover:text-red-400 rounded transition-colors"
+              className="absolute top-1.5 right-1.5 max-md:p-2 p-1 text-gray-300 hover:text-red-400 rounded transition-colors"
               title="清空对话">
               <TrashIcon className="size-3.5" />
             </button>
@@ -254,7 +277,7 @@ export default function ChatPanel({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading || pendingImages.length >= MAX_CHAT_IMAGES}
-              className="p-1.5 text-gray-400 hover:text-purple-600 rounded transition-colors disabled:opacity-40"
+              className="max-md:p-2.5 p-1.5 text-gray-400 hover:text-purple-600 rounded transition-colors disabled:opacity-40"
               title={`添加参考图（最多 ${MAX_CHAT_IMAGES} 张）`}>
               {uploading ? <SpinnerIcon className="size-4 animate-spin" /> : <ImageIcon className="size-4" />}
             </button>
@@ -286,14 +309,18 @@ export default function ChatPanel({
             <Button
               onClick={cancelRequest}
               variant="destructive"
-              size="icon-sm">
+              size="icon-sm"
+              className="max-md:size-10"
+              aria-label="停止生成">
               <SquareIcon className="size-3" />
             </Button>
           ) : (
             <Button
               type="submit"
               disabled={!input.trim() && pendingImages.length === 0}
-              size="icon-sm">
+              size="icon-sm"
+              className="max-md:size-10"
+              aria-label="发送">
               <PaperPlaneRightIcon className="size-3" />
             </Button>
           )}

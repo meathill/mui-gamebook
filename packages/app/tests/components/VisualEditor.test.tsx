@@ -1,5 +1,5 @@
 import { ReactFlowProvider } from '@xyflow/react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const push = vi.fn();
@@ -95,9 +95,24 @@ function renderVisualEditor(id = 'game-1') {
   );
 }
 
+/** jsdom 没有真实媒体查询：按需覆盖 matchMedia 模拟移动/桌面视口 */
+function mockViewport(isMobile: boolean) {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: isMobile && query.includes('max-width: 767px'),
+    media: query,
+    onchange: null,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+}
+
 describe('VisualEditor', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockViewport(false);
     useEditorStore.setState({
       activeTab: 'story',
       chatOpen: false,
@@ -122,21 +137,21 @@ describe('VisualEditor', () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith('/sign-in?redirect=%2F'));
   });
 
-  it('鉴权状态未知时不跳转，显示加载中', () => {
+  it('鉴权状态未知时不跳转，显示加载骨架', () => {
     (authClient.useSession as ReturnType<typeof vi.fn>).mockReturnValue({ data: null, isPending: true });
 
     renderVisualEditor();
 
-    expect(screen.getByText('加载中...')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('正在加载编辑器…');
     expect(push).not.toHaveBeenCalled();
   });
 
-  it('数据加载中时显示加载态，不渲染工具栏', () => {
+  it('数据加载中时显示加载骨架，不渲染工具栏', () => {
     (useEditorData as ReturnType<typeof vi.fn>).mockReturnValue(makeEditorData({ loading: true }));
 
     renderVisualEditor();
 
-    expect(screen.getByText('加载中...')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('正在加载编辑器…');
     expect(screen.queryByTestId('toolbar')).not.toBeInTheDocument();
   });
 
@@ -165,12 +180,12 @@ describe('VisualEditor', () => {
     expect(screen.queryByTestId('rich-editor')).not.toBeInTheDocument();
   });
 
-  it('settings tab：渲染 EditorSettingsTab', () => {
+  it('settings tab：渲染 EditorSettingsTab（懒加载）', async () => {
     useEditorStore.setState({ activeTab: 'settings' });
 
     renderVisualEditor();
 
-    expect(screen.getByTestId('settings-tab')).toBeInTheDocument();
+    expect(await screen.findByTestId('settings-tab')).toBeInTheDocument();
     expect(screen.queryByTestId('rich-editor')).not.toBeInTheDocument();
   });
 
@@ -182,23 +197,23 @@ describe('VisualEditor', () => {
     expect(toolbar.dataset.saveStatus).toBe('saved');
   });
 
-  it('showImporter 为 true 时渲染 StoryImporter', () => {
+  it('showImporter 为 true 时渲染 StoryImporter（懒加载）', async () => {
     useEditorStore.setState({ showImporter: true });
 
     renderVisualEditor();
 
-    expect(screen.getByTestId('story-importer')).toBeInTheDocument();
+    expect(await screen.findByTestId('story-importer')).toBeInTheDocument();
   });
 
-  it('新建游戏（空白模板，无场景/角色/变量）时 StoryImporter 拿不到 existingScript', () => {
+  it('新建游戏（空白模板，无场景/角色/变量）时 StoryImporter 拿不到 existingScript', async () => {
     useEditorStore.setState({ showImporter: true });
 
     renderVisualEditor();
 
-    expect(screen.getByTestId('story-importer').dataset.existingScript).toBe('');
+    expect((await screen.findByTestId('story-importer')).dataset.existingScript).toBe('');
   });
 
-  it('已有实质性剧本内容（多场景）时 StoryImporter 拿到 existingScript', () => {
+  it('已有实质性剧本内容（多场景）时 StoryImporter 拿到 existingScript', async () => {
     useEditorStore.setState({ showImporter: true });
     (useEditorData as ReturnType<typeof vi.fn>).mockReturnValue(
       makeEditorData({
@@ -215,10 +230,10 @@ describe('VisualEditor', () => {
 
     renderVisualEditor();
 
-    expect(screen.getByTestId('story-importer').dataset.existingScript).toBe('# start\n真实剧本内容');
+    expect((await screen.findByTestId('story-importer')).dataset.existingScript).toBe('# start\n真实剧本内容');
   });
 
-  it('已有实质性剧本内容（有角色）时 StoryImporter 拿到 existingScript', () => {
+  it('已有实质性剧本内容（有角色）时 StoryImporter 拿到 existingScript', async () => {
     useEditorStore.setState({ showImporter: true });
     (useEditorData as ReturnType<typeof vi.fn>).mockReturnValue(
       makeEditorData({
@@ -235,14 +250,35 @@ describe('VisualEditor', () => {
 
     renderVisualEditor();
 
-    expect(screen.getByTestId('story-importer').dataset.existingScript).toBe('# start\n真实剧本内容');
+    expect((await screen.findByTestId('story-importer')).dataset.existingScript).toBe('# start\n真实剧本内容');
   });
 
-  it('chatOpen 且游戏已加载时渲染 ChatPanel（story/flowchart tab 共用）', () => {
+  it('chatOpen 且游戏已加载时渲染 ChatPanel（story/flowchart tab 共用，懒加载）', async () => {
     useEditorStore.setState({ chatOpen: true });
 
     renderVisualEditor();
 
-    expect(screen.getByTestId('chat-panel')).toBeInTheDocument();
+    expect(await screen.findByTestId('chat-panel')).toBeInTheDocument();
+  });
+
+  it('移动端抽屉打开时渲染遮罩，点击遮罩同时关闭侧栏与 AI 面板', async () => {
+    mockViewport(true);
+    useEditorStore.setState({ chatOpen: true, leftSidebarOpen: true });
+
+    renderVisualEditor();
+
+    const backdrop = screen.getByTestId('editor-panel-backdrop');
+    fireEvent.click(backdrop);
+
+    expect(useEditorStore.getState().chatOpen).toBe(false);
+    expect(useEditorStore.getState().leftSidebarOpen).toBe(false);
+  });
+
+  it('桌面端不渲染抽屉遮罩', () => {
+    useEditorStore.setState({ chatOpen: true, leftSidebarOpen: true });
+
+    renderVisualEditor();
+
+    expect(screen.queryByTestId('editor-panel-backdrop')).not.toBeInTheDocument();
   });
 });

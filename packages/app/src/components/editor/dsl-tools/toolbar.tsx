@@ -16,7 +16,7 @@ import { DSL_TOOL_LABELS, type DslToolKind } from '@/lib/editor/dsl-tools/types'
 
 const INSERT_TOOLS: DslToolKind[] = ['dialogue', 'variable', 'conditional', 'image', 'audio', 'video', 'minigame'];
 const BUTTON_CLASS =
-  'flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm text-gray-700 hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 disabled:opacity-30';
+  'flex items-center gap-1.5 rounded-md px-2.5 py-2.5 text-sm text-gray-700 hover:bg-gray-200 active:bg-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 disabled:opacity-30 sm:py-2';
 
 export default function DslToolbar({
   onOpen,

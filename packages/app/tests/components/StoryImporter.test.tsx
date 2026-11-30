@@ -124,6 +124,20 @@ describe('StoryImporter', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('点击背景遮罩关闭弹窗，点击内容区不关闭', () => {
+    const onClose = vi.fn();
+    render(<StoryImporter {...baseProps({ onClose })} />);
+
+    const dialog = screen.getByRole('dialog');
+    // 内容区点击不应冒泡关闭
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+
+    // 遮罩是 dialog 的父节点
+    fireEvent.click(dialog.parentElement as HTMLElement);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   const STORY = '我的故事：一个关于勇气与冒险的旅程，主角必须穿越迷雾森林才能找到失散的家人';
 
   it('生成前总会先做一次评估；已就绪时直接保存草稿、生成、导入并关闭', async () => {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { EditorSceneAsset, SceneNodeData } from '@/lib/editor/transformers';
-import { SpinnerIcon, SpeakerHighIcon } from '@phosphor-icons/react/dist/ssr';
+import { SpinnerIcon, SpeakerHighIcon, XIcon } from '@phosphor-icons/react/dist/ssr';
 import { useParams } from 'next/navigation';
 import type { GameState } from '@roudanio/parser/src/types';
 import { extractRuntimeState } from '@roudanio/parser/src/utils';
@@ -9,6 +9,8 @@ import { useDialog } from '@/components/Dialog';
 import { Input } from '@/components/ui/input';
 import { getPrimaryAudioUrl, setPrimaryAudioUrl, stripAudioComments } from '@/lib/editor/prose-audio';
 import { useEditorStore } from '@/lib/editor/store';
+import { cn } from '@/lib';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import AssetEditor from './AssetEditor';
 import CharacterMentionTextarea from './CharacterMentionTextarea';
 import type { AiConfig } from '@/lib/ai-prompt-builder';
@@ -30,6 +32,9 @@ export default function Inspector({
 }: InspectorProps) {
   const selectedNode = useEditorStore((s) => s.selectedNode);
   const selectedEdge = useEditorStore((s) => s.selectedEdge);
+  const setSelectedNode = useEditorStore((s) => s.setSelectedNode);
+  const setSelectedEdge = useEditorStore((s) => s.setSelectedEdge);
+  const isMobile = useIsMobile();
   const { id } = useParams();
   const [generatingTTS, setGeneratingTTS] = useState(false);
   const [generatingEdgeTTS, setGeneratingEdgeTTS] = useState(false);
@@ -106,12 +111,27 @@ export default function Inspector({
   }
 
   return (
-    <div className="w-80 h-[calc(100vh-12rem)] border-l border-gray-200 bg-white flex flex-col overflow-hidden z-20">
+    <div
+      className={cn(
+        'border-l border-gray-200 bg-white flex flex-col overflow-hidden z-20',
+        // 小屏改为右侧抽屉，避免 320px 固定面板把画布挤没
+        isMobile ? 'fixed bottom-0 right-0 top-16 z-40 w-[85vw] max-w-80 shadow-xl' : 'w-80 h-[calc(100vh-12rem)]',
+      )}>
       <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between shrink-0">
         <h2 className="font-semibold text-gray-700">属性</h2>
         <p className="text-xs text-gray-500 truncate">
           {selectedNode ? `场景：${nodeData?.label}` : `选项：${selectedEdge?.label || '未命名'}`}
         </p>
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedNode(null);
+            setSelectedEdge(null);
+          }}
+          aria-label="关闭属性面板"
+          className="md:hidden inline-flex min-h-10 min-w-10 items-center justify-center text-gray-500 active:bg-gray-100">
+          <XIcon size={18} />
+        </button>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-6">

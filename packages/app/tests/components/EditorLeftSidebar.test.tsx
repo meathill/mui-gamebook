@@ -77,4 +77,20 @@ describe('EditorLeftSidebar', () => {
 
     expect(screen.getByTestId('outline')).toBeInTheDocument();
   });
+
+  it('移动端抽屉：点击关闭按钮触发 onClose', () => {
+    const onClose = vi.fn();
+    render(
+      <EditorLeftSidebar
+        game={game}
+        gameId="g1"
+        onGameChange={vi.fn()}
+        onClose={onClose}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '关闭侧栏' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { BracketsCurlyIcon, UsersIcon, ListIcon } from '@phosphor-icons/react';
+import { BracketsCurlyIcon, UsersIcon, ListIcon, XIcon } from '@phosphor-icons/react';
 import { SidebarOutline, SidebarVariables, SidebarCharacters } from './sidebar';
+import { cn } from '@/lib';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import type { Game } from '@roudanio/parser/src/types';
 
 type SidebarTab = 'outline' | 'variables' | 'characters';
@@ -15,6 +17,8 @@ interface EditorLeftSidebarProps {
   sceneIds?: string[];
   /** 点击大纲中的场景时回调 */
   onScrollToScene?: (sceneId: string) => void;
+  /** 移动端抽屉关闭（桌面端常驻，不传） */
+  onClose?: () => void;
 }
 
 export default function EditorLeftSidebar({
@@ -23,37 +27,57 @@ export default function EditorLeftSidebar({
   onGameChange,
   sceneIds,
   onScrollToScene,
+  onClose,
 }: EditorLeftSidebarProps) {
   const [tab, setTab] = useState<SidebarTab>('outline');
+  const isMobile = useIsMobile();
 
   return (
-    <div className="editor-sidebar w-72 h-[calc(100dvh-7rem-2px)] max-h-[calc(100dvh-7rem-2px)] sticky top-28 border-r border-gray-200 bg-white flex flex-col shrink-0 overflow-hidden">
+    <div
+      className={cn(
+        'editor-sidebar border-r border-gray-200 bg-white flex flex-col shrink-0 overflow-hidden',
+        // 小屏改为覆盖在编辑区上的抽屉：桌面端 288px 固定宽会把编辑区挤到 0 宽
+        isMobile
+          ? 'fixed bottom-0 left-0 top-16 z-40 w-[85vw] max-w-80 shadow-xl'
+          : 'w-72 h-[calc(100dvh-7rem-2px)] max-h-[calc(100dvh-7rem-2px)] sticky top-28',
+      )}>
       {/* Tab 切换 */}
-      <div className="flex border-b border-gray-200 shrink-0">
-        <button
-          onClick={() => setTab('outline')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors ${
-            tab === 'outline' ? 'text-gray-900 border-b-2 border-gray-900' : 'text-gray-500 hover:text-gray-700'
-          }`}>
-          <ListIcon size={14} />
-          大纲
-        </button>
-        <button
-          onClick={() => setTab('variables')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors ${
-            tab === 'variables' ? 'text-gray-900 border-b-2 border-gray-900' : 'text-gray-500 hover:text-gray-700'
-          }`}>
-          <BracketsCurlyIcon size={14} />
-          变量
-        </button>
-        <button
-          onClick={() => setTab('characters')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors ${
-            tab === 'characters' ? 'text-gray-900 border-b-2 border-gray-900' : 'text-gray-500 hover:text-gray-700'
-          }`}>
-          <UsersIcon size={14} />
-          角色
-        </button>
+      <div className="flex items-center border-b border-gray-200 shrink-0">
+        <div className="flex flex-1">
+          <button
+            onClick={() => setTab('outline')}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors ${
+              tab === 'outline' ? 'text-gray-900 border-b-2 border-gray-900' : 'text-gray-500 hover:text-gray-700'
+            }`}>
+            <ListIcon size={14} />
+            大纲
+          </button>
+          <button
+            onClick={() => setTab('variables')}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors ${
+              tab === 'variables' ? 'text-gray-900 border-b-2 border-gray-900' : 'text-gray-500 hover:text-gray-700'
+            }`}>
+            <BracketsCurlyIcon size={14} />
+            变量
+          </button>
+          <button
+            onClick={() => setTab('characters')}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors ${
+              tab === 'characters' ? 'text-gray-900 border-b-2 border-gray-900' : 'text-gray-500 hover:text-gray-700'
+            }`}>
+            <UsersIcon size={14} />
+            角色
+          </button>
+        </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="关闭侧栏"
+            className="md:hidden inline-flex min-h-10 min-w-10 items-center justify-center text-gray-500 active:bg-gray-100">
+            <XIcon size={18} />
+          </button>
+        )}
       </div>
 
       {/* 内容区 */}

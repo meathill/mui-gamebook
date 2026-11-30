@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import {
@@ -24,20 +25,27 @@ import { useEditorData } from '@/lib/editor/useEditorData';
 import { useFlowNodeHandlers } from '@/lib/editor/useFlowNodeHandlers';
 import { useWebMcpTools } from '@/lib/editor/useWebMcpTools';
 import { useEditorStore } from '@/lib/editor/store';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import SceneNode from '@/components/editor/SceneNode';
 import Inspector from '@/components/editor/Inspector';
-import EditorSettingsTab from '@/components/editor/EditorSettingsTab';
 import EditorToolbar from '@/components/editor/EditorToolbar';
 import MediaAssistanceBanner from '@/components/editor/media-assistance-banner';
 import EditorLeftSidebar from '@/components/editor/EditorLeftSidebar';
-import StoryImporter from '@/components/editor/StoryImporter';
-import ChatPanel from '@/components/editor/ChatPanel';
 import RichEditor, { type RichEditorHandle } from '@/components/editor/RichEditor';
+import EditorSkeleton from '@/components/editor/editor-skeleton';
 import { useDialog } from '@/components/Dialog';
 import { useUnsavedChangesWarning, useUndoRedoShortcuts } from '@/hooks/useUndoRedo';
 import { useAutoSave, type SaveStatus } from '@/hooks/useAutoSave';
 import { updateScriptMetadata } from '@/lib/editor/script-metadata';
 import { splitFrontmatter } from '@/lib/editor/dsl-tools/markdown';
+
+// 非首屏重组件按需加载：设置 tab 的 @uiw/react-md-editor 是首屏包体积大头之一
+const EditorSettingsTab = dynamic(() => import('@/components/editor/EditorSettingsTab'), {
+  ssr: false,
+  loading: () => <div className="p-6 text-center text-sm text-gray-500">正在加载设置…</div>,
+});
+const StoryImporter = dynamic(() => import('@/components/editor/StoryImporter'), { ssr: false });
+const ChatPanel = dynamic(() => import('@/components/editor/ChatPanel'), { ssr: false });
 
 const nodeTypes = { scene: SceneNode };
 
@@ -47,14 +55,15 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
   const { data: session, isPending: isAuthPending } = authClient.useSession();
   const { screenToFlowPosition, fitView } = useReactFlow();
   const dialog = useDialog();
+  const isMobile = useIsMobile();
 
   useUnsavedChangesWarning();
   useUndoRedoShortcuts();
 
   useEffect(() => {
     if (!isAuthPending && !session) {
-      // 带上当前编辑器路径，登录后回到正在编辑的作品而不是首页
-      router.push(`/sign-in?redirect=${encodeURIComponent(window.location.pathname)}`);
+      // 带上当前编辑器路径（含 query），登录后回到正在编辑的作品而不是首页
+      router.push(`/sign-in?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
     }
   }, [isAuthPending, session, router]);
 
@@ -65,6 +74,7 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
   const setChatOpen = useEditorStore((s) => s.setChatOpen);
   const leftSidebarOpen = useEditorStore((s) => s.leftSidebarOpen);
   const toggleLeftSidebar = useEditorStore((s) => s.toggleLeftSidebar);
+  const setLeftSidebarOpen = useEditorStore((s) => s.setLeftSidebarOpen);
   const showImporter = useEditorStore((s) => s.showImporter);
   const setShowImporter = useEditorStore((s) => s.setShowImporter);
   const selectedNode = useEditorStore((s) => s.selectedNode);
@@ -257,9 +267,10 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
     },
   });
 
-  if (isAuthPending || loading) return <div className="p-8 text-center">加载中...</div>;
+  // 鉴权未知、数据加载、过期 session 跳转中：先给骨架，避免移动端看到空白/不可交互的文本
+  if (isAuthPending || loading) return <EditorSkeleton />;
   if (!session) {
-    return null;
+    return <EditorSkeleton label="登录状态已失效，正在前往登录页…" />;
   }
   if (error) return <div className="p-8 text-center text-red-600">{error}</div>;
 
@@ -283,6 +294,20 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
     <div
       className="grow bg-gray-50 game-editor"
       data-editor-tab={activeTab}>
+      {/* 移动端抽屉遮罩：点击关闭侧栏与 AI 面板 */}
+      {isMobile && (leftSidebarOpen || chatOpen) && (
+        <div
+          role="presentation"
+          aria-hidden="true"
+          data-testid="editor-panel-backdrop"
+          onClick={() => {
+            setLeftSidebarOpen(false);
+            setChatOpen(false);
+          }}
+          className="md:hidden fixed inset-0 z-30 bg-black/30"
+        />
+      )}
+
       <EditorToolbar
         title={originalGame?.title || originalGame?.slug}
         slug={slug}
@@ -322,6 +347,7 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
                 onGameChange={handleSidebarChange}
                 sceneIds={sceneIds}
                 onScrollToScene={(sceneId) => editorHandle?.scrollToScene(sceneId)}
+                onClose={() => setLeftSidebarOpen(false)}
               />
             )}
           </div>
@@ -351,6 +377,7 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
               game={originalGame}
               gameId={id}
               onGameChange={(updater) => setOriginalGame((prev) => (prev ? updater(prev) : prev))}
+              onClose={() => setLeftSidebarOpen(false)}
             />
           )}
           <div className="flex-1 relative">

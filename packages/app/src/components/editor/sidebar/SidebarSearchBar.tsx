@@ -31,7 +31,8 @@ export default function SidebarSearchBar({ searchQuery, onSearchChange, onCreate
         </div>
         <button
           onClick={onCreateNew}
-          className="p-1.5 bg-orange-500 text-white rounded-md hover:bg-orange-600"
+          className="inline-flex min-h-10 min-w-10 items-center justify-center p-1.5 bg-orange-500 text-white rounded-md hover:bg-orange-600 active:bg-orange-700 sm:min-h-0 sm:min-w-0"
+          aria-label="新建"
           title="新建">
           <PlusIcon size={14} />
         </button>

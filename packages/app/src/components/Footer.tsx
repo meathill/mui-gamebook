@@ -116,7 +116,7 @@ export default function Footer() {
             })}
           </div>
           <div className="text-xs text-gray-400">v{process.env.NEXT_PUBLIC_APP_VERSION || 'dev'}</div>
-          <div className="flex items-center gap-4 sm:ms-auto">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:ms-auto sm:flex-nowrap">
             <a
               href="https://firstlook.tools"
               target="_blank"

@@ -139,16 +139,18 @@ html[data-immersive="true"] main {
 }
 
 .game-editor {
-  @media (max-width: 768px) {
-    height: calc(100vh - 4rem);
+  @media (max-width: 767px) {
+    height: calc(100dvh - 4rem);
   }
 }
 
 /* 故事页占据导航栏下方的视口，正文和侧栏各自滚动。 */
-body:has(.game-editor[data-editor-tab="story"]) .site-footer {
+body:has(.game-editor[data-editor-tab="story"]) .site-footer,
+body:has(.game-editor[data-editor-tab="flowchart"]) .site-footer {
   display: none;
 }
-.game-editor[data-editor-tab="story"] {
+.game-editor[data-editor-tab="story"],
+.game-editor[data-editor-tab="flowchart"] {
   display: flex;
   flex-direction: column;
   height: calc(100dvh - 4rem - 1px);
@@ -156,14 +158,18 @@ body:has(.game-editor[data-editor-tab="story"]) .site-footer {
   overflow: hidden;
   overscroll-behavior: contain;
 }
-.game-editor[data-editor-tab="story"] > header {
+.game-editor[data-editor-tab="story"] > header,
+.game-editor[data-editor-tab="flowchart"] > header {
   position: static;
   flex-shrink: 0;
 }
-.game-editor[data-editor-tab="story"] .editor-sidebar {
-  position: static;
-  height: 100%;
-  max-height: 100%;
+/* 桌面端侧栏跟随列高；小屏抽屉需要 fixed 定位与独立高度，不能覆盖 */
+@media (min-width: 768px) {
+  .game-editor[data-editor-tab="story"] .editor-sidebar {
+    position: static;
+    height: 100%;
+    max-height: 100%;
+  }
 }
 
 /* TipTap / ProseMirror 编辑器样式 */

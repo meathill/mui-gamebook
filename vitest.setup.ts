@@ -53,6 +53,24 @@ Object.defineProperty(globalThis, 'IntersectionObserver', {
   writable: true,
 });
 
+// jsdom 没有实现 matchMedia（useIsMobile、编辑器面板默认值依赖它）。
+// 默认按桌面处理（不命中移动查询）；单独用例可覆盖 window.matchMedia 模拟小屏。
+if (typeof window !== 'undefined' && !window.matchMedia) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }),
+  });
+}
+
 // jsdom 没有实现 scrollIntoView（下拉菜单等组件依赖它滚动到选中项）
 if (typeof Element !== 'undefined')
   Object.defineProperty(Element.prototype, 'scrollIntoView', {

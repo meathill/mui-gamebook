@@ -41,6 +41,12 @@ const SAVE_STATUS_MAP: Record<SaveStatus, { label: string; className: string }> 
   unsaved: { label: '未保存', className: 'text-orange-500' },
 };
 
+// 移动端图标按钮统一 ≥40px 触控目标，桌面端保持紧凑
+const ICON_BUTTON_CLASS =
+  'inline-flex min-h-10 min-w-10 items-center justify-center p-1.5 text-gray-600 hover:bg-gray-100 active:bg-gray-200 rounded border border-gray-200 sm:min-h-0 sm:min-w-0';
+const ICON_BUTTON_PLAIN_CLASS =
+  'inline-flex min-h-10 min-w-10 items-center justify-center text-gray-500 hover:text-gray-700 active:bg-gray-100 rounded sm:min-h-0 sm:min-w-0';
+
 export default function EditorToolbar({
   title,
   slug,
@@ -65,7 +71,8 @@ export default function EditorToolbar({
         <Link
           href="/my/games"
           prefetch={false}
-          className="text-gray-500 hover:text-gray-700">
+          aria-label="返回作品列表"
+          className={ICON_BUTTON_PLAIN_CLASS}>
           <ArrowLeftIcon size={18} />
         </Link>
         <h1 className="font-semibold text-gray-900 text-sm hidden md:block truncate max-w-40">{title}</h1>
@@ -78,19 +85,22 @@ export default function EditorToolbar({
           <TabsList className="h-auto bg-gray-100 p-0.5">
             <TabsTrigger
               value="settings"
-              className="h-auto flex-none gap-1.5 px-2.5 py-1.5 text-xs">
+              aria-label="设置"
+              className="h-auto flex-none gap-1.5 px-3 py-3 text-xs sm:px-2.5 sm:py-1.5">
               <GearIcon size={14} />
               <span className="hidden sm:inline">设置</span>
             </TabsTrigger>
             <TabsTrigger
               value="story"
-              className="h-auto flex-none gap-1.5 px-2.5 py-1.5 text-xs">
+              aria-label="故事"
+              className="h-auto flex-none gap-1.5 px-3 py-3 text-xs sm:px-2.5 sm:py-1.5">
               <BookOpenIcon size={14} />
               <span className="hidden sm:inline">故事</span>
             </TabsTrigger>
             <TabsTrigger
               value="flowchart"
-              className="h-auto flex-none gap-1.5 px-2.5 py-1.5 text-xs">
+              aria-label="流程图"
+              className="h-auto flex-none gap-1.5 px-3 py-3 text-xs sm:px-2.5 sm:py-1.5">
               <GitBranchIcon size={14} />
               <span className="hidden sm:inline">流程图</span>
             </TabsTrigger>
@@ -107,13 +117,15 @@ export default function EditorToolbar({
           <>
             <button
               onClick={onAddScene}
-              className="p-1.5 text-gray-600 hover:bg-gray-100 rounded border border-gray-200"
+              className={ICON_BUTTON_CLASS}
+              aria-label="添加场景"
               title="添加场景">
               <PlusCircleIcon size={16} />
             </button>
             <button
               onClick={onLayout}
-              className="p-1.5 text-gray-600 hover:bg-gray-100 rounded border border-gray-200"
+              className={ICON_BUTTON_CLASS}
+              aria-label="自动布局"
               title="自动布局">
               <LayoutIcon size={16} />
             </button>
@@ -125,11 +137,12 @@ export default function EditorToolbar({
         {activeTab !== 'settings' && (
           <button
             onClick={onToggleLeftSidebar}
-            className={`p-1.5 rounded border transition-colors ${
+            className={`inline-flex min-h-10 min-w-10 items-center justify-center p-1.5 rounded border transition-colors active:bg-gray-200 sm:min-h-0 sm:min-w-0 ${
               leftSidebarOpen
                 ? 'text-gray-900 bg-gray-100 border-gray-300'
                 : 'text-gray-500 hover:bg-gray-100 border-gray-200'
             }`}
+            aria-label="变量/角色面板"
             title="变量/角色面板">
             <SidebarIcon size={16} />
           </button>
@@ -140,7 +153,8 @@ export default function EditorToolbar({
           href={`${previewUrl || ''}/preview/${slug}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="p-1.5 text-gray-500 hover:bg-gray-100 rounded border border-gray-200"
+          className={ICON_BUTTON_CLASS}
+          aria-label="预览作品"
           title="预览">
           <ArrowSquareOutIcon size={16} />
         </a>
@@ -149,11 +163,12 @@ export default function EditorToolbar({
         {activeTab !== 'settings' && (
           <button
             onClick={toggleChatOpen}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs border transition-colors ${
+            className={`flex min-h-10 min-w-10 items-center gap-1.5 px-2.5 py-2.5 rounded text-xs border transition-colors active:bg-gray-200 sm:min-h-0 sm:min-w-0 sm:py-1.5 ${
               chatOpen
                 ? 'bg-orange-500 text-white border-orange-500'
                 : 'text-gray-600 hover:bg-gray-100 border-gray-200'
             }`}
+            aria-label="AI 助手"
             title="AI 助手">
             <RobotIcon size={14} />
             <span className="hidden sm:inline">AI 助手</span>
@@ -162,7 +177,9 @@ export default function EditorToolbar({
 
         {/* 自动保存状态 */}
         {!saving && (
-          <span className={`text-xs hidden sm:inline ${SAVE_STATUS_MAP[saveStatus].className}`}>
+          <span
+            aria-live="polite"
+            className={`text-xs hidden sm:inline ${SAVE_STATUS_MAP[saveStatus].className}`}>
             {SAVE_STATUS_MAP[saveStatus].label}
           </span>
         )}
@@ -171,7 +188,8 @@ export default function EditorToolbar({
         <button
           onClick={onSave}
           disabled={saving}
-          className="flex items-center gap-1.5 bg-orange-500 text-white px-3 py-1.5 rounded hover:bg-orange-600 disabled:opacity-50 text-xs font-medium">
+          className="flex min-h-10 min-w-10 items-center gap-1.5 bg-orange-500 px-3 py-2.5 rounded text-white hover:bg-orange-600 active:bg-orange-700 disabled:opacity-50 text-xs font-medium sm:min-h-0 sm:min-w-0 sm:py-1.5"
+          aria-label={saving ? '保存中' : '保存'}>
           <FloppyDiskIcon size={14} />
           <span className="hidden sm:inline">{saving ? '保存中...' : '保存'}</span>
         </button>

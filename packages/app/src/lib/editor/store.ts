@@ -8,6 +8,7 @@ import { temporal } from 'zundo';
 import type { TemporalState } from 'zundo';
 import type { Node, Edge } from '@xyflow/react';
 import type { Game, GameState, AICharacter } from '@roudanio/parser/src/types';
+import { isMobileViewport } from '@/hooks/useIsMobile';
 import type { SceneNodeData } from './transformers';
 import type { Tab } from '@/components/editor/EditorToolbar';
 
@@ -78,20 +79,34 @@ interface EditorActions {
 // UI 面板状态持久化
 const UI_STORAGE_KEY = 'editor-ui-prefs';
 
-interface UiPrefs {
+export interface UiPrefs {
   chatOpen: boolean;
   leftSidebarOpen: boolean;
 }
 
-function loadUiPrefs(): UiPrefs {
-  if (typeof window === 'undefined') return { chatOpen: true, leftSidebarOpen: true };
+export const DEFAULT_UI_PREFS: UiPrefs = { chatOpen: true, leftSidebarOpen: true };
+
+/**
+ * 小屏（<768px）强制关闭两个侧面板：288px 左侧栏 + 320px AI 面板会把编辑区挤到 0 宽。
+ * 只影响初始状态，不写回 localStorage，避免覆盖桌面偏好。
+ */
+export function resolveUiPrefs(raw: string | null, isMobile: boolean): UiPrefs {
+  if (isMobile) return { chatOpen: false, leftSidebarOpen: false };
+  if (!raw) return DEFAULT_UI_PREFS;
   try {
-    const raw = localStorage.getItem(UI_STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as UiPrefs;
+    const parsed = JSON.parse(raw) as Partial<UiPrefs>;
+    return {
+      chatOpen: parsed.chatOpen ?? DEFAULT_UI_PREFS.chatOpen,
+      leftSidebarOpen: parsed.leftSidebarOpen ?? DEFAULT_UI_PREFS.leftSidebarOpen,
+    };
   } catch {
-    // ignore
+    return DEFAULT_UI_PREFS;
   }
-  return { chatOpen: true, leftSidebarOpen: true };
+}
+
+function loadUiPrefs(): UiPrefs {
+  if (typeof window === 'undefined') return DEFAULT_UI_PREFS;
+  return resolveUiPrefs(localStorage.getItem(UI_STORAGE_KEY), isMobileViewport());
 }
 
 function saveUiPrefs(prefs: Partial<UiPrefs>) {
