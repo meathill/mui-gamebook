@@ -20,7 +20,8 @@
 - [x] `sign-in/page.tsx`：OTP 与 root 密码成功分支改整页跳转，移除 push + refresh
 - [x] 更新 getSafeRedirect 用例 + 新增 sign-in 页面用例（断言不再走客户端路由）
 - [x] 本地冒烟 / test / typecheck / build
-- [ ] 线上部署冒烟 + 真实 OTP 登录验收
+- [x] 8aa12ea 已推送 master 并自动部署，线上冒烟：/my/dashboard 匿名 307、首页 CTA 落到带 redirect 的登录页、新 chunk 确认 location.replace + /my/dashboard
+- [ ] 线上真实 OTP 登录验收（用户真实邮箱，确认落在控制面板且刷新/返回不再被弹走；GA4 实时确认 login 事件仍到达）
 - [ ] Clarity 复核「登录 → 开始创作 → 回首页」链路消失后关闭 #35
 
 ## OTP 登录 + 用户封禁 + NSFW 发布审查
