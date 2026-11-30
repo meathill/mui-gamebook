@@ -8,6 +8,7 @@ import { getPublicSiteUrl } from '@mui-gamebook/site-common/utils';
 import { ReactNode } from 'react';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import NavigationProgress from '@/components/navigation-progress';
 import Providers from '@/components/Providers';
 import type { Locale } from '@/i18n/config';
 import LocaleProvider from '@/i18n/locale-provider';
@@ -74,6 +75,7 @@ export default async function RootLayout({
       {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
       <Clarity />
       <body className={cn('antialiased flex flex-col min-h-screen', interSans.variable, jetBrainsMono.variable)}>
+        <NavigationProgress />
         <LocaleProvider
           initialLocale={locale as Locale}
           initialMessages={messages}>

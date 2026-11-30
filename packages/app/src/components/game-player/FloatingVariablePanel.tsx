@@ -57,6 +57,7 @@ function renderRow(key: string, meta: VariableMeta, value: RuntimeState[string])
  * 沉浸模式变量侧栏：
  * - 桌面 (md+)：固定左侧，悬浮，半透明深色背景，可折叠
  * - 移动 (<md)：左边缘一个小按钮，点开抽屉
+ * - 面板内的进度条只读展示，不要加点击交互（issue #31）
  */
 export default function FloatingVariablePanel({ variables, runtimeState }: FloatingVariablePanelProps) {
   const [collapsed, setCollapsed] = useState(false);
@@ -84,7 +85,7 @@ export default function FloatingVariablePanel({ variables, runtimeState }: Float
             <CaretRightIcon size={18} />
           </button>
         ) : (
-          <div className="w-56 bg-black/50 backdrop-blur-md ring-1 ring-white/10 rounded-xl p-4 text-white shadow-xl">
+          <div className="w-56 select-none bg-black/50 backdrop-blur-md ring-1 ring-white/10 rounded-xl p-4 text-white shadow-xl">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-white/60">
                 <GaugeIcon size={14} />
@@ -116,7 +117,7 @@ export default function FloatingVariablePanel({ variables, runtimeState }: Float
           className="md:hidden fixed inset-0 z-40 bg-black/60"
           onClick={() => setMobileOpen(false)}>
           <div
-            className="absolute left-0 top-0 bottom-0 w-64 bg-zinc-900/95 backdrop-blur-md text-white p-5 shadow-2xl"
+            className="absolute left-0 top-0 bottom-0 w-64 select-none bg-zinc-900/95 backdrop-blur-md text-white p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <div className="text-sm uppercase tracking-wider text-white/70 flex items-center gap-2">

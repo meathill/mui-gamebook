@@ -136,6 +136,13 @@
 - **埋点口径变了**：原先有存档用户一打开页面就自动进游戏、立刻 `trackScene`；现在必须点「继续冒险」才上报。`/admin/stats` 的场景访问数会掉一截，是口径变化不是故障；好处是「打开 → 开始」的转化率第一次有意义。
 - 顺带：三处 `shareUrl` 从 `location.href` 改成 `origin + pathname`，否则分享出去的链接会带上 `#settings`，别人一打开就是菜单展开态。classic 播放器 header 上的「退出」（清档）改成「返回标题」（保留存档），销毁进度的入口收敛为标题页的「重新开始」和结局页的「再玩一次」，两者都带确认。
 
+### 匿名 /my 访问与导航反馈（2026-11-30，issue #31）
+
+- 现象：Clarity 回放里「开始创作」「AI 技能」点击后数秒无响应、用户连点 2–3 次，被判死点击。原始推断「水合前点击被 React 吞掉」经复核**不成立**：公开 CTA 全是 App Router `Link`，SSR 输出带 href 的 `<a>`，水合前也会原生跳转；全站没有遮挡层或 `pointer-events` 拦截。「水合被吞」只在 JS-only 按钮（pricing、play 标题页）上成立。
+- 真实机制：匿名点「开始创作」→ `/my/dashboard`（force-dynamic、不进 Workers HTML 缓存）→ `(my)/my/layout.tsx` 的客户端 `useSession` 守卫先渲染「加载中...」→ 请求 session → 客户端 `router.push('/sign-in?redirect=…')`；慢网络下 2–3 个 RTT 且页面无任何变化。`/skills` 等页脚/导航链接 `prefetch={false}` 且全站没有 `loading.tsx`，RSC 响应回来前旧页面完全静止。
+- 修法：① `/my/*` 无 session cookie 时由 `src/lib/my-auth-guard.ts` + `middleware.ts` 在边缘直接 307 到登录页（带 redirect 回跳）。cookie 只做**存在性**判断，真正的鉴权仍归 API 与 `(my)/my/layout.tsx`，名称失配只退回原客户端跳转（fail-open）；② `components/navigation-progress.tsx` 全局监听站内链接点击，顶部 2px 进度条直到 pathname 变化，兜底 10s 超时；③ CTA 加 `active:` 态，水合前后都有按压反馈。
+- 教训：**客户端 auth 门禁会把静态落地页的主 CTA 变成多 RTT 的「假死」**。凡是「公开页面 → 需要登录的页面」的跳转，优先在 middleware/服务端判断并 307，不要依赖客户端 `useEffect` + router。静态展示控件（进度条/属性条）按约定保持只读，Clarity 对它们的 dead click 属误判，不要为指标给它加交互。
+
 ### UI 框架演进
 
 **Radix UI 引入**

@@ -24,7 +24,7 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
     <Link
       href={href}
       prefetch={false}
-      className="text-gray-500 hover:text-gray-900 text-sm transition-colors">
+      className="text-gray-500 hover:text-gray-900 active:text-gray-900 text-sm transition-colors">
       {children}
     </Link>
   );

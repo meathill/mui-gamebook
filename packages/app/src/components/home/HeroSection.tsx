@@ -36,13 +36,13 @@ export default async function HeroSection() {
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
               <Link
                 href="/my/dashboard"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-orange-500 text-white font-semibold rounded-xl hover:bg-orange-600 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5">
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-orange-500 text-white font-semibold rounded-xl hover:bg-orange-600 active:bg-orange-700 active:scale-[0.99] transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5">
                 <PenIcon className="w-4 h-4" />
                 {t('hero.startCreating')}
               </Link>
               <Link
                 href="/games"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-colors">
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 active:bg-gray-100 transition-colors">
                 {t('hero.browseStories')}
                 <ArrowRightIcon className="w-4 h-4" />
               </Link>

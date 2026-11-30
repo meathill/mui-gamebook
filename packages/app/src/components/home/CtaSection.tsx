@@ -12,7 +12,7 @@ export default async function CtaSection() {
         <p className="mt-3 text-gray-600">{t('cta.subtitle')}</p>
         <Link
           href="/my/dashboard"
-          className="mt-8 inline-flex items-center gap-2 px-6 py-3 bg-orange-500 text-white font-medium rounded-lg hover:bg-orange-600 transition-colors">
+          className="mt-8 inline-flex items-center gap-2 px-6 py-3 bg-orange-500 text-white font-medium rounded-lg hover:bg-orange-600 active:bg-orange-700 transition-colors">
           {t('cta.button')}
           <ArrowRightIcon className="w-4 h-4" />
         </Link>

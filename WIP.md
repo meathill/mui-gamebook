@@ -1,5 +1,16 @@
 # WIP
 
+## 死点击治理（issue #31）
+
+背景：11-22 Clarity 死点击 50%（3/6 会话），推断「移动端水合前点击被吞 + 静态元素误认可交互」。复核结论：公开 CTA 全是原生 Link，水合被吞不成立；真实慢路径是匿名访客点「开始创作」进入客户端守卫的 /my，要等水合 + session + 客户端跳转。修复方向：/my 匿名访问边缘 307、全局导航进度条、CTA active 态、静态变量条只读化。
+
+- [ ] 新增 `src/lib/my-auth-guard.ts` + middleware matcher `/my/:path*`，无 cookie 直接 307 到 `/sign-in?redirect=...`
+- [ ] 新增 `NavigationProgress` 组件（globals.css keyframes），挂到根布局
+- [ ] Hero/Cta/Footer CTA 加 active 态
+- [ ] VariableIndicator / FloatingVariablePanel 只读化
+- [ ] `tests/lib/my-auth-guard.test.ts` + 回归测试
+- [ ] 更新 docs/clarity-inspection.md、DEV_NOTE.md
+
 ## OTP 登录 + 用户封禁 + NSFW 发布审查
 
 背景：发现用户创建 NSFW 内容。用邮箱 OTP 替换密码登录（邮箱可达 = 可封禁锚点），补用户封禁能力，发布动作加内容审查。决策：OTP 完全替换密码但 root 保留密码后门；管理员手动上架跳过审查；图片 vision 审查/举报功能/一次性邮箱域名黑名单列为后续 TODO。
