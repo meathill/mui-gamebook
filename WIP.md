@@ -2,14 +2,15 @@
 
 ## 死点击治理（issue #31）
 
-背景：11-22 Clarity 死点击 50%（3/6 会话），推断「移动端水合前点击被吞 + 静态元素误认可交互」。复核结论：公开 CTA 全是原生 Link，水合被吞不成立；真实慢路径是匿名访客点「开始创作」进入客户端守卫的 /my，要等水合 + session + 客户端跳转。修复方向：/my 匿名访问边缘 307、全局导航进度条、CTA active 态、静态变量条只读化。
+背景：11-22 Clarity 死点击 50%（3/6 会话），推断「移动端水合前点击被吞 + 静态元素误认可交互」。复核结论：公开 CTA 全是原生 Link，水合被吞不成立；真实慢路径是匿名访客点「开始创作」进入客户端守卫的 /my，要等水合 + session + 客户端跳转。修复已随 0e5f3c3 部署（2026-11-30），issue 保持 open 等下一轮巡检数据复核。
 
-- [ ] 新增 `src/lib/my-auth-guard.ts` + middleware matcher `/my/:path*`，无 cookie 直接 307 到 `/sign-in?redirect=...`
-- [ ] 新增 `NavigationProgress` 组件（globals.css keyframes），挂到根布局
-- [ ] Hero/Cta/Footer CTA 加 active 态
-- [ ] VariableIndicator / FloatingVariablePanel 只读化
-- [ ] `tests/lib/my-auth-guard.test.ts` + 回归测试
-- [ ] 更新 docs/clarity-inspection.md、DEV_NOTE.md
+- [x] 新增 `src/lib/my-auth-guard.ts` + middleware matcher `/my/:path*`，无 cookie 直接 307 到 `/sign-in?redirect=...`
+- [x] 新增 `NavigationProgress` 组件（globals.css keyframes），挂到根布局
+- [x] Hero/Cta/Footer CTA 加 active 态
+- [x] VariableIndicator / FloatingVariablePanel 只读化
+- [x] `tests/lib/my-auth-guard.test.ts` + 回归测试
+- [x] 更新 docs/clarity-inspection.md、DEV_NOTE.md
+- [ ] 下一轮巡检复核「连点 2–3 次」是否消失，然后关闭 #31 并清理本节
 
 ## OTP 登录 + 用户封禁 + NSFW 发布审查
 
