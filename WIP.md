@@ -1,5 +1,19 @@
 # WIP
 
+## 移动端编辑器可用性（issue #38）
+
+背景：Clarity 11-27 记录 `/my/edit/284` 77 点击 / 9 死点击（12%）。核查确认移动端没有编辑器布局：左栏 288px + AI 面板 320px 默认全开，390px 手机上编辑区被挤到 0 宽；ChatPanel 没有关闭按钮、StoryImporter（新建作品后自动打开）遮罩点击不关闭、工具栏触控目标只有 26–30px；流程图容器高度为 0（桌面端同样只有 ~52px）；首屏 13 个 chunk ≈2.65MB，MDEditor 等非首屏依赖全部静态导入。原始「9 分钟 0 点击」维持挂后台判断，middleware 无 cookie 307 已于 11-30 生效。
+
+- [x] `useIsMobile` + store 小屏强制面板默认关闭（不污染桌面偏好）
+- [x] 侧栏 / ChatPanel / Inspector 移动端抽屉化 + 关闭按钮 + 遮罩点击关闭
+- [x] 编辑器骨架（SSR 可见）+ `/my/edit/[id]/loading.tsx`；过期 cookie 跳转保留 search
+- [x] 工具栏 / DSL 工具条移动端触控目标 ≥40px，补 aria-label（tab 含隐藏文字后仍可访问）与 active 态
+- [x] StoryImporter 遮罩关闭；对话框关闭按钮放大
+- [x] 懒加载 EditorSettingsTab / StoryImporter / ChatPanel：初始 JS ≈2.65MB → ≈1.69MB，最大 chunk 2.13MB → 1.04MB（MDEditor 921KB 仅设置 tab 加载）
+- [x] 流程图 tab 恢复满高画布（story/flowchart 共用固定列高规则）；footer 底部行 flex-wrap 消除 390px 横向溢出
+- [x] 组件测试 + format / typecheck / build / 本地 390×844 实测（编辑区满宽、抽屉 320px、按钮 40×40、画布 390×716、导入器遮罩可关）
+- [ ] 部署后在 issue #38 回复数据；等下一轮 Clarity 复核 `/my/edit` 死点击再关闭
+
 ## 前端错误上报（issue #37）
 
 背景：Clarity 2026-11-25 在 `/play/zhumadian-exorcist` 记录 3 个 100% script error（跨域脚本无堆栈），之后无新增。代码调研确认应用 chunk 全部同源，跨域可执行脚本只剩第三方（GA4、Clarity、评论区 unpkg 模块、Google 登录、Turnstile）；线上浏览器实操（剧情高频点击、BGM、分享、评论弹窗、Google One-Tap/输入框）未复现。落地 GA4 `client_error` 上报，替代 issue 里「长期方案自建 window.onerror」的待办。

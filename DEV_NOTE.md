@@ -143,6 +143,16 @@
 - 修法：① `/my/*` 无 session cookie 时由 `src/lib/my-auth-guard.ts` + `middleware.ts` 在边缘直接 307 到登录页（带 redirect 回跳）。cookie 只做**存在性**判断，真正的鉴权仍归 API 与 `(my)/my/layout.tsx`，名称失配只退回原客户端跳转（fail-open）；② `components/navigation-progress.tsx` 全局监听站内链接点击，顶部 2px 进度条直到 pathname 变化，兜底 10s 超时；③ CTA 加 `active:` 态，水合前后都有按压反馈。
 - 教训：**客户端 auth 门禁会把静态落地页的主 CTA 变成多 RTT 的「假死」**。凡是「公开页面 → 需要登录的页面」的跳转，优先在 middleware/服务端判断并 307，不要依赖客户端 `useEffect` + router。静态展示控件（进度条/属性条）按约定保持只读，Clarity 对它们的 dead click 属误判，不要为指标给它加交互。
 
+### 移动端编辑器布局与死点击（2026-11-30，issue #38）
+
+- 现象：Clarity 在 `/my/edit/[id]` 记录 77 点击 / 9 死点击（12%），另有「9 分钟 0 点击」会话（后判定为挂后台）。
+- 根因不是水合：编辑器根本没有移动端布局——左侧栏固定 288px + AI 面板固定 320px，二者默认打开，390px 手机上编辑区被压到 0 宽；ChatPanel 没有关闭按钮（`onClose` 从未使用）；`StoryImporter`（新建作品后自动打开）遮罩点击不关闭；工具栏图标按钮只有 26–30px；流程图容器高度为 0（`.game-editor` 只在 story tab 是 flex column，flowchart 的 `flex-1` 拿不到高度，桌面端同样只剩 ~52px）。
+- 修法：① `useIsMobile`（CSS 断点 768px，`useSyncExternalStore`），小屏初始化强制两个面板关闭且**不写回 localStorage**，面板改为覆盖式抽屉 + `md:hidden` 关闭按钮 + 全屏遮罩；桌面端布局不变。② `.editor-sidebar` 的 static/height 覆盖规则收进 `@media (min-width: 768px)`，否则会盖掉抽屉的 `fixed`。③ story 与 flowchart 共用「固定列高 + flex column + footer 隐藏」规则，flowchart 画布恢复满高。④ 工具栏/DSL 工具条/对话框关闭按钮移动端 ≥40px，并补 `aria-label`（移动端隐藏文字后 tab 会失去可访问名称）。⑤ `StoryImporter` 支持点遮罩关闭。
+- 加载反馈：`editor-skeleton.tsx` 零依赖骨架，`VisualEditor` 的鉴权/数据加载态与服务端 `loading.tsx` 共用；过期 cookie 也先渲染骨架再跳登录页，不再返回空白 `null`。客户端跳转补上 `window.location.search`。
+- 首屏包体积：`/my/edit/[id]` 原先 13 个 chunk ≈2.65MB（单 chunk 2.13MB，含 `@uiw/react-md-editor`）。把 `EditorSettingsTab`（MDEditor 唯一使用方）、`StoryImporter`、`ChatPanel` 改为 `next/dynamic(ssr:false)` 后，路由初始 chunk 降到 16 个 ≈1.69MB，最大块 1.04MB；MDEditor（921KB）与聊天/导入器只在需要时加载。TipTap 与 React Flow 仍在首屏（story/flowchart 都是常用视图），视图级拆分需要把 nodes/edges 迁进 store，列入 TODO。
+- 测量：`pnpm --filter @mui-gamebook/app run build` 后用 `.next/server/app/my/edit/[id]/page_client-reference-manifest.js` 汇总 chunk 大小；移动端用浏览器 390×844 实测（编辑区满宽、抽屉 320px、按钮 40×40、流程图画布 390×716）。
+- footer 底部行在 390px 下会横向溢出（First Look 文案 + 220px badge + 语言按钮），补 `flex-wrap` 后归零；编辑器 settings tab 曾因此出现横向滚动。
+
 ### 登录后跳转与默认落地页（2026-11-30，issue #35）
 
 - **认证状态变化后用整页跳转，不要 `router.push` + `router.refresh`**。better-auth 登录成功后把 session 信号 `setTimeout(…, 10)` 延迟投递，共享 session atom 在那一瞬间仍是匿名态；同 tick 再调 `refresh()` 刷新的是推送前的路由。两者叠加会让 `(my)/my/layout` 的客户端守卫拿着旧 atom 把人推回登录页。`sign-in/page.tsx` 现在统一走 `redirectAfterSignIn()`（`lib/sign-in-redirect.ts`，内部 `window.location.replace`）：新文档才会重新拉 session，且登录页不留在历史里。

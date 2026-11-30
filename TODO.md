@@ -1,6 +1,8 @@
 TODO
 ====
 
+- **编辑器首屏 JS 进一步拆分**（2026-11-30 #38 已把 MDEditor/聊天/导入器移出首屏）：story 与 flowchart 视图级拆分，需要把 nodes/edges 状态迁进 zustand store、把 `useReactFlow` 的 addScene/layout 移入 flowchart 视图，之后 TipTap 与 React Flow 可按 tab 懒加载（当前两者都常驻首屏，最大 chunk 仍 ~1.04MB）
+- **性能回归基线**：编辑器 `/my/edit` 无 Lighthouse CI/PSI 自动化，移动端包体积与 hydration 只能手工量；建议接 `@next/bundle-analyzer` 或构建后从 client-reference-manifest 汇总各路由 initial bytes 做阈值检查
 - **NSFW 治理后续**（2026-11-22 已落地 OTP 登录、用户封禁、发布审查，见 DEV_NOTE「OTP 登录与用户封禁」）：
   - 图片 vision 审查：上传接口与 AI 生图无内容审查，需接多模态模型过一遍（成本与延迟待评估）
   - 播放页举报按钮：服务条款已承诺举报机制，目前只有 mailto；需要 GameReports 表 + admin 处理列表
