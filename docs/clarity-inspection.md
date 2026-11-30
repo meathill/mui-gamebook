@@ -97,9 +97,15 @@ Insights：Rage clicks / **Dead clicks** / Excessive scrolling / **Quick backs**
 | 同一 URL 反复出现且无点击 | 移动端返回键/手势后退 | 无 click 事件 + 相邻 Page visit 成对出现 |
 | 时长 ≤1s + 0 点击 + 1 页面 | **可执行 JS 的爬虫/链接预览**（Clarity 未必标为 bot），或极快 bounce | 看入口 URL 是否分散、是否有 referrer；占比高时先剔除再算转化率 |
 | 登录成功后访问 /my/dashboard 被弹回首页 | ① 登录入口（Header/Pricing 免费档）的 `/sign-in` 不带 `redirect`，回退首页是确定行为；② 登录成功 `router.push` + `router.refresh` 同 tick 连调，session atom 尚有 10ms 延迟投递，客户端守卫可能把人推回登录页（#35，已修） | 看登录入口 href 有没有 `redirect`；无点击的 Page visit 才是程序跳转。已改为整页跳转 + 默认落地 `/my/dashboard`，复现时确认是否仍出现 |
-| JavaScript errors 卡片显示 100% script error | 跨域脚本抛错且无 CORS 头，浏览器不提供堆栈 | 点卡片内「Recordings」按钮过滤出对应会话，看错误所在页面；长期方案是自建 `window.onerror` 上报 |
+| JavaScript errors 卡片显示 100% script error | 跨域脚本抛错且无 CORS 头，浏览器不提供堆栈 | 点卡片内「Recordings」按钮过滤出对应会话，看错误所在页面；2026-11 起已自建 `window.onerror` 上报（GA4 `client_error`），先用它拿 message/来源，再回 Clarity 找同页会话 |
 
 **定位 JS 错误会话的快捷方式**：JavaScript errors 卡片 → 卡片内 `Recordings` 按钮 → 会话列表被过滤（URL 带 `ScriptErrorText` 参数）→ 打开会话看 Event timeline 的按页面事件分组（如 `Visited: /play/xxx  01:11  Events: 16 Click / 3 JavaScript error`），可精确定位到出错页面与时间窗。
+
+**自建前端错误上报（2026-11 起，issue #37）**：页面已通过 `components/error-reporter.tsx` 监听 `window.onerror` / `unhandledrejection`，React 错误边界与小游戏/评论区 catch 也接入同一函数，统一发 GA4 `client_error` 事件。
+
+- 查询：GA4 → 报告 → 实时（或事件报告）筛 `client_error`；参数 `error_type`（window/unhandledrejection/react/caught）、`error_message`、`error_source`、`error_context`、`page_path` 需先在「管理 > 自定义定义」注册为自定义维度才能在常规报告里分组。
+- 判读：`error_source` 为空 + message 为 `Script error.` → 仍是跨域无 CORS 的第三方脚本（GA4、Clarity、unpkg 模块、Turnstile、Google 登录）；`error_type=caught` + `error_context=comment-init` → 评论区模块加载/初始化失败（unpkg/CDN/授权）；`error_context=minigame-load` → 小游戏代码加载或执行失败。
+- 上报器有会话去重（同签名只报一次）与每会话 10 条上限；不要用它统计错误总量，只用它定位来源与 message。
 
 ## 巡检基线记录
 
@@ -128,3 +134,4 @@ Insights：Rage clicks / **Dead clicks** / Excessive scrolling / **Quick backs**
 - **2026-11-27（三次巡检，深挖 128x851）**：无新增流量（29 会话持平），转为深挖上一轮打不开的会话。**首次完整记录创作全流程**：撞登录墙（sign-in?redirect=/my/dashboard）→ OTP 登录成功（8 点击/7 次输入/1 提交）→ /my/dashboard 正常 → /create 新建 → /my/edit/284 两次编辑（1:42 + **6:15、77 点击、33 次输入**）→ /play/-9449 预览往返 3 次。**两个重要修正**：① 登录实际可完成，`Login 0` 是智能事件不可信（以 /my/dashboard 带交互会话为成功信号，#36）；② 编辑器在移动端可用，ttr4kv 的 9 分钟 0 点击更可能是挂后台。**新问题**：编辑器死点击率高——/my/edit 77 点击 9 死点击（12%）、/my/games 4 点击 2 死点击（#38、#31）。另沉淀工具经验：Clarity SPA 交互失效时 reload 页面即可恢复。
 - **2026-11-28**：31 会话 / 30 用户（100% 新用户），**JS 错误归零**（11-25 的 3 个已滚出窗口）；INP 从 540ms 恢复到 **190ms good**，但 **CLS 恶化到 0.24**（9 pageviews，待观察）→ #32。死点击 12.9%、quick back 22.6% 均下降。**新来源 t.co（X/Twitter）3 个会话 0 点击**，其中 1 个停留 5:06 未点击 → 新建 #39（建议发推直接链接作品页）。出现一批美国 IP 批量直链 /play（4 个会话、14–20s、0 点击、时长高度一致）→ 判定为爬虫/预览，#33 补充剔除建议。新会话 7fk67n（HK 移动端，google → /interactive-fiction → 30 点击 19 页面 → 出口 /my/dashboard）疑似又一条完整登录链路，因 Clarity 播放器无法自动化打开未验证，留待下轮。注：Clarity 播放器本轮多次刷新+坐标点击仍无法打开，UI 自动化可靠性问题加剧，必要时转人工核对。
 - **2026-11-30**：24 会话 / 23 用户，**爬虫直链成为会话主力**（29 bot 被排除 + 约 10 个 US 直链 /play 的 JS 爬虫会话，真实用户个位数）。会话指标全面"变好"（死点击 4.17%、quick back 8.33%）实为分母被 0 点击会话撑大的失真；pages/会话 1.83、活跃 14 秒同样被拉低。#33 建议建「排除直链短会话」segment；#32 性能卡片无数据，改为 Lighthouse/PSI 做回归。#39 t.co 无新增（推文引流窗口已过），重申发推直链作品页。7fk67n 登录链路仍待人工验证（播放器连续三轮无法自动化打开）。**同日修正 #31 根因**：公开 CTA 均为原生 Next `Link`，无遮挡层，「水合前点击被吞」不成立；「连点 2–3 次」的真实机制是匿名点「开始创作」进入客户端守卫的 `/my/dashboard`（先渲染「加载中...」再拉 session、再客户端跳登录）+ 全站无导航反馈。已改为 middleware 无 cookie 直接 307 到 `/sign-in?redirect=...`，并加全局导航进度条与 CTA active 态；静态进度条确认只读，不作缺陷。
+- **2026-11-30（#37 复查）**：用浏览器自动化在线上实操 `/play/zhumadian-exorcist`：高频点击推进剧情 50+ 步、切换 BGM、复制分享链接、打开评论弹窗、操作 Google One-Tap 与评论输入框，**未复现任何 JS 错误**（与会话窗口内零新增一致）。代码侧确认：应用 chunk 全部同源不会被抹堆栈；该页独有的跨域可执行脚本为 unpkg 的 awesome-comment/awesome-auth ESM、Google 登录 GIS、Turnstile，以及全站的 GA4 与 Clarity（`scripts.clarity.ms/0.8.79-beta/clarity.js` 为 beta 包）；小游戏节点在该作品里均未配置 url，实际不渲染。结论：原有 3 个错误最可能来自第三方脚本自身或浏览器扩展，无法稳定复现。已上线 GA4 `client_error` 自建上报（含 window error / unhandledrejection / React 边界 / 评论与小游戏 catch），后续再出现时按上面的「自建前端错误上报」一节读 message 与来源。

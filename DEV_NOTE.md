@@ -777,6 +777,7 @@ isValidVoiceId(voiceId: string, provider): boolean
 
 - 应用内不再自建统计表和采集接口。阅读/互动统计全部由 GA4 承担，事件定义在 `packages/site-common/src/utils/ga-events.ts`。
 - 事件：`start_reading` / `complete_reading` / `scene_view` / `choice_click` / `publish_story` / `sign_up` / `login`。新增统计需求时加 GA 事件，不要再恢复站内埋点表。
+- **前端错误上报（2026-11，issue #37）**：`client_error` 事件，采集 `window.onerror`、`unhandledrejection`、React 错误边界（`app/error.tsx`）与小游戏/评论区 catch。参数 `error_type` / `error_message` / `error_source` / `error_line` / `error_column` / `error_context` / `page_path`，全部按 GA4 限制截断到 100 字符；同签名每会话只报一次、每会话上限 10 条（sessionStorage）。上报器是 `components/error-reporter.tsx`，仅生产构建注册；扩展脚本错误（`chrome-extension:` 等）与资源加载错误不上报。**注意**：跨域且无 CORS 的第三方脚本（GA4、Clarity、unpkg 模块、Turnstile、Google 登录）仍可能只报 "Script error." + 空来源，这是浏览器安全策略；参数要在 GA4「管理 > 自定义定义」注册为自定义维度才能进报告，否则只在实时事件里可见。
 - 旧表 `GameAnalytics` / `GameDailyAnalytics` / `SceneAnalytics` / `ChoiceAnalytics` / `ReferrerAnalytics` / `DeviceAnalytics` 已由迁移 `0015_drop_self_analytics.sql` 删除；后台「全站统计」页、创作者控制面板的统计卡片与相关 API 一并移除。
 - 评分是独立功能（`GameRatings` 表 + `/api/games/[slug]/ratings`），不依赖上述分析表。
 

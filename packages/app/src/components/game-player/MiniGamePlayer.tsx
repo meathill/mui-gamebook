@@ -3,6 +3,7 @@
 import { useRef, useEffect, useCallback, useState } from 'react';
 import { SpinnerIcon } from '@phosphor-icons/react';
 import type { RuntimeState } from '@roudanio/parser/src/types';
+import { trackClientError } from '@mui-gamebook/site-common/utils';
 
 interface MiniGameAPI {
   init(container: HTMLElement, variables: Record<string, number | string | boolean>): void;
@@ -86,6 +87,12 @@ export default function MiniGamePlayer({ url, variables, runtimeState, onComplet
         }
       } catch (e) {
         console.error('加载小游戏失败:', e);
+        // 小游戏代码经 Blob 同源执行，失败信息可定位到具体作品/代码（issue #37）
+        trackClientError({
+          type: 'caught',
+          message: (e as Error).message || '加载小游戏失败',
+          context: 'minigame-load',
+        });
         setError((e as Error).message || '加载小游戏失败');
       } finally {
         setLoading(false);
@@ -109,6 +116,11 @@ export default function MiniGamePlayer({ url, variables, runtimeState, onComplet
           gameRef.current.destroy();
         } catch (e) {
           console.error('销毁小游戏失败:', e);
+          trackClientError({
+            type: 'caught',
+            message: (e as Error).message || '销毁小游戏失败',
+            context: 'minigame-destroy',
+          });
         }
         gameRef.current = null;
       }

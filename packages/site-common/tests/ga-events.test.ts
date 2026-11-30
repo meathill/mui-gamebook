@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  clientErrorKey,
   completeReadingKey,
+  GA_EVENT_CLIENT_ERROR,
   sendGaEvent,
   startReadingKey,
   trackChoiceClick,
+  trackClientError,
   trackCompleteReading,
   trackLogin,
   trackOnce,
@@ -117,5 +120,81 @@ describe('trackOnce 会话去重', () => {
     trackOnce(startReadingKey('a'), fire);
     expect(trackOnce(completeReadingKey('a'), fire)).toBe(true);
     expect(fire).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('trackClientError', () => {
+  beforeEach(() => {
+    delete (window as unknown as { gtag?: unknown }).gtag;
+    window.sessionStorage.clear();
+  });
+
+  it('上报 client_error 并把长文本截断到 GA4 参数上限', () => {
+    const gtag = vi.fn();
+    (window as unknown as { gtag?: unknown }).gtag = gtag;
+    const fired = trackClientError({
+      type: 'window',
+      message: `boom ${'x'.repeat(200)}`,
+      source: `https://example.com/${'a'.repeat(120)}.js`,
+      line: 42,
+      column: 7,
+      context: 'demo',
+    });
+
+    expect(fired).toBe(true);
+    expect(gtag).toHaveBeenCalledTimes(1);
+    const [command, eventName, params] = gtag.mock.calls[0];
+    expect(command).toBe('event');
+    expect(eventName).toBe(GA_EVENT_CLIENT_ERROR);
+    expect(params.error_type).toBe('window');
+    expect(params.error_message).toHaveLength(100);
+    expect(params.error_source).toHaveLength(100);
+    expect(params.error_line).toBe(42);
+    expect(params.error_column).toBe(7);
+    expect(params.error_context).toBe('demo');
+    expect(params.page_path).toBe(window.location.pathname);
+  });
+
+  it('同一签名在同一会话只报一次', () => {
+    const gtag = vi.fn();
+    (window as unknown as { gtag?: unknown }).gtag = gtag;
+    const report = { type: 'window' as const, message: 'Script error.', line: 0 };
+
+    expect(trackClientError(report)).toBe(true);
+    expect(trackClientError({ ...report })).toBe(false);
+    expect(gtag).toHaveBeenCalledTimes(1);
+  });
+
+  it('跨域 script error 与不同来源分开计数', () => {
+    const gtag = vi.fn();
+    (window as unknown as { gtag?: unknown }).gtag = gtag;
+    expect(trackClientError({ type: 'window', message: 'Script error.' })).toBe(true);
+    expect(trackClientError({ type: 'window', message: 'Script error.', source: 'https://cdn.example.com/a.js' })).toBe(
+      true,
+    );
+    expect(gtag).toHaveBeenCalledTimes(2);
+  });
+
+  it('每会话最多上报 10 条', () => {
+    const gtag = vi.fn();
+    (window as unknown as { gtag?: unknown }).gtag = gtag;
+    for (let i = 0; i < 15; i += 1) {
+      trackClientError({ type: 'caught', message: `error-${i}` });
+    }
+    expect(gtag).toHaveBeenCalledTimes(10);
+  });
+
+  it('无 gtag 时静默跳过且不抛错', () => {
+    expect(() => trackClientError({ type: 'window', message: 'boom' })).not.toThrow();
+    expect(trackClientError({ type: 'window', message: 'boom' })).toBe(false);
+  });
+
+  it('clientErrorKey 区分类型、message、来源与行号', () => {
+    const base = { type: 'window' as const, message: 'boom', source: 'a.js', line: 1 };
+    expect(clientErrorKey(base)).toBe(clientErrorKey({ ...base }));
+    expect(clientErrorKey(base)).not.toBe(clientErrorKey({ ...base, type: 'caught' }));
+    expect(clientErrorKey(base)).not.toBe(clientErrorKey({ ...base, message: 'bang' }));
+    expect(clientErrorKey(base)).not.toBe(clientErrorKey({ ...base, source: 'b.js' }));
+    expect(clientErrorKey(base)).not.toBe(clientErrorKey({ ...base, line: 2 }));
   });
 });

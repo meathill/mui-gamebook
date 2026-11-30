@@ -1,11 +1,18 @@
 'use client';
 
 import { useEffect } from 'react';
+import { trackClientError } from '@mui-gamebook/site-common/utils';
 import Link from 'next/link';
 
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error('Unhandled page error:', error);
+    // 渲染期错误被 React 错误边界吃掉，不会冒到 window error，这里单独上报（issue #37）
+    trackClientError({
+      type: 'react',
+      message: error.message || 'Page render error',
+      context: error.digest,
+    });
   }, [error]);
 
   // NEXT_REDIRECT / NEXT_NOT_FOUND 是 Next.js 内部用于 redirect()/notFound() 的受控抛错，不应展示为 500

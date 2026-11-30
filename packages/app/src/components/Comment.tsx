@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { trackClientError } from '@mui-gamebook/site-common/utils';
 
 type Props = {
   postId: string;
@@ -36,6 +37,11 @@ export default function Comment({ postId }: Props) {
           css.replace(/prefers-color-scheme:\s*dark/g, 'prefers-color-scheme:no-dark') + COMMENT_CSS_OVERRIDES;
       } catch (error) {
         console.error('Failed to load Awesome Comment styles:', error);
+        trackClientError({
+          type: 'caught',
+          message: (error as Error).message || 'Failed to load Awesome Comment styles',
+          context: 'comment-styles',
+        });
       }
     }
 
@@ -64,6 +70,12 @@ export default function Comment({ postId }: Props) {
       }
     } catch (error) {
       console.error('Failed to load Awesome Comment:', error);
+      // unpkg 模块/CDN/第三方授权初始化失败都走这里；这类错误以前只进 Console（issue #37）
+      trackClientError({
+        type: 'caught',
+        message: (error as Error).message || 'Failed to load Awesome Comment',
+        context: 'comment-init',
+      });
     }
   }
 

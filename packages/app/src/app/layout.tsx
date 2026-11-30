@@ -6,6 +6,7 @@ import { getLocale, getMessages } from 'next-intl/server';
 import './globals.css';
 import { getPublicSiteUrl } from '@mui-gamebook/site-common/utils';
 import { ReactNode } from 'react';
+import ErrorReporter from '@/components/error-reporter';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import NavigationProgress from '@/components/navigation-progress';
@@ -76,6 +77,7 @@ export default async function RootLayout({
       <Clarity />
       <body className={cn('antialiased flex flex-col min-h-screen', interSans.variable, jetBrainsMono.variable)}>
         <NavigationProgress />
+        <ErrorReporter />
         <LocaleProvider
           initialLocale={locale as Locale}
           initialMessages={messages}>

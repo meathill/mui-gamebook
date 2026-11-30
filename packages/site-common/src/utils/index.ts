@@ -1,10 +1,19 @@
 export { formatDate, formatDateTime, formatLongDate, formatShortDateTime } from './date-format';
 export { formatDialogueLine, resolveSpeakerName } from './dialogue';
 export { evaluateCondition, executeSet, interpolateVariables } from './evaluator';
-export type { ChoiceClickTarget, GaEventParams, ReadingEventTarget, SceneViewTarget } from './ga-events';
+export type {
+  ChoiceClickTarget,
+  ClientErrorReport,
+  ClientErrorType,
+  GaEventParams,
+  ReadingEventTarget,
+  SceneViewTarget,
+} from './ga-events';
 export {
+  clientErrorKey,
   completeReadingKey,
   GA_EVENT_CHOICE_CLICK,
+  GA_EVENT_CLIENT_ERROR,
   GA_EVENT_COMPLETE_READING,
   GA_EVENT_LOGIN,
   GA_EVENT_PUBLISH_STORY,
@@ -14,6 +23,7 @@ export {
   sendGaEvent,
   startReadingKey,
   trackChoiceClick,
+  trackClientError,
   trackCompleteReading,
   trackLogin,
   trackOnce,

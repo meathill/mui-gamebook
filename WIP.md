@@ -1,5 +1,17 @@
 # WIP
 
+## 前端错误上报（issue #37）
+
+背景：Clarity 2026-11-25 在 `/play/zhumadian-exorcist` 记录 3 个 100% script error（跨域脚本无堆栈），之后无新增。代码调研确认应用 chunk 全部同源，跨域可执行脚本只剩第三方（GA4、Clarity、评论区 unpkg 模块、Google 登录、Turnstile）；线上浏览器实操（剧情高频点击、BGM、分享、评论弹窗、Google One-Tap/输入框）未复现。落地 GA4 `client_error` 上报，替代 issue 里「长期方案自建 window.onerror」的待办。
+
+- [x] `site-common/ga-events.ts`：`client_error` + `trackClientError`（100 字符截断、同签名去重、每会话 10 条上限）
+- [x] `components/error-reporter.tsx`：window error + unhandledrejection（仅生产构建，忽略扩展脚本与资源加载错误），挂根布局
+- [x] `app/error.tsx`、`MiniGamePlayer`、`Comment` catch 接入上报
+- [x] 测试：`site-common/tests/ga-events.test.ts`、`app/tests/components/error-reporter.test.tsx`
+- [x] 文档：DEV_NOTE「统计与埋点」、docs/clarity-inspection.md、本节
+- [ ] 部署后线上验证 `client_error` 可达（GA4 实时报告）；GA4 后台需手动注册自定义维度（error_type/error_message/error_source/error_context）
+- [ ] 观察一周：无新增 script error 则关闭 #37；再出现时按 GA4 `client_error` 的 message/source 定位
+
 ## 死点击治理（issue #31）
 
 背景：11-22 Clarity 死点击 50%（3/6 会话），推断「移动端水合前点击被吞 + 静态元素误认可交互」。复核结论：公开 CTA 全是原生 Link，水合被吞不成立；真实慢路径是匿名访客点「开始创作」进入客户端守卫的 /my，要等水合 + session + 客户端跳转。修复已随 0e5f3c3 部署（2026-11-30），issue 保持 open 等下一轮巡检数据复核。
