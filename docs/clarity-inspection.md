@@ -10,6 +10,12 @@
 
 ## 巡检流程
 
+**节奏（2026-12-04 起，与 clarity-behavior-audit skill 一致）**：
+- **部署后 24 小时内**做完整巡检（水合回归、INP 尖峰、缓存行为变化几乎都出现在部署后）
+- **每周一次**趋势巡检（Dead/Rage/Quick back 构成、CWV 分地区、JS 错误分类）
+- 稳定期**不做日检逐条回放**（低产），每天瞄一眼 Rage / JS 错误比例即可
+- 巡检前先查部署：`git log --oneline -8` 对照最后一次代码提交；**没有部署就没有新 bug**，指标波动默认归因流量构成
+
 ### 1. 仪表盘概览（Overview，默认最近 3 天）
 
 先看四个核心指标，再看 Insights 四张卡：
@@ -34,6 +40,7 @@ Insights：Rage clicks / **Dead clicks** / Excessive scrolling / **Quick backs**
 - 列表按 `Entry / Exit / Duration / Clicks / Pages / User ID` 快速筛选可疑会话：**时长极短 + 点击多 + 页面多 = 卡壳**；**时长长 + 点击多 = 最丰富的行为样本**
 - 打开回放 → `Event timeline` 打开事件时间线，按页面分组读事件，重建用户行为链
 - **工具提示**：Clarity SPA 偶发交互失效（卡片/按钮点击全部无响应，但页面仍渲染）。先 `tab.reload()` 刷新，再点击即可恢复——不要误判为页面结构变化。**止损线**：reload + dispatch click + 坐标点击累计 2 次尝试仍打不开 Event timeline 就停手，记录会话 ID（用户 ID/时长/点击/页面/入口出口）标注「待人工查看」——2026-11-27~12-01 该播放器曾连续四轮无法自动化打开，属平台侧问题，不要继续消耗巡检时间
+- **热力图排行面板**：IAB 紧凑布局下没有 `Ranked by most clicks` 面板，只有 "no clicks found" 文本提示，且无法完全验证 URL 正则是否命中页面——元素级结论置信度有限，需要确证时用桌面全屏浏览器打开。URL 参数：`heatmaps?date=Last%203%20days&heatmapDeviceType=0&heatmapType=3&URL=2%3B6%3B<encodeURIComponent(regex)>`（heatmapType: 0=全部点击 3=死点击）
 
 ### 4. 代码验证
 
@@ -99,6 +106,7 @@ Insights：Rage clicks / **Dead clicks** / Excessive scrolling / **Quick backs**
 | 死点击与「选中文本」事件高频同现 | 用户在用翻译扩展划词（外语用户读中文内容），mouseup 被记为死点击；或点击卡片描述/空白等非链接区域 | 先确认无遮罩层；对照线上实测卡片可点击区域（封面/标题是链接，描述/空白不是）；同类会话多时考虑整卡可点 |
 | 回放 DOM 里元素显示 0×0 / 不可见 | **回放渲染失真**，不能直接当结论 | 对照线上同 viewport 实测再判断（2026-12-01 头部导航回放 0×0、线上全部正常） |
 | Rage clicks 在不同用户/国家于同一页面反复出现 | 该页面存在稳定死区（如卡片描述/空白非链接），不是个体行为 | 用 rage 卡过滤对比多个会话的入口/出口是否同页；连续 ≥2 个用户复现即可立项修复 |
+| Rage 会话在元素级热力图里找不到对应 dead click | **点击有响应但反馈慢（连点等待）**，与 INP 长任务相关，不是死区 | 先看该时段 INP；用 rageClickCount=1 过滤看时间线是连击有效元素还是点了不动；热力图排行空则降级观察 |
 | 同一 URL 反复出现且无点击 | 移动端返回键/手势后退 | 无 click 事件 + 相邻 Page visit 成对出现 |
 | 时长 ≤1s + 0 点击 + 1 页面 | **可执行 JS 的爬虫/链接预览**（Clarity 未必标为 bot），或极快 bounce | 看入口 URL 是否分散、是否有 referrer；占比高时先剔除再算转化率 |
 | 登录成功后访问 /my/dashboard 被弹回首页 | ① 登录入口（Header/Pricing 免费档）的 `/sign-in` 不带 `redirect`，回退首页是确定行为；② 登录成功 `router.push` + `router.refresh` 同 tick 连调，session atom 尚有 10ms 延迟投递，客户端守卫可能把人推回登录页（#35，已修） | 看登录入口 href 有没有 `redirect`；无点击的 Page visit 才是程序跳转。已改为整页跳转 + 默认落地 `/my/dashboard`，复现时确认是否仍出现 |
@@ -127,6 +135,7 @@ Insights：Rage clicks / **Dead clicks** / Excessive scrolling / **Quick backs**
 | 2026-12-01 | 34 / 32 | 1.94 | 8.82%（3） | 17.65%（6） | 3.3 s | 100 ms | 0 | **首次愤怒点击（1 会话）**；38 bot 被排除；性能 4 pageviews（LCP 3.3s 唯一待改进） |
 | 2026-12-01（二读） | 29 / 28 | 2.07 | 10.34%（3） | 20.69%（6） | 3.3 s | 100 ms | 0 | t.co 滚出窗口；rage 同会话仍在窗口内；深挖定位 /games 连续死点击 |
 | 2026-12-02 | 33 / 31 | 2.52 | 12.12%（4） | 24.24%（8） | 3.3 s | **3.4K ms（poor）** | 0.001 | **Rage 在 /games 复现（第二个用户，新加坡）**；新来源 baidu；INP 极端慢交互 |
+| 2026-12-04 | 39 / 35 | 2.79 | 7.69%（3） | 17.95%（7） | 3.3 s | 290 ms | **0.29（poor）** | Rage 降至 1 会话；**/games 与首页死点击热力图无记录 → #31 降级待观察**；CLS 恶化（无部署，归因流量构成）；新来源 doubao（豆包） |
 
 判读注意：quick back 的绝对数随流量增长而增加是正常的；关注其**构成**（坏链 vs 主动抽样浏览）而不是只看百分比。2026-11-25 起流量以桌面 Chrome/Edge + 搜索引擎（bing/google）为主。
 
@@ -147,3 +156,4 @@ Insights：Rage clicks / **Dead clicks** / Excessive scrolling / **Quick backs**
 - **2026-12-01**：34 会话 / 32 用户（38 bot 被排除，爬虫活动继续增强）。**首次出现 Rage clicks**（2.94%，1 会话），用「Rage clicks 卡片内 Set as filter」定位到 1xx0rhb（Japan / Google 来源 / 9:08 / **70 点击 5 页面**，入口 /games 出口 /skills）——点击密度约 14 次/页，指向某页按钮/卡片反复点不动，需人工看时间线（播放器连续四轮不可自动化）→ #31。性能 4 pageviews：综合 86、INP 100ms、CLS 0，仅 LCP 3.3s 待改进 → #32。新直链作品 /play/-7277（2 pageviews）→ #33。t.co 的 3 个会话即将滚出窗口。
 - **2026-12-01（二读，深挖 rage 根因）**：播放器恢复可用。定位 rage 根因：同一日本用户的**前一次会话**里 `/games` 页面 **20 秒 12 点击 / 11 死点击 + 5 次选中文本**（两小时后才 rage）。排查排除遮罩层（回放 iframe 无 fixed 高层元素）；卡片封面与标题都是链接、描述/空白不是；「选中文本」与死点击同现，推断多为**翻译扩展划词** + 点非链接区域（置信度中）→ #31 建议整卡可点。**工具教训**：回放 DOM 里头部导航显示 0×0，线上 1280px 实测全部正常——回放尺寸不可直接当结论。另有健康样本 1wuuc97（HK 平板 / Google → 营销页 → 游戏库 → 连玩 3 个游戏 56 点击仅 1 死点击）；AI 推荐出现正向样本 2tgk6y（chatgpt.com → play → 2:13、7 点击、5 页面、出口 /games）→ #33。
 - **2026-12-02**：33 会话 / 31 用户，pages/会话 2.52 回升。**Rage clicks 复现 6.06%（2 会话）**：新增 15yeszp（Singapore / Chrome PC / 2:10 / **52 点击 5 页面** / 入口出口都是 /games）与日本用户模式完全一致——两个不同国家、不同日期的用户都在 /games 高密度点击，**热区问题置信度大幅提升**，#31 建议升 P2（整卡可点 + 查排序筛选死区）；播放器本轮两次尝试失败未取到时间线。**INP 飙升 3.4K ms（poor，8 pageviews）**，疑与 /games 连点期间的长任务相关 → #32 建议与热区修复同批验证。新来源 **www.baidu.com**（中国搜索引擎多样化：bing/baidu/google 并存）。t.co、rage 日本会话仍在窗口内。
+- **2026-12-04**：39 会话 / 35 用户。先查部署：最后一次代码部署 11-30（编辑器 #38 + client_error），之后仅文档提交——本轮所有波动归因流量构成。Rage 降至 1 会话（2.56%）、死点击 7.69%、quick back 17.95%。**元素级复核修正上轮升级**：/games（25 visits，当前第一名）与首页（24 visits）的 Dead clicks 热力图（Last 3 days 全设备）均返回「no clicks found」——日本会话的死点击已滚出窗口，新加坡 rage 无对应死点击，rage 更可能是点击反馈慢（与 INP 尖峰吻合）而非死区 → **#31 从 P2 降级为 P3 待观察**，整卡可点作为可选打磨。工具限制：紧凑布局无热力图排行面板，结论置信度中。**CLS 恶化到 0.29（poor）**，无部署变化 → 疑移动端流量（SamsungInternet/Firefox 首次出现）；INP 回落到 290ms → #32 列为下轮重点。新来源 **www.doubao.com（豆包）**——AI 引擎来源持续多样化（chatgpt/gemini/豆包）；异常 URL `https://Electron`（2 visits，疑客户端/爬虫）。
