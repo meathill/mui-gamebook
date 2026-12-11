@@ -12,20 +12,8 @@
 - [x] 懒加载 EditorSettingsTab / StoryImporter / ChatPanel：初始 JS ≈2.65MB → ≈1.69MB，最大 chunk 2.13MB → 1.04MB（MDEditor 921KB 仅设置 tab 加载）
 - [x] 流程图 tab 恢复满高画布（story/flowchart 共用固定列高规则）；footer 底部行 flex-wrap 消除 390px 横向溢出
 - [x] 组件测试 + format / typecheck / build / 本地 390×844 实测（编辑区满宽、抽屉 320px、按钮 40×40、画布 390×716、导入器遮罩可关）
-- [ ] 部署后在 issue #38 回复数据；等下一轮 Clarity 复核 `/my/edit` 死点击再关闭
-
-## 前端错误上报（issue #37）
-
-背景：Clarity 2026-11-25 在 `/play/zhumadian-exorcist` 记录 3 个 100% script error（跨域脚本无堆栈），之后无新增。代码调研确认应用 chunk 全部同源，跨域可执行脚本只剩第三方（GA4、Clarity、评论区 unpkg 模块、Google 登录、Turnstile）；线上浏览器实操（剧情高频点击、BGM、分享、评论弹窗、Google One-Tap/输入框）未复现。落地 GA4 `client_error` 上报，替代 issue 里「长期方案自建 window.onerror」的待办。
-
-- [x] `site-common/ga-events.ts`：`client_error` + `trackClientError`（100 字符截断、同签名去重、每会话 10 条上限）
-- [x] `components/error-reporter.tsx`：window error + unhandledrejection（仅生产构建，忽略扩展脚本与资源加载错误），挂根布局
-- [x] `app/error.tsx`、`MiniGamePlayer`、`Comment` catch 接入上报
-- [x] 测试：`site-common/tests/ga-events.test.ts`、`app/tests/components/error-reporter.test.tsx`
-- [x] 文档：DEV_NOTE「统计与埋点」、docs/clarity-inspection.md、本节
-- [x] 部署完成（2026-11-30），线上验证上报链路：dataLayer 收到 client_error、GA4 收集请求确认；受控 smoke test 已记录在 #37
-- [x] GA4 后台注册自定义维度（error_type/error_message/error_source/error_context，muistory 属性「自定义设置」）
-- [ ] 观察一周：无新增 script error 则关闭 #37；再出现时按 GA4 `client_error` 的 message/source 定位
+- [x] 部署后在 issue #38 回复数据
+- [ ] 等真实移动端 `/my/edit` 会话再复核死点击后关闭（12-11 查 11-30 22:00 起 `Visited URL contains /my/edit` 为 0 会话，无法验收）
 
 ## 死点击治理（issue #31）
 
@@ -37,7 +25,8 @@
 - [x] VariableIndicator / FloatingVariablePanel 只读化
 - [x] `tests/lib/my-auth-guard.test.ts` + 回归测试
 - [x] 更新 docs/clarity-inspection.md、DEV_NOTE.md
-- [ ] 下一轮巡检复核「连点 2–3 次」是否消失，然后关闭 #31 并清理本节
+- [x] 12-11 复核：dead click 50% → 8.7%，「开始创作」连点已消失；但连点迁移到 `/games`（分页「下一页」3 秒点 3 次、移动端 rage，跨用户复现）
+- [ ] `/games` 卡片整卡可点 + 分页按压/pending 反馈；`/my/dashboard` 静态卡片去掉可点暗示（待确认后做）；修复后用移动端 + `/games` 过滤复核，再关闭 #31
 
 ## OTP 登录 + 用户封禁 + NSFW 发布审查
 
