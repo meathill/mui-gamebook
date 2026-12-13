@@ -81,15 +81,31 @@ function getMarkdownComponents(coverUrl?: string) {
         return null;
       }
       const optimizedSrc = buildOptimizedImageUrl(src, { width: 1280, quality: 75 });
+      const hasExplicitDimensions = Boolean(rest.width && rest.height);
+      if (hasExplicitDimensions) {
+        return (
+          <img
+            {...rest}
+            src={optimizedSrc}
+            alt={alt || ''}
+            loading="lazy"
+            decoding="async"
+            className="rounded-lg border border-gray-100 shadow-sm my-6 max-w-full h-auto"
+          />
+        );
+      }
+      // Markdown 内 <img> 常位于 <p> 中，用 inline-block span 占位固定宽高比，避免懒加载撑开正文 CLS
       return (
-        <img
-          {...rest}
-          src={optimizedSrc}
-          alt={alt || ''}
-          loading="lazy"
-          decoding="async"
-          className="rounded-lg border border-gray-100 shadow-sm my-6 max-w-full h-auto"
-        />
+        <span className="block relative w-full aspect-video my-6 overflow-hidden rounded-lg border border-gray-100 bg-gray-50 shadow-sm">
+          <img
+            {...rest}
+            src={optimizedSrc}
+            alt={alt || ''}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-contain m-0"
+          />
+        </span>
       );
     },
   };

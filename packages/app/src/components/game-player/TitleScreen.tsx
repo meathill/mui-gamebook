@@ -51,7 +51,7 @@ export default function TitleScreen({
 
   if (game.title_layout === 'fullscreen') {
     return (
-      <section className="relative flex-1 flex items-center justify-center overflow-hidden min-h-[calc(100dvh-4rem)]">
+      <section className="relative flex-1 flex items-center justify-center overflow-hidden min-h-[calc(100svh-4rem)]">
         <Image
           src={coverSrc}
           alt={game.title}

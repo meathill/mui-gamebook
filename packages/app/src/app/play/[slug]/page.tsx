@@ -4,7 +4,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import Comment from '@/components/Comment';
+import CommentDialog from '@/components/game-player/CommentDialog';
 import GamePlayer from '@/components/GamePlayer';
 import { GamePlayerImmersive } from '@/components/game-player';
 import RatingSummary from '@/components/game-player/RatingSummary';
@@ -311,10 +311,8 @@ export default async function PlayPage({ params }: Props) {
         </div>
       )}
 
-      {/* 评论系统：w-full 防止在 flex-col（全屏标题）父容器里被 mx-auto 收缩到内容宽度 */}
-      <div className="max-w-3xl mx-auto px-4 sm:px-0 w-full">
-        <Comment postId={slug} />
-      </div>
+      {/* 评论弹窗：平时只渲染固定按钮，点击后按需加载，消除滚动异步撑高推走下方内容导致的 CLS（issue #32） */}
+      <CommentDialog postId={slug} />
 
       {/* 相关游戏推荐 */}
       {game.tags && game.tags.length > 0 && (

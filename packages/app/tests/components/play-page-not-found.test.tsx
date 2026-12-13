@@ -32,7 +32,7 @@ vi.mock('@/components/RelatedGames', () => ({
   default: () => null,
 }));
 
-vi.mock('@/components/Comment', () => ({
+vi.mock('@/components/game-player/CommentDialog', () => ({
   default: () => null,
 }));
 
