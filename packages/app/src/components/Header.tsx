@@ -11,8 +11,34 @@ interface HeaderProps {
   siteName?: string;
 }
 
-export default function Header({ siteName }: HeaderProps) {
+function SignInButton({ label }: { label: string }) {
+  return (
+    <Link
+      href="/sign-in"
+      prefetch={false}
+      className="bg-orange-500 text-white hover:bg-orange-600 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">
+      {label}
+    </Link>
+  );
+}
+
+/** 仅在客户端挂载后才挂载并订阅 session，避免并发水合重试触发 better-auth timer 风暴（issue #32） */
+function HeaderSessionSlot({ signInLabel }: { signInLabel: string }) {
   const { data: session } = authClient.useSession();
+
+  if (session) {
+    return (
+      <UserDropdown
+        email={session.user.email || ''}
+        isAdmin={isAdminSession(session.user)}
+      />
+    );
+  }
+
+  return <SignInButton label={signInLabel} />;
+}
+
+export default function Header({ siteName }: HeaderProps) {
   const [mounted, setMounted] = useState(false);
   const t = useTranslations('header');
 
@@ -59,22 +85,8 @@ export default function Header({ siteName }: HeaderProps) {
               </Link>
             </nav>
           </div>
-          <div className="flex items-center gap-4">
-            {!mounted ? (
-              <div className="w-20 h-9" />
-            ) : session ? (
-              <UserDropdown
-                email={session?.user.email || ''}
-                isAdmin={isAdminSession(session?.user)}
-              />
-            ) : (
-              <Link
-                href="/sign-in"
-                prefetch={false}
-                className="bg-orange-500 text-white hover:bg-orange-600 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
-                {t('signIn')}
-              </Link>
-            )}
+          <div className="flex items-center gap-4 shrink-0">
+            {mounted ? <HeaderSessionSlot signInLabel={t('signIn')} /> : <SignInButton label={t('signIn')} />}
           </div>
         </div>
       </div>

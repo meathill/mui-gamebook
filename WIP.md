@@ -1,5 +1,15 @@
 # WIP
 
+## 移动端 Core Web Vitals 治理（issue #32）
+
+背景：Clarity 多次出现 LCP 3.3s–3.9s、INP 290ms–3.4s、CLS 0.29（poor）。实测 Mobile Lighthouse 定位到：`Header` 并发水合触发 `better-auth` `useSession()` 3,849 次 timer 风暴（`react-dom` 烧 2.82s）+ 登录按钮占位宽度跳动；`/games` 与 `/play` 封面缺少 `fetchPriority="high"` 且 `usePreload` 在标题页抢带宽；全站 90KB 闲置 Google Fonts 高优预加载；520 行编辑器 CSS 混在全局样式；36KB 全量 i18n 序列化到客户端；经典模式 `/play` 评论区推开推荐区导致 CLS。
+
+- [ ] 阶段 1：`Header.tsx` 拆出 `HeaderSessionSlot` 延后至 `mounted` 后再订阅 `useSession()`，匿名占位与登录按钮一致消除 CLS + 单测
+- [ ] 阶段 2：首图 `preload` + `fetchPriority="high"`；`usePreload` 仅 `isPlaying` 时启用；拆离 `editor.css`；移除全站 Google Fonts 改系统字体栈；裁剪客户端 i18n（保留 6 个 namespace + `FaqSection` 服务端传参）；修复首页 307 预取与 `/pricing` 恢复 ISR
+- [ ] 阶段 3：经典模式 `/play/[slug]` 改用 `CommentDialog`；博客正文插图宽高比容器防 CLS；全屏标题页改 `100svh`
+- [ ] 阶段 4：新增 `scripts/audit-cwv.ts`（`pnpm run audit:cwv`），更新 `DEV_NOTE.md`，全量 `test / format / typecheck` 验收
+- [ ] 部署上线后跑线上 `pnpm run audit:cwv` 对比并观察 Clarity 数据后关闭 #32
+
 ## 移动端编辑器可用性（issue #38）
 
 背景：Clarity 11-27 记录 `/my/edit/284` 77 点击 / 9 死点击（12%）。核查确认移动端没有编辑器布局：左栏 288px + AI 面板 320px 默认全开，390px 手机上编辑区被挤到 0 宽；ChatPanel 没有关闭按钮、StoryImporter（新建作品后自动打开）遮罩点击不关闭、工具栏触控目标只有 26–30px；流程图容器高度为 0（桌面端同样只有 ~52px）；首屏 13 个 chunk ≈2.65MB，MDEditor 等非首屏依赖全部静态导入。原始「9 分钟 0 点击」维持挂后台判断，middleware 无 cookie 307 已于 11-30 生效。
