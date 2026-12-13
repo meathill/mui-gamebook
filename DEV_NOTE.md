@@ -1007,3 +1007,13 @@ isValidVoiceId(voiceId: string, provider): boolean
 - **NSFW 发布审查**：`src/lib/content-moderation.ts`。违禁词快筛（小而准，模糊词交给 LLM）+ LLM JSON verdict；LLM 故障/输出异常 fail-open（不锁死创作者），但违禁词是硬闸。触发时机只算「公开可见性变化」：发布跃迁、已发布作品正文或元数据变更；纯草稿编辑与无变化重存不审查（自动保存免费）。审查守卫集中在 `moderatePublishIfNeeded`，接入点：`saveEditorContent`（编辑器保存唯一入口）、cms PUT 直写分支、MCP `updateGameMeta`/`writeGameContent`/站内 MCP。管理员手动上架（admin games PATCH）跳过审查。
 - **存量审查**：`POST /api/admin/games/[slug]/moderate`（只读），后台游戏列表 AI 审查按钮 + `scripts/audit-published-games.ts` 批量脚本（ADMIN_PASSWORD 通道）。
 - **better-auth + drizzle 列名坑**：better-auth 模型字段是 camelCase（`lastRequest`），drizzle adapter 写 SQL 用的是 schema 里声明的**列名**——新表列名必须与 schema 声明一致（本项目惯例 snake_case，如 `last_request`），别照抄 better-auth 文档的 camelCase。0017 初版踩了这个坑（认证端点全 500），0018 重建修复。
+
+## 移动端 Core Web Vitals 治理经验（2026-12，issue #32）
+
+- **`Header` 并发水合下 `better-auth` `useSession()` 的 timer 风暴**：在 `RootLayout` 里的 `Header` 如果在组件顶层调用 `authClient.useSession()` 且 `!mounted` 时不用返回值，React 19 并发水合等待重路由（如 `/play/[slug]` 播放器 chunk）重试渲染时，每次都会触发 `nanostores` 的 `useRef(atom.get())` → `l.listen()()` → `l.off()`，单次加载安装了 3,849 个 `setTimeout(..., 1000)`，导致 `react-dom` 耗时 2.82s、主线程任务数达 23,065。解法：把 `authClient.useSession()` 隔离到仅在 `mounted === true` 后才挂载的子组件 `HeaderSessionSlot`；未挂载与未登录统一渲染相同的「登录」`<Link>`，同时消除 `w-20` 占位导致的全站 Header CLS。
+- **Next 16 `Image` 首屏优先级**：`priority` 已废弃，首屏 LCP 图（如 `TitleScreen` 封面、`/games` 与 `/tags` 首张 `GameCard`、博客封面）统一使用 `preload` + `fetchPriority="high"`（卡片首张外加 `loading="eager"`）；不要全列表传 `priority`，只给 `index === 0` 提升，避免带宽竞争。
+- **`usePreload` 开关**：播放页标题态（`!isPlaying`）不启动下一场景媒体预加载（`usePreload(game, currentSceneId, isPlaying)`），防止 1280px 场景图与标题页 LCP 封面抢占慢 4G 首屏带宽。
+- **客户端 i18n 白名单裁剪**：`packages/app/src/i18n/client-messages.ts` 的 `pickClientMessages()` 仅向 `LocaleProvider` 传递客户端组件需要的 namespace（`header / footer / game / common / share / auth`），把全量 ~36KB 裁剪到 ~3.4KB。**新增任何 `'use client'` 组件调用 `useTranslations('<ns>')` 时，必须同步把 `<ns>` 加进 `CLIENT_MESSAGE_NAMESPACES`（或从服务端传翻译后的 props，如 `FaqSection`）**。
+- **全站字体与 CSS 隔离**：移除全站 Google Fonts（`Inter` / `JetBrains_Mono`）预加载，改用 `globals.css` 系统无衬线 + 等宽字体栈，避免中文站白耗 ~90KB 高优带宽；编辑器专用 CSS 拆离到 `packages/app/src/components/editor/editor.css` 仅在 `VisualEditor.tsx` 导入。
+- **评论区 CLS 治理**：经典与沉浸模式播放页统一使用 `CommentDialog`（按钮弹窗按需挂载），彻底消除 `IntersectionObserver` 触发后推走下方 `RelatedGames` 的滚动 CLS；博客 Markdown 无显式宽高的 `<img>` 用 `span.block.aspect-video` 占位（位于 `<p>` 内避免非法 `<div>` 嵌套）。
+- **移动端性能回归脚本**：新增 `pnpm run audit:cwv`（`scripts/audit-cwv.ts`），支持 `--base-url`、`--routes`、`--json`，在 Clarity 低流量样本不足时作为可重复的 Mobile Lighthouse 回归基线。

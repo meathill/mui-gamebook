@@ -4,10 +4,10 @@
 
 背景：Clarity 多次出现 LCP 3.3s–3.9s、INP 290ms–3.4s、CLS 0.29（poor）。实测 Mobile Lighthouse 定位到：`Header` 并发水合触发 `better-auth` `useSession()` 3,849 次 timer 风暴（`react-dom` 烧 2.82s）+ 登录按钮占位宽度跳动；`/games` 与 `/play` 封面缺少 `fetchPriority="high"` 且 `usePreload` 在标题页抢带宽；全站 90KB 闲置 Google Fonts 高优预加载；520 行编辑器 CSS 混在全局样式；36KB 全量 i18n 序列化到客户端；经典模式 `/play` 评论区推开推荐区导致 CLS。
 
-- [ ] 阶段 1：`Header.tsx` 拆出 `HeaderSessionSlot` 延后至 `mounted` 后再订阅 `useSession()`，匿名占位与登录按钮一致消除 CLS + 单测
-- [ ] 阶段 2：首图 `preload` + `fetchPriority="high"`；`usePreload` 仅 `isPlaying` 时启用；拆离 `editor.css`；移除全站 Google Fonts 改系统字体栈；裁剪客户端 i18n（保留 6 个 namespace + `FaqSection` 服务端传参）；修复首页 307 预取与 `/pricing` 恢复 ISR
-- [ ] 阶段 3：经典模式 `/play/[slug]` 改用 `CommentDialog`；博客正文插图宽高比容器防 CLS；全屏标题页改 `100svh`
-- [ ] 阶段 4：新增 `scripts/audit-cwv.ts`（`pnpm run audit:cwv`），更新 `DEV_NOTE.md`，全量 `test / format / typecheck` 验收
+- [x] 阶段 1：`Header.tsx` 拆出 `HeaderSessionSlot` 延后至 `mounted` 后再订阅 `useSession()`，匿名占位与登录按钮一致消除 CLS + 单测
+- [x] 阶段 2：首图 `preload` + `fetchPriority="high"`；`usePreload` 仅 `isPlaying` 时启用；拆离 `editor.css`；移除全站 Google Fonts 改系统字体栈；裁剪客户端 i18n（保留 6 个 namespace + `FaqSection` 服务端传参）；修复首页 307 预取与 `/pricing` 恢复 ISR
+- [x] 阶段 3：经典模式 `/play/[slug]` 改用 `CommentDialog`；博客正文插图宽高比容器防 CLS；全屏标题页改 `100svh`
+- [x] 阶段 4：新增 `scripts/audit-cwv.ts`（`pnpm run audit:cwv`），更新 `DEV_NOTE.md`，全量 `test / format / typecheck` 验收
 - [ ] 部署上线后跑线上 `pnpm run audit:cwv` 对比并观察 Clarity 数据后关闭 #32
 
 ## 移动端编辑器可用性（issue #38）

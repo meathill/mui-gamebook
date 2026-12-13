@@ -2,6 +2,7 @@
   "name": "mui-gamebook-root",
   "private": true,
   "scripts": {
+    "audit:cwv": "node --experimental-strip-types scripts/audit-cwv.ts",
     "format": "biome format --write",
     "lint": "biome lint",
     "test": "vitest run",

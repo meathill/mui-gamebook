@@ -13,7 +13,7 @@ vi.mock('next/image', () => ({
     src: string;
     alt: string;
     preload?: boolean;
-    loading?: string;
+    loading?: 'eager' | 'lazy';
     fetchPriority?: string;
   }) => (
     <img
@@ -29,16 +29,13 @@ vi.mock('next/image', () => ({
 import GameCard from '@/components/home/GameCard';
 
 const sampleGame: ParsedGameRow = {
-  id: 1,
   slug: 'demo-game',
   title: '演示互动小说',
   description: '一段测试简介',
   cover_image: 'https://i.muistory.com/covers/demo.webp',
   tags: ['悬疑'],
-  published: true,
-  ownerId: 'user-1',
-  createdAt: '2026-10-01T00:00:00Z',
-  updatedAt: '2026-10-01T00:00:00Z',
+  created_at: '2026-10-01T00:00:00Z',
+  updated_at: '2026-10-01T00:00:00Z',
 };
 
 describe('GameCard', () => {
