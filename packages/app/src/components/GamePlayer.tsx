@@ -95,8 +95,8 @@ export default function GamePlayer({
     getSceneAudioUrl: gamePlayer.getSceneAudioUrl,
   });
 
-  // 预加载下一个可能场景的素材
-  usePreload(game, currentSceneId);
+  // 预加载下一个可能场景的素材（标题页尚未开玩时不预加载，避免抢首屏封面带宽）
+  usePreload(game, currentSceneId, isPlaying);
 
   // 背景音乐：场景内循环，换场景淡出
   const { bgmEnabled, toggleBgm } = useSceneBgm({ slug, currentScene, isPlaying });
@@ -343,7 +343,8 @@ export default function GamePlayer({
                 }}
                 onClick={handleImageClick}
                 sizes="(max-width: 640px) 100vw, 1200px"
-                priority
+                preload
+                fetchPriority="high"
               />
               {/* 移动端渐变遮罩，提升文字可读性 */}
               <div

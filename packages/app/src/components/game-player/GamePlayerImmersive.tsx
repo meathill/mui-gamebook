@@ -98,8 +98,8 @@ export default function GamePlayerImmersive({
     handleContinue,
   } = gamePlayer;
 
-  // 预加载选项指向场景的变换后图片（与实际显示同 URL，暖 CF 缓存）
-  usePreload(game, currentSceneId);
+  // 预加载选项指向场景的变换后图片（标题页尚未开玩时不预加载，避免抢首屏封面带宽）
+  usePreload(game, currentSceneId, isPlaying);
 
   // 背景音乐：场景内循环，换场景淡出
   const { bgmEnabled, toggleBgm } = useSceneBgm({ slug, currentScene, isPlaying });

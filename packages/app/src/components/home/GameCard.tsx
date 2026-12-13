@@ -9,9 +9,11 @@ import RatingSummary from '@/components/game-player/RatingSummary';
 
 interface GameCardProps {
   game: ParsedGameRow;
+  /** 首屏首张卡片置为 true：立即加载并提升拉取优先级（issue #32） */
+  priority?: boolean;
 }
 
-export default function GameCard({ game }: GameCardProps) {
+export default function GameCard({ game, priority = false }: GameCardProps) {
   const [imgError, setImgError] = useState(false);
   const coverSrc = imgError ? PLACEHOLDER_COVER : resolveCoverSrc(game.cover_image);
 
@@ -27,6 +29,9 @@ export default function GameCard({ game }: GameCardProps) {
               alt={game.title}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+              preload={priority}
+              loading={priority ? 'eager' : undefined}
+              fetchPriority={priority ? 'high' : undefined}
               className="object-cover transition-transform duration-300 group-hover:scale-105"
               onError={() => setImgError(true)}
             />

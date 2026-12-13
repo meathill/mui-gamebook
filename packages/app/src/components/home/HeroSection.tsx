@@ -36,6 +36,7 @@ export default async function HeroSection() {
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
               <Link
                 href="/my/dashboard"
+                prefetch={false}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-orange-500 text-white font-semibold rounded-xl hover:bg-orange-600 active:bg-orange-700 active:scale-[0.99] transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5">
                 <PenIcon className="w-4 h-4" />
                 {t('hero.startCreating')}

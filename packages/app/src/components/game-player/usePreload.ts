@@ -155,9 +155,10 @@ function preloadMedia(url: string): Promise<void> {
 }
 
 /**
- * 预加载下一个可能场景的素材
+ * 预加载下一个可能场景的素材。
+ * 传入 enabled=false（如标题页尚未开玩）时跳过，避免与首屏封面 LCP 抢带宽（issue #32）。
  */
-export function usePreload(game: PlayableGame, currentSceneId: string) {
+export function usePreload(game: PlayableGame, currentSceneId: string, enabled = true) {
   // 记录已预加载的 URL，避免重复加载
   const preloadedUrls = useRef<Set<string>>(new Set());
   // 记录已处理的场景 ID
@@ -186,6 +187,7 @@ export function usePreload(game: PlayableGame, currentSceneId: string) {
   );
 
   useEffect(() => {
+    if (!enabled) return;
     // 如果当前场景已处理过，跳过
     if (processedScenes.current.has(currentSceneId)) return;
     processedScenes.current.add(currentSceneId);
@@ -212,7 +214,7 @@ export function usePreload(game: PlayableGame, currentSceneId: string) {
       preloadedCount: preloadedUrls.current.size,
       processedScenesCount: processedScenes.current.size,
     });
-  }, [currentSceneId, game.scenes, preloadScene]);
+  }, [currentSceneId, enabled, game.scenes, preloadScene]);
 
   // 返回预加载统计信息（可选，用于调试）
   return stats;

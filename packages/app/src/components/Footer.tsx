@@ -135,6 +135,8 @@ export default function Footer() {
                 alt="Featured on Traffiklist"
                 width={220}
                 height={56}
+                loading="lazy"
+                decoding="async"
               />
             </a>
 

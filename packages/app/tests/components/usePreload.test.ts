@@ -1,9 +1,11 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { renderHook } from '@testing-library/react';
 import {
   buildPreloadUrl,
   extractMediaUrls,
   getNextSceneIds,
   collectPreloadUrls,
+  usePreload,
   PRELOAD_WIDTH,
 } from '@/components/game-player/usePreload';
 import type { PlayableGame, PlayableScene, PlayableSceneNode } from '@roudanio/parser/src/types';
@@ -235,5 +237,49 @@ describe('collectPreloadUrls', () => {
 
     const urls = collectPreloadUrls(game, 'non-existent', processedScenes, preloadedUrls);
     expect(urls).toEqual([]);
+  });
+});
+
+describe('usePreload enabled 开关', () => {
+  const OriginalImage = globalThis.Image;
+  let loadedSrcs: string[];
+
+  beforeEach(() => {
+    loadedSrcs = [];
+    class MockImage {
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set src(val: string) {
+        loadedSrcs.push(val);
+      }
+    }
+    vi.stubGlobal('Image', MockImage);
+  });
+
+  afterEach(() => {
+    vi.stubGlobal('Image', OriginalImage);
+  });
+
+  it('enabled 为 false 时不触发预加载，切为 true 后才预加载', () => {
+    const game = createMockGame({
+      start: {
+        id: 'start',
+        nodes: [{ type: 'choice', text: '去A', nextSceneId: 'scene-a' }],
+      },
+      'scene-a': {
+        id: 'scene-a',
+        nodes: [{ type: 'static_image', url: 'https://i.muistory.com/a.jpg' }],
+      },
+    });
+
+    const { rerender } = renderHook(({ enabled }) => usePreload(game, 'start', enabled), {
+      initialProps: { enabled: false },
+    });
+
+    expect(loadedSrcs).toEqual([]);
+
+    rerender({ enabled: true });
+
+    expect(loadedSrcs).toEqual(['/cdn-cgi/image/width=1280/https://i.muistory.com/a.jpg']);
   });
 });

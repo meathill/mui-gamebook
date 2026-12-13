@@ -169,7 +169,8 @@ export default async function BlogPostPage({ params }: Props) {
               src={post.coverUrl}
               alt={post.title}
               fill
-              priority
+              preload
+              fetchPriority="high"
               className="object-cover"
               sizes="(max-width: 768px) 100vw, 768px"
             />

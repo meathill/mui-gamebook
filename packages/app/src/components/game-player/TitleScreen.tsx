@@ -57,7 +57,8 @@ export default function TitleScreen({
           alt={game.title}
           fill
           className="object-cover"
-          priority
+          preload
+          fetchPriority="high"
           sizes="100vw"
           onError={() => setImgError(true)}
         />
@@ -159,7 +160,8 @@ export default function TitleScreen({
           alt={game.title}
           fill
           className="object-cover"
-          priority
+          preload
+          fetchPriority="high"
           sizes="(max-width: 768px) 100vw, 768px"
           onError={() => setImgError(true)}
         />

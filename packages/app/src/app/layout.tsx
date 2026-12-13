@@ -1,7 +1,6 @@
 import { GoogleAnalytics } from '@next/third-parties/google';
 import type { Metadata } from 'next';
 import Clarity from '@/components/Clarity';
-import { Inter, JetBrains_Mono } from 'next/font/google';
 import { getLocale, getMessages } from 'next-intl/server';
 import './globals.css';
 import { getPublicSiteUrl } from '@mui-gamebook/site-common/utils';
@@ -11,19 +10,10 @@ import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import NavigationProgress from '@/components/navigation-progress';
 import Providers from '@/components/Providers';
+import { pickClientMessages } from '@/i18n/client-messages';
 import type { Locale } from '@/i18n/config';
 import LocaleProvider from '@/i18n/locale-provider';
-import { cn } from '@/lib';
 import { SITE_TITLE_SUFFIX } from '@/lib/search-snippet';
-
-const interSans = Inter({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-const jetBrainsMono = JetBrains_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -62,6 +52,7 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const messages = await getMessages();
+  const clientMessages = pickClientMessages(messages);
 
   return (
     <html lang={locale}>
@@ -73,20 +64,20 @@ export default async function RootLayout({
           type="image/png"
         />
       </head>
-      {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
-      <Clarity />
-      <body className={cn('antialiased flex flex-col min-h-screen', interSans.variable, jetBrainsMono.variable)}>
+      <body className="antialiased flex flex-col min-h-screen">
         <NavigationProgress />
         <ErrorReporter />
         <LocaleProvider
           initialLocale={locale as Locale}
-          initialMessages={messages}>
+          initialMessages={clientMessages}>
           <Providers>
             <Header siteName={process.env.NEXT_PUBLIC_SITE_NAME} />
             <main className="grow flex flex-col">{children}</main>
             <Footer />
           </Providers>
         </LocaleProvider>
+        {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
+        <Clarity />
       </body>
     </html>
   );

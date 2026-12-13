@@ -1,9 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
-const push = vi.fn();
+const { push, getSessionMock } = vi.hoisted(() => ({
+  push: vi.fn(),
+  getSessionMock: vi.fn(),
+}));
+
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
+}));
+
+vi.mock('@/lib/auth-client', () => ({
+  authClient: {
+    getSession: getSessionMock,
+  },
 }));
 
 import PricingClient from '@/components/pricing/PricingClient';
@@ -11,6 +21,7 @@ import PricingClient from '@/components/pricing/PricingClient';
 describe('PricingClient', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    getSessionMock.mockResolvedValue({ data: null });
   });
 
   it('默认选中年付，并展示推荐年付', () => {
@@ -24,11 +35,25 @@ describe('PricingClient', () => {
     expect(screen.getAllByText(/\/ 年/).length).toBeGreaterThan(0);
   });
 
-  it('未登录点订阅跳转登录页', () => {
+  it('未登录点订阅跳转登录页', async () => {
     render(<PricingClient isAuthenticated={false} />);
 
     fireEvent.click(screen.getAllByRole('button', { name: '立即订阅' })[0]);
-    expect(push).toHaveBeenCalledWith('/sign-in?redirect=/pricing');
+    await waitFor(() => {
+      expect(push).toHaveBeenCalledWith('/sign-in?redirect=/pricing');
+    });
+  });
+
+  it('未传 isAuthenticated 时首屏不查 session，点击时按需查 session', async () => {
+    render(<PricingClient />);
+
+    expect(getSessionMock).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: '免费开始' }));
+    await waitFor(() => {
+      expect(getSessionMock).toHaveBeenCalledTimes(1);
+      expect(push).toHaveBeenCalledWith('/sign-in');
+    });
   });
 
   it('可切回月付', () => {

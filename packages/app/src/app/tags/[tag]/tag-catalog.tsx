@@ -72,10 +72,11 @@ export async function TagCatalog({ tag, page }: { tag: string; page: number }) {
         {games.length > 0 ? (
           <>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {games.map((game) => (
+              {games.map((game, index) => (
                 <GameCard
                   key={game.slug}
                   game={game}
+                  priority={index === 0}
                 />
               ))}
             </div>

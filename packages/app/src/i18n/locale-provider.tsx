@@ -3,6 +3,7 @@
 import { NextIntlClientProvider } from 'next-intl';
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { LocaleContext } from './client';
+import { pickClientMessages } from './client-messages';
 import { defaultLocale, locales, type Locale } from './config';
 
 const messageLoaders: Record<Locale, () => Promise<{ default: Record<string, unknown> }>> = {
@@ -37,7 +38,7 @@ export default function LocaleProvider({ initialLocale, initialMessages, childre
       document.cookie = `locale=${next};path=/;max-age=31536000`;
       const loaded = await messageLoaders[next]();
       setLocaleState(next);
-      setMessages(loaded.default);
+      setMessages(pickClientMessages(loaded.default));
       document.documentElement.lang = next;
     } finally {
       setIsPending(false);

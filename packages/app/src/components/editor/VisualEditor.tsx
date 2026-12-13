@@ -17,6 +17,7 @@ import {
   useReactFlow,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import './editor.css';
 import { parse, stringify } from '@roudanio/parser';
 import { WEBMCP_TOOLS } from '@mui-gamebook/webmcp';
 import { hasSubstantialScript } from '@/lib/editor/generate-script';

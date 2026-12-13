@@ -74,15 +74,20 @@ export default async function Home() {
     description: HOME_DESCRIPTION,
     inLanguage: 'zh-CN',
   };
+  const faqItems = FAQ_KEYS.map((key) => ({
+    key,
+    question: t(`faq.${key}.question`),
+    answer: t(`faq.${key}.answer`),
+  }));
   const faqLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: FAQ_KEYS.map((key) => ({
+    mainEntity: faqItems.map((item) => ({
       '@type': 'Question',
-      name: t(`faq.${key}.question`),
+      name: item.question,
       acceptedAnswer: {
         '@type': 'Answer',
-        text: t(`faq.${key}.answer`),
+        text: item.answer,
       },
     })),
   };
@@ -143,7 +148,11 @@ export default async function Home() {
       <BlogPreviewSection />
 
       {/* FAQ */}
-      <FaqSection faqKeys={FAQ_KEYS} />
+      <FaqSection
+        title={t('faq.title')}
+        subtitle={t('faq.subtitle')}
+        items={faqItems}
+      />
 
       {/* CTA */}
       <CtaSection />

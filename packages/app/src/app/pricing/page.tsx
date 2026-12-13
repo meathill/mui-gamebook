@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
 import { getPublicSiteUrl } from '@mui-gamebook/site-common/utils';
-import { getSession } from '@/lib/auth-server';
 import JsonLd from '@/components/JsonLd';
 import PricingClient from '@/components/pricing/PricingClient';
 import PricingCompare from '@/components/pricing/PricingCompare';
 import PricingFaq from '@/components/pricing/PricingFaq';
 import { PRICING_FAQ } from '@/lib/pricing-content';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 const TITLE = '订阅套餐与定价 — Pro / Pro+ — 姆伊游戏书';
 const DESCRIPTION =
@@ -35,7 +34,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PricingPage() {
-  const session = await getSession();
   const baseUrl = getPublicSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
   const pageUrl = `${baseUrl}/pricing`;
 
@@ -119,7 +117,7 @@ export default async function PricingPage() {
       <JsonLd data={breadcrumbLd} />
       <JsonLd data={faqLd} />
       <JsonLd data={offerCatalogLd} />
-      <PricingClient isAuthenticated={Boolean(session)} />
+      <PricingClient />
       <PricingCompare />
       <PricingFaq />
     </div>

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckIcon, SparkleIcon, StarIcon } from '@phosphor-icons/react/dist/ssr';
+import { authClient } from '@/lib/auth-client';
 
 type BillingInterval = 'month' | 'year';
 type PlanCode = 'free' | 'basic' | 'pro';
@@ -51,7 +52,7 @@ function formatTokens(value: number): string {
   return String(value);
 }
 
-export default function PricingClient({ isAuthenticated }: { isAuthenticated: boolean }) {
+export default function PricingClient({ isAuthenticated }: { isAuthenticated?: boolean }) {
   const router = useRouter();
   const [interval, setInterval] = useState<BillingInterval>('year');
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
@@ -65,12 +66,23 @@ export default function PricingClient({ isAuthenticated }: { isAuthenticated: bo
     };
   }, [interval]);
 
+  async function resolveAuthenticated(): Promise<boolean> {
+    if (typeof isAuthenticated === 'boolean') return isAuthenticated;
+    try {
+      const result = await authClient.getSession();
+      return Boolean(result.data?.session || result.data?.user);
+    } catch {
+      return false;
+    }
+  }
+
   async function handleSubscribe(planCode: PlanCode) {
+    const authed = await resolveAuthenticated();
     if (planCode === 'free') {
-      router.push(isAuthenticated ? '/my/dashboard' : '/sign-in');
+      router.push(authed ? '/my/dashboard' : '/sign-in');
       return;
     }
-    if (!isAuthenticated) {
+    if (!authed) {
       router.push(`/sign-in?redirect=/pricing`);
       return;
     }
