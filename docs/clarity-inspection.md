@@ -15,6 +15,7 @@
 - **每周一次**趋势巡检（Dead/Rage/Quick back 构成、CWV 分地区、JS 错误分类）
 - 稳定期**不做日检逐条回放**（低产），每天瞄一眼 Rage / JS 错误比例即可
 - 巡检前先查部署：`git log --oneline -8` 对照最后一次代码提交；**没有部署就没有新 bug**，指标波动默认归因流量构成
+- **部署后 24h 巡检先跑 `pnpm run audit:cwv`**（`scripts/audit-cwv.ts`）：对 `/`、`/games`、`/play/zhumadian-exorcist`、`/pricing`、`/blog` 跑 Mobile Lighthouse（4x CPU + Slow 4G），阈值 CLS≤0.1 / TBT≤200ms / Tasks≤3000，输出 Score/FCP/LCP/TBT/CLS/Tasks/DocKB 对照表——低流量期比 Clarity RUM 更可靠的回归基线
 
 ### 1. 仪表盘概览（Overview，默认最近 3 天）
 
@@ -137,6 +138,7 @@ Insights：Rage clicks / **Dead clicks** / Excessive scrolling / **Quick backs**
 | 2026-12-02 | 33 / 31 | 2.52 | 12.12%（4） | 24.24%（8） | 3.3 s | **3.4K ms（poor）** | 0.001 | **Rage 在 /games 复现（第二个用户，新加坡）**；新来源 baidu；INP 极端慢交互 |
 | 2026-12-04 | 39 / 35 | 2.79 | 7.69%（3） | 17.95%（7） | 3.3 s | 290 ms | **0.29（poor）** | Rage 降至 1 会话；**/games 与首页死点击热力图无记录 → #31 降级待观察**；CLS 恶化（无部署，归因流量构成）；新来源 doubao（豆包） |
 | 2026-12-11 | 115 / 112（11-30 22:00 起，排除 69 bot） | 2.30 | 8.70%（10） | 19.13%（22） | 未读 | 290 ms | **0.29（poor）** | 窗口 11-30 22:00 起（42 PV）；JS errors 0（#37 关闭）；rage 3 会话（/games 移动端连点、分页「下一页」连点）；`/my/edit` 0 会话 |
+| 2026-12-14 | 20 / 20 | 1.90 | 5%（1） | 10%（2） | 0.68 s* | 160 ms | 0.001 | **#32 验收关闭**：`audit:cwv` 5 路由全 OK（Score 87–96、CLS 全 0、Tasks 666–1021）；RUM 6 pageviews 100% good；*LCP 0.68s 疑为 SPA 伪值；部署后仅 2 会话，待例行积累 |
 
 判读注意：quick back 的绝对数随流量增长而增加是正常的；关注其**构成**（坏链 vs 主动抽样浏览）而不是只看百分比。2026-11-25 起流量以桌面 Chrome/Edge + 搜索引擎（bing/google）为主。
 
@@ -158,3 +160,5 @@ Insights：Rage clicks / **Dead clicks** / Excessive scrolling / **Quick backs**
 - **2026-12-01（二读，深挖 rage 根因）**：播放器恢复可用。定位 rage 根因：同一日本用户的**前一次会话**里 `/games` 页面 **20 秒 12 点击 / 11 死点击 + 5 次选中文本**（两小时后才 rage）。排查排除遮罩层（回放 iframe 无 fixed 高层元素）；卡片封面与标题都是链接、描述/空白不是；「选中文本」与死点击同现，推断多为**翻译扩展划词** + 点非链接区域（置信度中）→ #31 建议整卡可点。**工具教训**：回放 DOM 里头部导航显示 0×0，线上 1280px 实测全部正常——回放尺寸不可直接当结论。另有健康样本 1wuuc97（HK 平板 / Google → 营销页 → 游戏库 → 连玩 3 个游戏 56 点击仅 1 死点击）；AI 推荐出现正向样本 2tgk6y（chatgpt.com → play → 2:13、7 点击、5 页面、出口 /games）→ #33。
 - **2026-12-02**：33 会话 / 31 用户，pages/会话 2.52 回升。**Rage clicks 复现 6.06%（2 会话）**：新增 15yeszp（Singapore / Chrome PC / 2:10 / **52 点击 5 页面** / 入口出口都是 /games）与日本用户模式完全一致——两个不同国家、不同日期的用户都在 /games 高密度点击，**热区问题置信度大幅提升**，#31 建议升 P2（整卡可点 + 查排序筛选死区）；播放器本轮两次尝试失败未取到时间线。**INP 飙升 3.4K ms（poor，8 pageviews）**，疑与 /games 连点期间的长任务相关 → #32 建议与热区修复同批验证。新来源 **www.baidu.com**（中国搜索引擎多样化：bing/baidu/google 并存）。t.co、rage 日本会话仍在窗口内。
 - **2026-12-04**：39 会话 / 35 用户。先查部署：最后一次代码部署 11-30（编辑器 #38 + client_error），之后仅文档提交——本轮所有波动归因流量构成。Rage 降至 1 会话（2.56%）、死点击 7.69%、quick back 17.95%。**元素级复核修正上轮升级**：/games（25 visits，当前第一名）与首页（24 visits）的 Dead clicks 热力图（Last 3 days 全设备）均返回「no clicks found」——日本会话的死点击已滚出窗口，新加坡 rage 无对应死点击，rage 更可能是点击反馈慢（与 INP 尖峰吻合）而非死区 → **#31 从 P2 降级为 P3 待观察**，整卡可点作为可选打磨。工具限制：紧凑布局无热力图排行面板，结论置信度中。**CLS 恶化到 0.29（poor）**，无部署变化 → 疑移动端流量（SamsungInternet/Firefox 首次出现）；INP 回落到 290ms → #32 列为下轮重点。新来源 **www.doubao.com（豆包）**——AI 引擎来源持续多样化（chatgpt/gemini/豆包）；异常 URL `https://Electron`（2 visits，疑客户端/爬虫）。
+- **2026-12-13（性能专项修复，另一会话完成）**：4 个 perf commit（`cb46975`/`5b13025`/`75e7c91`/`002f754`）针对 #32：Header 的 `authClient.useSession()` 延后到水合后（消除 `/play` 并发水合的 timer 风暴，lab 实测主线程任务 23,065 → 1,764）、首屏 LCP 资源 preload+fetchPriority、移除全站 Google Fonts、编辑器 CSS 拆离、客户端 i18n 裁剪、CLS 治理（评论区改 CommentDialog、图片占位、100svh）、`/pricing` 恢复 ISR；并新增 `pnpm run audit:cwv` 移动端 CWV 回归脚本与性能治理文档。
+- **2026-12-14（#32 验收）**：部署后约 13h 独立复核——`audit:cwv` 5 路由 **全部 OK**（Score 87–96、CLS 全 0、TBT 0–23ms、Tasks 666–1021、`/pricing` 15.1KB ISR HIT）；Clarity RUM 窗口 6 pageviews 100% good（LCP 0.68s\*/INP 160ms/CLS 0.001，\*伪值存疑）、今日部署后仅 2 会话；部署后冒烟通过（首页 62 链接、/games 24 作品链接、无白屏）、JS 错误 0、rage 0。**验收通过关闭 #32**；RUM 20–50 pageviews 稳定性确认转入例行巡检，连续两轮 poor 或 CLS>0.1 复现则重开。**回归工具固化：部署后 24h 巡检先跑 `pnpm run audit:cwv`。**
