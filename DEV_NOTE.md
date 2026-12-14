@@ -152,6 +152,7 @@
 - 首屏包体积：`/my/edit/[id]` 原先 13 个 chunk ≈2.65MB（单 chunk 2.13MB，含 `@uiw/react-md-editor`）。把 `EditorSettingsTab`（MDEditor 唯一使用方）、`StoryImporter`、`ChatPanel` 改为 `next/dynamic(ssr:false)` 后，路由初始 chunk 降到 16 个 ≈1.69MB，最大块 1.04MB；MDEditor（921KB）与聊天/导入器只在需要时加载。TipTap 与 React Flow 仍在首屏（story/flowchart 都是常用视图），视图级拆分需要把 nodes/edges 迁进 store，列入 TODO。
 - 测量：`pnpm --filter @mui-gamebook/app run build` 后用 `.next/server/app/my/edit/[id]/page_client-reference-manifest.js` 汇总 chunk 大小；移动端用浏览器 390×844 实测（编辑区满宽、抽屉 320px、按钮 40×40、流程图画布 390×716）。
 - footer 底部行在 390px 下会横向溢出（First Look 文案 + 220px badge + 语言按钮），补 `flex-wrap` 后归零；编辑器 settings tab 曾因此出现横向滚动。
+- 验收（2026-12-14）：线上匿名 307 TTFB 1.1–1.2s、无效 cookie 200 + SSR 骨架；12-13 #32 的编辑器 CSS 拆离保留了全部规则。Clarity 14 天（146 会话）**零 `/my/edit` 访问**（heatmaps 全量页面清单无该页），既无编辑器死点击也无 0 点击超长会话——结构验收通过并关闭 #38，但死点击改善无法用真实样本验证，再现编辑器会话时按 `docs/clarity-inspection.md` 的判定模式复核。Web 编辑器近期无作者使用，推广创作前应先补创作漏斗埋点。
 
 ### 登录后跳转与默认落地页（2026-11-30，issue #35）
 

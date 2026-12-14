@@ -10,21 +10,6 @@
 - [x] 阶段 4：新增 `scripts/audit-cwv.ts`（`pnpm run audit:cwv`），更新 `DEV_NOTE.md`，全量 `test / format / typecheck` 验收
 - [ ] 部署上线后跑线上 `pnpm run audit:cwv` 对比并观察 Clarity 数据后关闭 #32
 
-## 移动端编辑器可用性（issue #38）
-
-背景：Clarity 11-27 记录 `/my/edit/284` 77 点击 / 9 死点击（12%）。核查确认移动端没有编辑器布局：左栏 288px + AI 面板 320px 默认全开，390px 手机上编辑区被挤到 0 宽；ChatPanel 没有关闭按钮、StoryImporter（新建作品后自动打开）遮罩点击不关闭、工具栏触控目标只有 26–30px；流程图容器高度为 0（桌面端同样只有 ~52px）；首屏 13 个 chunk ≈2.65MB，MDEditor 等非首屏依赖全部静态导入。原始「9 分钟 0 点击」维持挂后台判断，middleware 无 cookie 307 已于 11-30 生效。
-
-- [x] `useIsMobile` + store 小屏强制面板默认关闭（不污染桌面偏好）
-- [x] 侧栏 / ChatPanel / Inspector 移动端抽屉化 + 关闭按钮 + 遮罩点击关闭
-- [x] 编辑器骨架（SSR 可见）+ `/my/edit/[id]/loading.tsx`；过期 cookie 跳转保留 search
-- [x] 工具栏 / DSL 工具条移动端触控目标 ≥40px，补 aria-label（tab 含隐藏文字后仍可访问）与 active 态
-- [x] StoryImporter 遮罩关闭；对话框关闭按钮放大
-- [x] 懒加载 EditorSettingsTab / StoryImporter / ChatPanel：初始 JS ≈2.65MB → ≈1.69MB，最大 chunk 2.13MB → 1.04MB（MDEditor 921KB 仅设置 tab 加载）
-- [x] 流程图 tab 恢复满高画布（story/flowchart 共用固定列高规则）；footer 底部行 flex-wrap 消除 390px 横向溢出
-- [x] 组件测试 + format / typecheck / build / 本地 390×844 实测（编辑区满宽、抽屉 320px、按钮 40×40、画布 390×716、导入器遮罩可关）
-- [x] 部署后在 issue #38 回复数据
-- [ ] 等真实移动端 `/my/edit` 会话再复核死点击后关闭（12-11 查 11-30 22:00 起 `Visited URL contains /my/edit` 为 0 会话，无法验收）
-
 ## 死点击治理（issue #31）
 
 背景：11-22 Clarity 死点击 50%（3/6 会话），推断「移动端水合前点击被吞 + 静态元素误认可交互」。复核结论：公开 CTA 全是原生 Link，水合被吞不成立；真实慢路径是匿名访客点「开始创作」进入客户端守卫的 /my，要等水合 + session + 客户端跳转。修复已随 0e5f3c3 部署（2026-11-30），issue 保持 open 等下一轮巡检数据复核。
