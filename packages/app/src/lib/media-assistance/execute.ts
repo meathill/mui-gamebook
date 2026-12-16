@@ -42,7 +42,7 @@ export async function executeAssistanceTool(name: string, args: Record<string, u
         break;
       case 'applyMediaAssistanceAsset': {
         const result = await applyAsset(db, gameId, String(args.assetId ?? ''), String(args.inputHash ?? ''));
-        if ('slug' in result) revalidatePublicCatalog({ slug: result.slug, tags: result.tags });
+        if ('slug' in result) revalidatePublicCatalog({ slug: result.slug, tags: result.tags, notifyIndexNow: true });
         data = result;
         break;
       }

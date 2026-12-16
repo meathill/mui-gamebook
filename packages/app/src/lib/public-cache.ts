@@ -1,51 +1,118 @@
 import { revalidatePath } from 'next/cache';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { EDGE_PURGE_DELAY_MS, scheduleEdgeHtmlPurge, type EdgeCacheContext } from '@/lib/workers-cache';
+import {
+  buildCatalogIndexNowUrls,
+  isIndexNowEligibleSiteUrl,
+  normalizeIndexNowSiteUrl,
+  submitIndexNow,
+} from '@/lib/indexnow';
+import { EDGE_PURGE_DELAY_MS, purgeEdgeHtmlCache, type EdgeCacheContext } from '@/lib/workers-cache';
 
 export const PUBLISHED_GAME_CACHE_CONTROL = 'public, max-age=3600, s-maxage=3600';
 export const PRIVATE_GAME_CACHE_CONTROL = 'private, no-store';
 
-function parseTagList(tags: string | string[] | null | undefined): string[] {
+export type RevalidatePublicCatalogOptions = {
+  slug?: string | null;
+  previousSlug?: string | null;
+  extraSlugs?: string[];
+  tags?: string | string[] | null;
+  previousTags?: string | string[] | null;
+  extraTags?: Array<string | string[] | null | undefined>;
+  notifyIndexNow?: boolean;
+};
+
+export function parseTagList(tags: string | string[] | null | undefined): string[] {
   if (Array.isArray(tags)) {
-    return tags.filter((tag) => typeof tag === 'string' && tag.length > 0);
+    return tags.filter((tag) => typeof tag === 'string' && tag.trim().length > 0).map((tag) => tag.trim());
   }
   if (!tags) return [];
   try {
     const parsed: unknown = JSON.parse(tags);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((tag): tag is string => typeof tag === 'string' && tag.length > 0);
+    return parsed
+      .filter((tag): tag is string => typeof tag === 'string' && tag.trim().length > 0)
+      .map((tag) => tag.trim());
   } catch {
     return [];
   }
 }
 
-function scheduleEdgePurgeAfterRevalidate() {
+function collectUniqueStrings(items: Array<string | null | undefined>): string[] {
+  const result: string[] = [];
+  const seen = new Set<string>();
+  for (const item of items) {
+    const trimmed = item?.trim();
+    if (!trimmed || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    result.push(trimmed);
+  }
+  return result;
+}
+
+function schedulePostRevalidateTasks(options: { slugs: string[]; tags: string[]; notifyIndexNow: boolean }) {
   try {
     const { ctx } = getCloudflareContext() as { ctx: EdgeCacheContext };
-    scheduleEdgeHtmlPurge(ctx, EDGE_PURGE_DELAY_MS);
+    if (!ctx?.waitUntil) return;
+
+    const shouldPurge = Boolean(ctx.cache?.purge);
+    const siteUrl = normalizeIndexNowSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+    const shouldNotifyIndexNow =
+      options.notifyIndexNow && isIndexNowEligibleSiteUrl(siteUrl, process.env.NEXT_PUBLIC_HEADLESS_MODE);
+
+    if (!shouldPurge && !shouldNotifyIndexNow) return;
+
+    ctx.waitUntil(
+      (async () => {
+        if (shouldPurge) {
+          await purgeEdgeHtmlCache(ctx, EDGE_PURGE_DELAY_MS);
+        }
+        if (shouldNotifyIndexNow) {
+          try {
+            const urls = buildCatalogIndexNowUrls(siteUrl, { slugs: options.slugs, tags: options.tags });
+            const result = await submitIndexNow(urls, { siteUrl });
+            if (!result.ok) {
+              console.error('[indexnow] 自动提交失败:', result.error);
+            }
+          } catch (error) {
+            console.error('[indexnow] 自动提交异常:', error);
+          }
+        }
+      })(),
+    );
   } catch {
-    // 构建期 / 单测无 CF 上下文，跳过边缘 purge
+    // 构建期 / 单测无 CF 上下文，跳过边缘 purge 与 IndexNow 推送
   }
 }
 
 /**
  * 作品发布 / 下架 / 删除后，清掉目录、sitemap 和该作播放页的 ISR 缓存，
- * 并延迟 purge Workers Cache 边缘 HTML（issue #22）。
+ * 并延迟 purge Workers Cache 边缘 HTML（issue #22），按需异步推送 IndexNow（issue #42）。
  */
-export function revalidatePublicCatalog(options?: { slug?: string | null; tags?: string | string[] | null }) {
+export function revalidatePublicCatalog(options?: RevalidatePublicCatalogOptions) {
   // 用 page 级失效首页，避免 `layout` 把整站 `_N_T_/layout` 打成失效（#22）
   revalidatePath('/');
   revalidatePath('/games', 'layout');
   revalidatePath('/blog', 'layout');
   revalidatePath('/sitemap.xml');
 
-  if (options?.slug) {
-    revalidatePath(`/play/${options.slug}`);
+  const slugs = collectUniqueStrings([options?.slug, options?.previousSlug, ...(options?.extraSlugs ?? [])]);
+  const tags = collectUniqueStrings([
+    ...parseTagList(options?.tags),
+    ...parseTagList(options?.previousTags),
+    ...(options?.extraTags ?? []).flatMap((item) => parseTagList(item)),
+  ]);
+
+  for (const slug of slugs) {
+    revalidatePath(`/play/${slug}`);
   }
 
-  for (const tag of parseTagList(options?.tags)) {
+  for (const tag of tags) {
     revalidatePath(`/tags/${encodeURIComponent(tag)}`, 'layout');
   }
 
-  scheduleEdgePurgeAfterRevalidate();
+  schedulePostRevalidateTasks({
+    slugs,
+    tags,
+    notifyIndexNow: Boolean(options?.notifyIndexNow),
+  });
 }

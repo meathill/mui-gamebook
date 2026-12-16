@@ -117,8 +117,15 @@ export async function PUT(req: Request, { params }: Props) {
         mediaAssistanceEnabled,
         mediaPlanningConfirmed,
       });
-      revalidatePublicCatalog({ slug: finalSlug, tags });
-      if (currentGame.slug !== finalSlug) revalidatePublicCatalog({ slug: currentGame.slug });
+      const wasPublic = Boolean(currentGame.published && !currentGame.shadowBanned);
+      const isPublic = Boolean(parseResult.data.published && !currentGame.shadowBanned);
+      revalidatePublicCatalog({
+        slug: finalSlug,
+        previousSlug: currentGame.slug !== finalSlug ? currentGame.slug : undefined,
+        tags,
+        previousTags: currentGame.tags,
+        notifyIndexNow: wasPublic || isPublic,
+      });
       return NextResponse.json({ success: true, slug: finalSlug, revision });
     } catch (error) {
       if (error instanceof AssistanceError)
@@ -171,10 +178,15 @@ export async function PUT(req: Request, { params }: Props) {
   // Update GameContent table
   await db.update(schema.gameContent).set({ content }).where(eq(schema.gameContent.gameId, id));
 
-  revalidatePublicCatalog({ slug: finalSlug, tags });
-  if (currentGame.slug !== finalSlug) {
-    revalidatePublicCatalog({ slug: currentGame.slug });
-  }
+  const wasPublic = Boolean(currentGame.published && !currentGame.shadowBanned);
+  const isPublic = Boolean(published && !currentGame.shadowBanned);
+  revalidatePublicCatalog({
+    slug: finalSlug,
+    previousSlug: currentGame.slug !== finalSlug ? currentGame.slug : undefined,
+    tags,
+    previousTags: currentGame.tags,
+    notifyIndexNow: wasPublic || isPublic,
+  });
 
   return NextResponse.json({ success: true, slug: finalSlug });
 }
@@ -192,7 +204,11 @@ export async function DELETE(req: Request, { params }: Props) {
   if (!game) return NextResponse.json({ error: 'Game not found or unauthorized' }, { status: 404 });
 
   await db.delete(schema.games).where(eq(schema.games.id, id));
-  revalidatePublicCatalog({ slug: game.slug, tags: game.tags });
+  revalidatePublicCatalog({
+    slug: game.slug,
+    tags: game.tags,
+    notifyIndexNow: Boolean(game.published && !game.shadowBanned),
+  });
 
   return NextResponse.json({ success: true });
 }

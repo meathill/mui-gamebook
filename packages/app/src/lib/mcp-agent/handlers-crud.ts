@@ -151,12 +151,21 @@ export async function handleUpdateGameMeta(
       updatedAt: new Date(),
     })
     .where(eq(schema.games.id, gameId));
-  if (typeof args.published === 'boolean' || tags || nextSlug !== game.slug) {
+  const nextPublished = typeof args.published === 'boolean' ? args.published : Boolean(game.published);
+  const wasPublic = Boolean(game.published && !game.shadowBanned);
+  const isPublic = Boolean(nextPublished && !game.shadowBanned);
+  const hasPublicDisplayChange =
+    wasPublic &&
+    (typeof args.title === 'string' || typeof args.description === 'string' || typeof args.coverImage === 'string');
+
+  if (typeof args.published === 'boolean' || tags || nextSlug !== game.slug || hasPublicDisplayChange) {
     revalidatePublicCatalog({
       slug: nextSlug,
-      tags: tags ?? (game.tags ? (JSON.parse(game.tags) as string[]) : []),
+      previousSlug: nextSlug !== game.slug ? game.slug : undefined,
+      tags: tags ?? game.tags,
+      previousTags: tags ? game.tags : undefined,
+      notifyIndexNow: wasPublic || isPublic,
     });
-    if (nextSlug !== game.slug) revalidatePublicCatalog({ slug: game.slug });
   }
   return ok('元数据已更新', { gameId, slug: nextSlug });
 }
@@ -186,6 +195,10 @@ export async function handleDeleteGame(
   if (args.confirm !== true) return fail('删除需 confirm: true');
   await db.delete(schema.gameContent).where(eq(schema.gameContent.gameId, gameId));
   await db.delete(schema.games).where(eq(schema.games.id, gameId));
-  revalidatePublicCatalog({ slug: game.slug, tags: [] });
+  revalidatePublicCatalog({
+    slug: game.slug,
+    tags: game.tags,
+    notifyIndexNow: Boolean(game.published && !game.shadowBanned),
+  });
   return ok(`已删除游戏 ${game.title}`, { gameId, slug: game.slug });
 }

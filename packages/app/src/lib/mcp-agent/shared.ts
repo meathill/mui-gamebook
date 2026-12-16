@@ -134,8 +134,10 @@ export async function writeGameContent(
   game: {
     id: number;
     slug: string;
+    tags?: string | null;
     mediaAssistanceEnabled?: boolean;
     published: boolean | number | null;
+    shadowBanned?: boolean | number | null;
     title: string;
     description: string | null;
     backgroundStory: string | null;
@@ -155,7 +157,14 @@ export async function writeGameContent(
         slug: game.slug,
         actorId: '',
       });
-      revalidatePublicCatalog({ slug: game.slug, tags: revalidate.data.tags });
+      const wasPublic = Boolean(game.published && !game.shadowBanned);
+      const isPublic = Boolean(revalidate.data.published && !game.shadowBanned);
+      revalidatePublicCatalog({
+        slug: game.slug,
+        tags: revalidate.data.tags,
+        previousTags: game.tags,
+        notifyIndexNow: wasPublic || isPublic,
+      });
       return ok('剧本已更新', { gameId: game.id, slug: game.slug, revision });
     } catch (error) {
       if (error instanceof AssistanceError) return fail(error.message);
@@ -189,6 +198,13 @@ export async function writeGameContent(
     })
     .where(eq(schema.games.id, game.id));
   await db.update(schema.gameContent).set({ content: nextDsl }).where(eq(schema.gameContent.gameId, game.id));
-  revalidatePublicCatalog({ slug: game.slug, tags });
+  const wasPublic = Boolean(game.published && !game.shadowBanned);
+  const isPublic = Boolean(published && !game.shadowBanned);
+  revalidatePublicCatalog({
+    slug: game.slug,
+    tags,
+    previousTags: game.tags,
+    notifyIndexNow: wasPublic || isPublic,
+  });
   return ok('剧本已更新', { gameId: game.id, slug: game.slug });
 }

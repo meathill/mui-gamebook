@@ -104,7 +104,7 @@
 **SEO 实践**
 - robots.txt 和 sitemap 需要特殊处理（预渲染）
 - **作品统一主站（2026-10，issue #25）**：子站已停用，移除编辑器站点模版/二级域名入口及播放页的子站跳转。历史 `site_template` / `subdomain` 仅保留 DSL 往返兼容，绑定不能代替发布标志；播放、canonical、分享地址和 sitemap 全部使用本站 `/play/[slug]`。sitemap 直接复用公开目录，不因历史绑定排除作品，也不额外逐部抓取详情。
-- IndexNow 主动推送给搜索引擎（`packages/app/scripts/index-now.ts`，`--all` 支持从 sitemap 批量提交；目前仍是手动运行，未接入部署流程）
+- IndexNow 主动推送给搜索引擎（共用 `packages/app/src/lib/indexnow.ts`，内嵌与 `public/<key>.txt` 一致的公开 key、`api.indexnow.org` 失败自动回退 `yandex.com/indexnow`；`packages/app/scripts/index-now.ts` 支持 `--all` / `--dry-run` 手动批量提交且会校验公钥文件；`revalidatePublicCatalog` 已在 Workers `ctx.waitUntil` 延迟边缘 purge 后自动对公开作品变更异步推送）
 - 域名验证文件放在 public 目录
 
 **Ahrefs Site Audit 体检与修复（2026-07-25，muistory.com Health Score 38→待复测）**

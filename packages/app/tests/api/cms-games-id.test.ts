@@ -149,7 +149,29 @@ describe('PUT /api/cms/games/[id]', () => {
       expect.objectContaining({ title: '新剧本', backgroundStory: 'bg', coverImage: 'https://x.com/c.png' }),
     );
     expect(mockDb.set).toHaveBeenCalledWith({ content: VALID_CONTENT });
-    expect(revalidatePublicCatalog).toHaveBeenCalledWith({ slug: 'old-slug', tags: ['a', 'b'] });
+    expect(revalidatePublicCatalog).toHaveBeenCalledWith({
+      slug: 'old-slug',
+      previousSlug: undefined,
+      tags: ['a', 'b'],
+      previousTags: undefined,
+      notifyIndexNow: true,
+    });
+  });
+
+  it('草稿保存时不触发 notifyIndexNow', async () => {
+    mockDb.get.mockResolvedValue(null);
+    const draftContent = VALID_CONTENT.replace('published: true', 'published: false');
+
+    const res = await PUT(makeReq({ content: draftContent }, 'PUT'), makeParams());
+
+    expect(res.status).toBe(200);
+    expect(revalidatePublicCatalog).toHaveBeenCalledWith({
+      slug: 'old-slug',
+      previousSlug: undefined,
+      tags: ['a', 'b'],
+      previousTags: undefined,
+      notifyIndexNow: false,
+    });
   });
 });
 
@@ -182,6 +204,29 @@ describe('DELETE /api/cms/games/[id]', () => {
 
     expect(res.status).toBe(200);
     expect(mockDb.delete).toHaveBeenCalled();
-    expect(revalidatePublicCatalog).toHaveBeenCalledWith({ slug: 'old-slug', tags: '["a"]' });
+    expect(revalidatePublicCatalog).toHaveBeenCalledWith({
+      slug: 'old-slug',
+      tags: '["a"]',
+      notifyIndexNow: false,
+    });
+  });
+
+  it('成功路径：删除已发布游戏时触发 notifyIndexNow', async () => {
+    (getManagedGame as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: 1,
+      slug: 'old-slug',
+      tags: '["a"]',
+      published: true,
+      shadowBanned: false,
+    });
+
+    const res = await DELETE(makeReq(undefined, 'DELETE'), makeParams());
+
+    expect(res.status).toBe(200);
+    expect(revalidatePublicCatalog).toHaveBeenCalledWith({
+      slug: 'old-slug',
+      tags: '["a"]',
+      notifyIndexNow: true,
+    });
   });
 });

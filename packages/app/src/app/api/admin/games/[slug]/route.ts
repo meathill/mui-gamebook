@@ -114,7 +114,14 @@ export async function PUT(req: Request, { params }: Props) {
 
   // 更新 GameContent 表
   await db.update(schema.gameContent).set({ content }).where(eq(schema.gameContent.gameId, game.id));
-  revalidatePublicCatalog({ slug, tags });
+  const wasPublic = Boolean(game.published && !game.shadowBanned);
+  const isPublic = Boolean(published && !game.shadowBanned);
+  revalidatePublicCatalog({
+    slug,
+    tags,
+    previousTags: game.tags,
+    notifyIndexNow: wasPublic || isPublic,
+  });
 
   return NextResponse.json({ success: true, slug });
 }
@@ -153,7 +160,15 @@ export async function PATCH(req: Request, { params }: Props) {
   if (typeof shadowBanned === 'boolean') updates.shadowBanned = shadowBanned;
 
   await db.update(schema.games).set(updates).where(eq(schema.games.id, game.id));
-  revalidatePublicCatalog({ slug, tags: game.tags });
+  const wasPublic = Boolean(game.published && !game.shadowBanned);
+  const nextPublished = updates.published ?? game.published;
+  const nextShadowBanned = updates.shadowBanned ?? game.shadowBanned;
+  const isPublic = Boolean(nextPublished && !nextShadowBanned);
+  revalidatePublicCatalog({
+    slug,
+    tags: game.tags,
+    notifyIndexNow: wasPublic || isPublic,
+  });
 
   return NextResponse.json({ success: true, published: updates.published, shadowBanned: updates.shadowBanned });
 }
@@ -178,7 +193,11 @@ export async function DELETE(req: Request, { params }: Props) {
   }
 
   await db.delete(schema.games).where(eq(schema.games.id, game.id));
-  revalidatePublicCatalog({ slug, tags: game.tags });
+  revalidatePublicCatalog({
+    slug,
+    tags: game.tags,
+    notifyIndexNow: Boolean(game.published && !game.shadowBanned),
+  });
 
   return NextResponse.json({ success: true });
 }

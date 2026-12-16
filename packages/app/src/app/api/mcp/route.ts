@@ -157,7 +157,14 @@ async function handleToolsCall(
         slug: game.slug,
         actorId: actor.user.id,
       });
-      revalidatePublicCatalog({ slug: game.slug, tags: revalidate.data.tags });
+      const wasPublic = Boolean(game.published && !game.shadowBanned);
+      const isPublic = Boolean(revalidate.data.published && !game.shadowBanned);
+      revalidatePublicCatalog({
+        slug: game.slug,
+        tags: revalidate.data.tags,
+        previousTags: game.tags,
+        notifyIndexNow: wasPublic || isPublic,
+      });
       return rpcOk(id, { ...textResult(summary), revision }, modern);
     } catch (error) {
       if (error instanceof AssistanceError) return rpcOk(id, textResult(error.message, true), modern);
@@ -195,7 +202,14 @@ async function handleToolsCall(
     })
     .where(eq(schema.games.id, gameId));
   await db.update(schema.gameContent).set({ content: nextDsl }).where(eq(schema.gameContent.gameId, gameId));
-  revalidatePublicCatalog({ slug: game.slug, tags });
+  const wasPublic = Boolean(game.published && !game.shadowBanned);
+  const isPublic = Boolean(published && !game.shadowBanned);
+  revalidatePublicCatalog({
+    slug: game.slug,
+    tags,
+    previousTags: game.tags,
+    notifyIndexNow: wasPublic || isPublic,
+  });
   return rpcOk(id, textResult(summary, hasFailure), modern);
 }
 

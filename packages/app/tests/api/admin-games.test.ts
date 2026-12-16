@@ -215,7 +215,11 @@ describe('Admin Games API', () => {
       const data = (await res.json()) as any;
       expect(data.published).toBe(false);
       expect(setMock).toHaveBeenCalledWith(expect.objectContaining({ published: false }));
-      expect(revalidatePublicCatalog).toHaveBeenCalledWith({ slug: 'test-game', tags: undefined });
+      expect(revalidatePublicCatalog).toHaveBeenCalledWith({
+        slug: 'test-game',
+        tags: undefined,
+        notifyIndexNow: true,
+      });
     });
 
     it('published 非布尔值时返回 400', async () => {
@@ -250,7 +254,11 @@ describe('Admin Games API', () => {
 
       expect(res.status).toBe(200);
       expect(deleteWhere).toHaveBeenCalled();
-      expect(revalidatePublicCatalog).toHaveBeenCalledWith({ slug: 'test-game', tags: undefined });
+      expect(revalidatePublicCatalog).toHaveBeenCalledWith({
+        slug: 'test-game',
+        tags: undefined,
+        notifyIndexNow: true,
+      });
     });
 
     it('游戏不存在时返回 404', async () => {

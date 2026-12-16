@@ -76,8 +76,12 @@ export async function PATCH(request: Request, { params }: Props) {
           .where(and(eq(schema.games.ownerId, id), eq(schema.games.published, true)))
           .returning({ slug: schema.games.slug, tags: schema.games.tags });
         if (bannedGames.length > 0) {
-          // 批量下架后整体失效公开目录缓存（逐个失效量大且无必要）
-          revalidatePublicCatalog();
+          // 批量下架后整体失效公开目录缓存并推送受影响 URL
+          revalidatePublicCatalog({
+            extraSlugs: bannedGames.map((game) => game.slug),
+            extraTags: bannedGames.map((game) => game.tags),
+            notifyIndexNow: true,
+          });
           console.log(`[Ban] 用户 ${target.email} 的 ${bannedGames.length} 个已发布作品已同步下架`);
         }
       }
