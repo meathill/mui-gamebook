@@ -2,10 +2,12 @@ import { cache } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { getPublicSiteUrl } from '@mui-gamebook/site-common/utils';
 import { TagIcon, ArrowLeftIcon } from '@phosphor-icons/react/dist/ssr';
 import { getGamesByTag } from '@/lib/games';
 import { catalogPageHref } from '@/lib/catalog-path';
 import GameCard from '@/components/home/GameCard';
+import JsonLd from '@/components/JsonLd';
 import Pagination from '@/components/Pagination';
 
 export const TAG_PAGE_SIZE = 12;
@@ -41,15 +43,90 @@ export async function generateTagMetadata(tag: string, page: number): Promise<Me
   };
 }
 
+export function buildTagJsonLd(options: {
+  tag: string;
+  description: string;
+  page: number;
+  games: Array<{ slug: string; title: string }>;
+  total: number;
+  siteUrl?: string;
+}) {
+  const decodedTag = safeDecodeTag(options.tag);
+  const currentPage = Math.max(1, options.page);
+  const offset = (currentPage - 1) * TAG_PAGE_SIZE;
+  const baseUrl = getPublicSiteUrl(options.siteUrl ?? process.env.NEXT_PUBLIC_SITE_URL);
+  const encodedTag = encodeURIComponent(decodedTag);
+  const tagBasePath = `/tags/${encodedTag}`;
+  const tagFirstPageUrl = `${baseUrl}${tagBasePath}`;
+  const canonicalUrl = `${baseUrl}${catalogPageHref(tagBasePath, currentPage)}`;
+
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement:
+      currentPage > 1
+        ? [
+            { '@type': 'ListItem', position: 1, name: '首页', item: baseUrl },
+            { '@type': 'ListItem', position: 2, name: '互动小说', item: `${baseUrl}/games` },
+            { '@type': 'ListItem', position: 3, name: decodedTag, item: tagFirstPageUrl },
+            { '@type': 'ListItem', position: 4, name: `第 ${currentPage} 页` },
+          ]
+        : [
+            { '@type': 'ListItem', position: 1, name: '首页', item: baseUrl },
+            { '@type': 'ListItem', position: 2, name: '互动小说', item: `${baseUrl}/games` },
+            { '@type': 'ListItem', position: 3, name: decodedTag },
+          ],
+  };
+
+  const collectionPageLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: decodedTag,
+    description: options.description,
+    url: canonicalUrl,
+    inLanguage: 'zh-CN',
+    isPartOf: {
+      '@type': 'WebSite',
+      name: '姆伊游戏书',
+      url: baseUrl,
+    },
+    ...(options.games.length > 0
+      ? {
+          mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: options.total,
+            itemListElement: options.games.map((game, index) => ({
+              '@type': 'ListItem',
+              position: offset + index + 1,
+              url: `${baseUrl}/play/${game.slug}`,
+              name: game.title,
+            })),
+          },
+        }
+      : {}),
+  };
+
+  return { breadcrumbLd, collectionPageLd };
+}
+
 export async function TagCatalog({ tag, page }: { tag: string; page: number }) {
   const decodedTag = safeDecodeTag(tag);
   const currentPage = Math.max(1, page);
   const [t, { games, total }] = await Promise.all([getTranslations('tags'), getTagPageData(decodedTag, currentPage)]);
 
   const totalPages = Math.ceil(total / TAG_PAGE_SIZE);
+  const { breadcrumbLd, collectionPageLd } = buildTagJsonLd({
+    tag,
+    description: t('pageDescription', { tag: decodedTag }),
+    page: currentPage,
+    games,
+    total,
+  });
 
   return (
     <div className="min-h-screen bg-stone-50 py-12 px-4">
+      <JsonLd data={breadcrumbLd} />
+      <JsonLd data={collectionPageLd} />
       <div className="max-w-6xl mx-auto">
         <Link
           href="/games"
