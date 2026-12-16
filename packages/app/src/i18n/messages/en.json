@@ -310,6 +310,9 @@
   "game": {
     "loading": "Loading...",
     "comments": "Comments",
+    "commentsLoading": "Loading comments...",
+    "commentsLoadError": "Failed to load comments. Please check your connection and try again.",
+    "commentsRetry": "Retry",
     "startAdventure": "Start Adventure",
     "continueAdventure": "Continue",
     "restartFromStart": "Start Over",

@@ -1,17 +1,22 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { ArrowClockwiseIcon, SpinnerIcon } from '@phosphor-icons/react';
 import { trackClientError } from '@mui-gamebook/site-common/utils';
+import { Button } from '@/components/ui/button';
+import { COMMENT_VENDOR_URLS, loadCommentModules, withRetryParam } from '@/lib/comment-vendor';
 
 type Props = {
   postId: string;
 };
 
+type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
+
 const SITE_ID = process.env.NEXT_PUBLIC_AWESOME_COMMENT_SITE_ID;
 // awesomecomment.org 的 Turnstile 站点密钥（公开值）；传入后未登录用户可通过人机验证匿名评论
 const TURNSTILE_SITE_KEY = '0x4AAAAAAEaTL6EjMBTPYdSS';
 
-const CSS_URL = 'https://unpkg.com/@roudanio/awesome-comment@0.12.1/dist/style.css';
 const CSS_STYLE_ID = 'awesome-comment-style';
 // 组件自带 .ac-textarea 宽度是 clamp(3rem,20rem,100%)，固定约 20rem；改为占满容器
 const COMMENT_CSS_OVERRIDES = `
@@ -20,37 +25,54 @@ const COMMENT_CSS_OVERRIDES = `
 #comment .awesome-comment textarea { width: 100%; resize: vertical; }
 `;
 
+async function ensureCommentStyles(attempt: number): Promise<void> {
+  if (document.getElementById(CSS_STYLE_ID)) return;
+
+  try {
+    const res = await fetch(withRetryParam(COMMENT_VENDOR_URLS.css, attempt));
+    if (!res.ok) {
+      throw new Error(`Failed to fetch Awesome Comment styles: HTTP ${res.status}`);
+    }
+    const css = await res.text();
+    if (document.getElementById(CSS_STYLE_ID)) return;
+
+    const style = document.createElement('style');
+    style.id = CSS_STYLE_ID;
+    // 站点没有暗色模式：把 prefers-color-scheme:dark 改成永不匹配，让组件始终使用浅色主题
+    style.textContent =
+      css.replace(/prefers-color-scheme:\s*dark/g, 'prefers-color-scheme:no-dark') + COMMENT_CSS_OVERRIDES;
+    document.head.appendChild(style);
+  } catch (error) {
+    console.error('Failed to load Awesome Comment styles:', error);
+    trackClientError({
+      type: 'caught',
+      message: (error as Error).message || 'Failed to load Awesome Comment styles',
+      context: 'comment-styles',
+    });
+  }
+}
+
 export default function Comment({ postId }: Props) {
+  const t = useTranslations('game');
+  const [status, setStatus] = useState<LoadStatus>('idle');
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const initializedRef = useRef(false);
+  const attemptRef = useRef(0);
+  const requestIdRef = useRef(0);
+  const isMountedRef = useRef(true);
 
-  async function loadAndInit() {
-    // 动态加载 CSS。站点没有暗色模式：拉取样式文本后把 prefers-color-scheme:dark 媒体查询改成永不匹配，
-    // 让组件始终用浅色主题（组件的暗色规则散落在 daisyUI 变量和 dark: 工具类里，逐条覆盖不可靠）
-    if (!document.getElementById(CSS_STYLE_ID)) {
-      const style = document.createElement('style');
-      style.id = CSS_STYLE_ID;
-      document.head.appendChild(style);
-      try {
-        const css = await fetch(CSS_URL).then((res) => res.text());
-        style.textContent =
-          css.replace(/prefers-color-scheme:\s*dark/g, 'prefers-color-scheme:no-dark') + COMMENT_CSS_OVERRIDES;
-      } catch (error) {
-        console.error('Failed to load Awesome Comment styles:', error);
-        trackClientError({
-          type: 'caught',
-          message: (error as Error).message || 'Failed to load Awesome Comment styles',
-          context: 'comment-styles',
-        });
-      }
-    }
+  async function loadAndInit(attempt: number) {
+    const requestId = ++requestIdRef.current;
+    setStatus('loading');
+
+    await ensureCommentStyles(attempt);
 
     try {
-      // 使用 ESM 动态导入
-      const [authModule, commentModule] = await Promise.all([
-        import(/* webpackIgnore: true */ 'https://unpkg.com/@roudanio/awesome-auth@0.1.5/dist/awesome-auth.js'),
-        import(/* webpackIgnore: true */ 'https://unpkg.com/@roudanio/awesome-comment@0.12.1/dist/awesome-comment.js'),
-      ]);
+      const [authModule, commentModule] = await loadCommentModules(attempt);
+      if (!isMountedRef.current || requestId !== requestIdRef.current || !containerRef.current) {
+        return;
+      }
 
       const auth = authModule.getInstance({
         googleId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID as string,
@@ -58,48 +80,89 @@ export default function Comment({ postId }: Props) {
         prefix: 'acSaas',
       });
 
-      if (containerRef.current) {
-        commentModule.default.init(containerRef.current, {
-          postId,
-          siteId: SITE_ID as string,
-          apiUrl: 'https://awesomecomment.org',
-          awesomeAuth: auth,
-          turnstileSiteKey: TURNSTILE_SITE_KEY,
-          locale: navigator.language,
-        });
-      }
+      containerRef.current.replaceChildren();
+      commentModule.default.init(containerRef.current, {
+        postId,
+        siteId: SITE_ID as string,
+        apiUrl: 'https://awesomecomment.org',
+        awesomeAuth: auth,
+        turnstileSiteKey: TURNSTILE_SITE_KEY,
+        locale: navigator.language,
+      });
+
+      setStatus('ready');
     } catch (error) {
       console.error('Failed to load Awesome Comment:', error);
-      // unpkg 模块/CDN/第三方授权初始化失败都走这里；这类错误以前只进 Console（issue #37）
       trackClientError({
         type: 'caught',
         message: (error as Error).message || 'Failed to load Awesome Comment',
         context: 'comment-init',
       });
+      if (isMountedRef.current && requestId === requestIdRef.current) {
+        setStatus('error');
+      }
     }
   }
 
+  function handleRetry() {
+    attemptRef.current += 1;
+    loadAndInit(attemptRef.current);
+  }
+
   useEffect(() => {
-    if (initializedRef.current || !containerRef.current) return;
+    isMountedRef.current = true;
+    initializedRef.current = false;
+    attemptRef.current = 0;
+
+    if (!wrapperRef.current) return;
 
     const observer = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting) {
+      if (entries[0]?.isIntersecting && !initializedRef.current) {
         observer.disconnect();
         initializedRef.current = true;
-        loadAndInit();
+        loadAndInit(0);
       }
     });
-    observer.observe(containerRef.current);
+    observer.observe(wrapperRef.current);
 
-    return () => observer.disconnect();
+    return () => {
+      isMountedRef.current = false;
+      requestIdRef.current += 1;
+      observer.disconnect();
+    };
   }, [postId]);
 
   return (
     <div
       id="comment"
       data-theme="light"
-      ref={containerRef}
-      className="mt-8 w-full min-h-50"
-    />
+      ref={wrapperRef}
+      className="mt-8 w-full min-h-50">
+      {status === 'loading' && (
+        <div className="flex items-center justify-center gap-2 py-8 text-sm text-gray-500">
+          <SpinnerIcon
+            size={18}
+            className="animate-spin"
+          />
+          <span>{t('commentsLoading')}</span>
+        </div>
+      )}
+      {status === 'error' && (
+        <div
+          role="alert"
+          className="flex flex-col items-center justify-center gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-8 text-center">
+          <p className="text-sm text-gray-600">{t('commentsLoadError')}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleRetry}>
+            <ArrowClockwiseIcon size={16} />
+            {t('commentsRetry')}
+          </Button>
+        </div>
+      )}
+      <div ref={containerRef} />
+    </div>
   );
 }
