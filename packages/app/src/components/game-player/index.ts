@@ -4,6 +4,7 @@ export { default as RatingWidget } from './RatingWidget';
 export { default as RatingSummary } from './RatingSummary';
 export { default as ReviewDialog } from './ReviewDialog';
 export { default as VariableIndicator } from './VariableIndicator';
+export { default as VariableStatusBar } from './VariableStatusBar';
 export { default as MiniGamePlayer } from './MiniGamePlayer';
 export { default as SceneNodes } from './SceneNodes';
 export { default as AudioControls } from './AudioControls';

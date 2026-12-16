@@ -61,4 +61,18 @@ describe('GameCard', () => {
     expect(img).toHaveAttribute('loading', 'eager');
     expect(img).toHaveAttribute('data-fetch-priority', 'high');
   });
+
+  it('整卡使用单一 stretched-link 覆盖，标签独立置顶且无嵌套链接', () => {
+    const { container } = render(<GameCard game={sampleGame} />);
+
+    const playLinks = screen.getAllByRole('link', { name: '演示互动小说' });
+    expect(playLinks).toHaveLength(1);
+    expect(playLinks[0]).toHaveAttribute('href', '/play/demo-game');
+    expect(playLinks[0]).toHaveClass('after:absolute', 'after:inset-0', 'after:z-10');
+
+    const tagLink = screen.getByRole('link', { name: '悬疑' });
+    expect(tagLink).toHaveAttribute('href', '/tags/%E6%82%AC%E7%96%91');
+    expect(tagLink).toHaveClass('relative', 'z-20');
+    expect(container.querySelectorAll('a a')).toHaveLength(0);
+  });
 });

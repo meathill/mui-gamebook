@@ -1,6 +1,6 @@
 'use client';
 
-import { GameControllerIcon, PlusIcon } from '@phosphor-icons/react';
+import { CaretRightIcon, GameControllerIcon, PlusIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
 import SubscriptionCard from '@/components/my/SubscriptionCard';
 
@@ -17,23 +17,37 @@ export default function DashboardPage() {
       <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
         <Link
           href="/my/games"
-          className="bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow">
-          <GameControllerIcon
-            size={24}
-            className="text-blue-600"
+          className="group flex items-start justify-between gap-4 bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 hover:border-orange-300 hover:shadow-md active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <div>
+            <GameControllerIcon
+              size={24}
+              className="text-blue-600"
+            />
+            <p className="mt-3 font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">我的游戏</p>
+            <p className="mt-1 text-sm text-gray-500">查看和管理已创建的作品</p>
+          </div>
+          <CaretRightIcon
+            size={20}
+            className="text-gray-400 group-hover:text-orange-600 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5"
+            aria-hidden="true"
           />
-          <p className="mt-3 font-semibold text-gray-900">我的游戏</p>
-          <p className="mt-1 text-sm text-gray-500">查看和管理已创建的作品</p>
         </Link>
         <Link
           href="/create"
-          className="bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow">
-          <PlusIcon
-            size={24}
-            className="text-green-600"
+          className="group flex items-start justify-between gap-4 bg-white rounded-xl border border-gray-200/80 shadow-sm p-6 hover:border-orange-300 hover:shadow-md active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <div>
+            <PlusIcon
+              size={24}
+              className="text-green-600"
+            />
+            <p className="mt-3 font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">创建游戏</p>
+            <p className="mt-1 text-sm text-gray-500">开始一个新的互动故事</p>
+          </div>
+          <CaretRightIcon
+            size={20}
+            className="text-gray-400 group-hover:text-orange-600 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5"
+            aria-hidden="true"
           />
-          <p className="mt-3 font-semibold text-gray-900">创建游戏</p>
-          <p className="mt-1 text-sm text-gray-500">开始一个新的互动故事</p>
         </Link>
       </div>
 

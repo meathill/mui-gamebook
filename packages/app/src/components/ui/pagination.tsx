@@ -56,7 +56,7 @@ function PaginationLink({ className, isActive, size = 'icon', asChild = false, .
           variant: isActive ? 'outline' : 'ghost',
           size,
         }),
-        'cursor-pointer aria-[current=page]:border-ring aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground',
+        'cursor-pointer min-h-10 min-w-10 sm:min-h-9 sm:min-w-9 touch-manipulation active:scale-95 active:bg-accent/80 has-data-[pending=true]:opacity-70 has-data-[pending=true]:pointer-events-none aria-[current=page]:border-ring aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground',
         className,
       )}
       {...props}

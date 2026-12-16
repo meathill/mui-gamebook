@@ -31,4 +31,21 @@ describe('Pagination', () => {
     expect(screen.getByText('上一页').closest('a')).toHaveClass('pointer-events-none');
     expect(screen.getByText('下一页').closest('a')).toHaveAttribute('href', '/games/p/2');
   });
+
+  it('分页链接具备按压反馈与 pending 防连点样式', () => {
+    render(
+      <Pagination
+        currentPage={1}
+        totalPages={3}
+        basePath="/games"
+      />,
+    );
+
+    const nextLink = screen.getByLabelText('下一页');
+    expect(nextLink).toHaveClass(
+      'active:scale-95',
+      'touch-manipulation',
+      'has-data-[pending=true]:pointer-events-none',
+    );
+  });
 });

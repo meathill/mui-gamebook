@@ -346,7 +346,10 @@
     "submitReview": "提交评价",
     "skipReview": "跳过",
     "loginToReview": "写评价需要先登录",
-    "goToLogin": "去登录"
+    "goToLogin": "去登录",
+    "variablesStatus": "状态（{count}）",
+    "expand": "展开",
+    "collapse": "收起"
   },
   "share": {
     "share": "分享",

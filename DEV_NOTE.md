@@ -1018,3 +1018,11 @@ isValidVoiceId(voiceId: string, provider): boolean
 - **全站字体与 CSS 隔离**：移除全站 Google Fonts（`Inter` / `JetBrains_Mono`）预加载，改用 `globals.css` 系统无衬线 + 等宽字体栈，避免中文站白耗 ~90KB 高优带宽；编辑器专用 CSS 拆离到 `packages/app/src/components/editor/editor.css` 仅在 `VisualEditor.tsx` 导入。
 - **评论区 CLS 治理**：经典与沉浸模式播放页统一使用 `CommentDialog`（按钮弹窗按需挂载），彻底消除 `IntersectionObserver` 触发后推走下方 `RelatedGames` 的滚动 CLS；博客 Markdown 无显式宽高的 `<img>` 用 `span.block.aspect-video` 占位（位于 `<p>` 内避免非法 `<div>` 嵌套）。
 - **移动端性能回归脚本**：新增 `pnpm run audit:cwv`（`scripts/audit-cwv.ts`），支持 `--base-url`、`--routes`、`--json`，在 Clarity 低流量样本不足时作为可重复的 Mobile Lighthouse 回归基线。
+
+## 死点击后续打磨（2026-12，issue #40）
+
+- **目录分页原地 pending 反馈**：`Pagination` 保持 Server Component（`prefetch={false}` 不变，不触发 Workers `_rsc` 放大），仅在其 `<Link>` 内部嵌入客户端子组件 `PaginationLinkIndicator` 调用 Next 16 的 `useLinkStatus()`；导航 pending 时原地替换为旋转 `SpinnerIcon` + `data-pending="true"`，外层 `PaginationLink` 通过 `:has([data-pending=true])` 自动半透明且 `pointer-events-none` 防连点，同时顶部 `NavigationProgress` 由 `h-0.5` 增高到 `h-1`。
+- **卡片整卡热区（Stretched Link）**：`GameCard` 与 `/my/games` 作品卡片统一将主 `<Link>` 放在标题 `<h3>` 内并通过 `after:absolute after:inset-0 after:z-10` 铺满整张 `<article>`，移除封面图重复 `<Link>` 消除双 Tab 停驻点；卡片内独立交互（标签链接、`/my/games` 右上角预览/编辑/评价/删除操作区）置于 `relative z-20`，避免嵌套 `<a>` 且保持独立点击。
+- **只读面板与可点卡片视觉区分**：`/my/dashboard` 的 `SubscriptionCard` 移除浮起 `shadow`，改为柔和平面边框区（`bg-stone-100/70 border border-stone-200/90`）+ 算力进度条只读 `progressbar` 语义；下方「我的游戏」「创建游戏」入口卡片强化白底阴影、边框悬停、按压缩放与右侧 `CaretRightIcon`。
+- **经典模式变量条移动端折叠**：`GamePlayer` 拆出 `VariableStatusBar`（同步将 `GamePlayer.tsx` 控回 400 行内）。桌面端（`sm+`）保持横向平铺，移动端（`<sm`）默认收进单行「状态（N）· 展开」按钮，点开后以单列完整展示不截断的 `VariableIndicator` 列表，消除窄屏 3 列截断与裸露图标引起的误触。
+

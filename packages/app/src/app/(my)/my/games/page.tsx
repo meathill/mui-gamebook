@@ -127,39 +127,40 @@ export default function GamesPage() {
         )}
 
         {games?.map((game) => (
-          <div
+          <article
             key={game.id}
-            className="bg-white p-4 rounded-lg shadow">
+            className="group relative bg-white p-4 rounded-xl border border-gray-200/80 shadow-sm hover:border-orange-300 hover:shadow-md active:scale-[0.99] transition-all">
             <div className="flex items-center justify-between mb-4">
               <div
+                title={game.published ? '已发布' : '草稿'}
                 className={`p-2 rounded-full ${
                   game.published ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500'
                 }`}>
                 {game.published ? <GlobeIcon size={20} /> : <LockIcon size={20} />}
               </div>
-              <div className="flex items-center gap-2 transition-opacity">
+              <div className="relative z-20 flex items-center gap-2 transition-opacity">
                 <Link
                   href={`/play/${game.slug}`}
                   target="_blank"
-                  className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
+                  className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 active:scale-95 rounded transition-all"
                   title="预览">
                   <EyeIcon size={18} />
                 </Link>
                 <Link
                   href={`/my/edit/${game.id}`}
-                  className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded"
+                  className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 active:scale-95 rounded transition-all"
                   title="编辑">
                   <PencilSimpleIcon size={18} />
                 </Link>
                 <Link
                   href={`/my/games/${game.id}/ratings`}
-                  className="p-2 text-gray-500 hover:text-amber-600 hover:bg-amber-50 rounded"
+                  className="p-2 text-gray-500 hover:text-amber-600 hover:bg-amber-50 active:scale-95 rounded transition-all"
                   title="评价管理">
                   <ChatCircleIcon size={18} />
                 </Link>
                 <button
                   onClick={() => handleDelete(game.id)}
-                  className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
+                  className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 active:scale-95 rounded transition-all"
                   title="删除">
                   <TrashIcon size={18} />
                 </button>
@@ -176,13 +177,19 @@ export default function GamesPage() {
                   (e.target as HTMLImageElement).src = PLACEHOLDER_COVER;
                 }}
               />
-              <h3 className="font-medium text-gray-900">{game.title}</h3>
+              <h3 className="font-medium text-gray-900 group-hover:text-orange-600 transition-colors">
+                <Link
+                  href={`/my/edit/${game.id}`}
+                  className="focus-visible:outline-none after:absolute after:inset-0 after:z-10 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring focus-visible:after:rounded-xl">
+                  {game.title}
+                </Link>
+              </h3>
               <p className="text-xs text-gray-500">
                 /{game.slug} • 更新于：
                 {formatDate(game.updatedAt)}
               </p>
             </div>
-          </div>
+          </article>
         ))}
       </div>
     </div>

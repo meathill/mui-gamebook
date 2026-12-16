@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react/dist/ssr';
 import { catalogPageHref } from '@/lib/catalog-path';
+import PaginationLinkIndicator from '@/components/PaginationLinkIndicator';
 import {
   Pagination as PaginationRoot,
   PaginationContent,
@@ -72,7 +73,9 @@ export default function Pagination({ currentPage, totalPages, basePath }: Pagina
               <Link
                 href={catalogPageHref(basePath, currentPage - 1)}
                 prefetch={false}>
-                <CaretLeftIcon />
+                <PaginationLinkIndicator>
+                  <CaretLeftIcon />
+                </PaginationLinkIndicator>
                 <span className="hidden sm:block">上一页</span>
               </Link>
             </PaginationLink>
@@ -102,7 +105,7 @@ export default function Pagination({ currentPage, totalPages, basePath }: Pagina
                 <Link
                   href={catalogPageHref(basePath, page)}
                   prefetch={false}>
-                  {page}
+                  <PaginationLinkIndicator>{page}</PaginationLinkIndicator>
                 </Link>
               </PaginationLink>
             </PaginationItem>
@@ -120,7 +123,9 @@ export default function Pagination({ currentPage, totalPages, basePath }: Pagina
                 href={catalogPageHref(basePath, currentPage + 1)}
                 prefetch={false}>
                 <span className="hidden sm:block">下一页</span>
-                <CaretRightIcon />
+                <PaginationLinkIndicator>
+                  <CaretRightIcon />
+                </PaginationLinkIndicator>
               </Link>
             </PaginationLink>
           ) : (

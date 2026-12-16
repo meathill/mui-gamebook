@@ -21,7 +21,7 @@ import {
   SceneNodes,
   TitleScreen,
   usePreload,
-  VariableIndicator,
+  VariableStatusBar,
 } from '@/components/game-player';
 import BgmToggle from '@/components/game-player/BgmToggle';
 import { gameHasBgm } from '@/components/game-player/bgm-controller';
@@ -310,20 +310,10 @@ export default function GamePlayer({
         </div>
 
         {/* 可见变量状态栏 */}
-        {visibleVariables.length > 0 && (
-          <div className="bg-gray-50 border-b px-4 py-2">
-            <div className="max-w-2xl mx-auto grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
-              {visibleVariables.map(({ key, meta }) => (
-                <VariableIndicator
-                  key={key}
-                  varKey={key}
-                  meta={meta}
-                  currentValue={runtimeState[key]}
-                />
-              ))}
-            </div>
-          </div>
-        )}
+        <VariableStatusBar
+          variables={visibleVariables}
+          runtimeState={runtimeState}
+        />
 
         {/* ImageIcon and Content Container - 移动端时文本叠加在图片上 */}
         <div className="relative flex-1 sm:flex-none sm:block overflow-hidden">

@@ -31,7 +31,11 @@ export default function SubscriptionCard() {
   });
 
   if (isLoading) {
-    return <div className="bg-white rounded-lg shadow p-6 mb-8 text-sm text-gray-500">加载订阅信息中...</div>;
+    return (
+      <div className="bg-stone-100/70 border border-stone-200/90 rounded-xl p-6 mb-8 text-sm text-gray-500">
+        加载订阅信息中...
+      </div>
+    );
   }
   if (!data) return null;
 
@@ -49,7 +53,7 @@ export default function SubscriptionCard() {
       : 0;
 
   return (
-    <section className="bg-white rounded-lg shadow p-6 mb-8">
+    <section className="bg-stone-100/70 border border-stone-200/90 rounded-xl p-6 mb-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-sm text-gray-500 mb-1">当前订阅</p>
@@ -74,7 +78,7 @@ export default function SubscriptionCard() {
         </div>
         <Link
           href="/my/billing"
-          className="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-800">
+          className="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-800 active:scale-[0.98] transition-all">
           <CreditCardIcon size={16} />
           订阅账单
         </Link>
@@ -88,7 +92,13 @@ export default function SubscriptionCard() {
               {formatTokens(data.periodUsage)} / {formatTokens(data.periodLimit)} M Token
             </span>
           </div>
-          <div className="h-2 rounded-full bg-stone-100 overflow-hidden">
+          <div
+            role="progressbar"
+            aria-label="本周期算力"
+            aria-valuemin={0}
+            aria-valuemax={data.periodLimit}
+            aria-valuenow={Math.min(data.periodLimit, data.periodUsage)}
+            className="h-2 rounded-full bg-stone-200/80 overflow-hidden">
             <div
               className={`h-full rounded-full ${percent >= 90 ? 'bg-red-500' : 'bg-orange-500'}`}
               style={{ width: `${percent}%` }}
@@ -100,7 +110,7 @@ export default function SubscriptionCard() {
           订阅 Pro / Pro+ 可获得每月 1M / 2M M Token。
           <Link
             href="/pricing"
-            className="ml-1 text-orange-600 font-medium hover:underline">
+            className="ml-1 text-orange-600 font-medium hover:underline active:opacity-75 transition-opacity">
             查看套餐 →
           </Link>
         </p>

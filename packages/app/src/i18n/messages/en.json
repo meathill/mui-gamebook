@@ -346,7 +346,10 @@
     "submitReview": "Submit review",
     "skipReview": "Skip",
     "loginToReview": "Sign in to write a review",
-    "goToLogin": "Sign in"
+    "goToLogin": "Sign in",
+    "variablesStatus": "Status ({count})",
+    "expand": "Show",
+    "collapse": "Hide"
   },
   "share": {
     "share": "Share",
