@@ -4,6 +4,7 @@ import type { Game } from '@roudanio/parser/src/types';
 import type { EditorToolBatchResult } from '@/lib/editor/chatFunctionHandlers';
 import { MAX_CHAT_TOOL_ROUNDS } from '@/lib/editor/chat-declarations';
 import { useChatbot } from '@/components/editor/ChatPanel/useChatbot';
+import { StudioIntlProvider } from '../../helpers/studio-intl';
 
 const game: Game = {
   slug: 'g',
@@ -62,7 +63,7 @@ describe('useChatbot 多轮工具闭环', () => {
     vi.stubGlobal('fetch', fetchMock);
     const onFunctionCall = vi.fn().mockReturnValue(execution());
 
-    const { result } = renderHook(() => useChatbot({ gameId: '1', onFunctionCall }));
+    const { result } = renderHook(() => useChatbot({ gameId: '1', onFunctionCall }), { wrapper: StudioIntlProvider });
 
     await act(async () => {
       await result.current.sendMessage('加一个森林场景', { dsl: 'initial-dsl' });
@@ -106,7 +107,7 @@ describe('useChatbot 多轮工具闭环', () => {
       }),
     );
 
-    const { result } = renderHook(() => useChatbot({ gameId: '1', onFunctionCall }));
+    const { result } = renderHook(() => useChatbot({ gameId: '1', onFunctionCall }), { wrapper: StudioIntlProvider });
 
     await act(async () => {
       await result.current.sendMessage('加个选项', { dsl: 'initial-dsl' });
@@ -139,7 +140,7 @@ describe('useChatbot 多轮工具闭环', () => {
       }),
     );
 
-    const { result } = renderHook(() => useChatbot({ gameId: '1', onFunctionCall }));
+    const { result } = renderHook(() => useChatbot({ gameId: '1', onFunctionCall }), { wrapper: StudioIntlProvider });
 
     await act(async () => {
       await result.current.sendMessage('一直调用工具', { dsl: 'initial-dsl' });
@@ -153,7 +154,9 @@ describe('useChatbot 多轮工具闭环', () => {
 
   it('最终没有文本和工具调用时报告错误', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(sseResponse([{ type: 'done' }])));
-    const { result } = renderHook(() => useChatbot({ gameId: '1', onFunctionCall: vi.fn() }));
+    const { result } = renderHook(() => useChatbot({ gameId: '1', onFunctionCall: vi.fn() }), {
+      wrapper: StudioIntlProvider,
+    });
 
     await act(async () => {
       await result.current.sendMessage('空响应', { dsl: 'initial-dsl' });

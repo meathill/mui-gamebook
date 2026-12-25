@@ -1,6 +1,7 @@
 'use client';
 
 import { ImageIcon, MusicNoteIcon, VideoCameraIcon, GameControllerIcon } from '@phosphor-icons/react';
+import { useTranslations } from 'next-intl';
 import type { SceneNode } from '@roudanio/parser';
 import MediaAssetItem from './MediaAssetItem';
 import { buildImagePrompt, buildAudioPrompt, extractCharacterIds, type AiConfig } from '@/lib/ai-prompt-builder';
@@ -14,6 +15,7 @@ interface AssetEditorProps {
 }
 
 export default function AssetEditor({ gameId, assets, aiConfig, onAssetsChange }: AssetEditorProps) {
+  const t = useTranslations('editor.assets');
   function handleAssetChange(index: number, field: string, value: string) {
     const newAssets = [...assets];
     newAssets[index] = {
@@ -67,35 +69,35 @@ export default function AssetEditor({ gameId, assets, aiConfig, onAssetsChange }
   return (
     <div>
       <div className="flex justify-between items-center mb-2">
-        <label className="block text-xs font-medium text-gray-700">素材</label>
+        <label className="block text-xs font-medium text-gray-700">{t('heading')}</label>
         <div className="flex gap-1">
           <button
             onClick={() => handleAddAsset('image')}
             className="p-1 text-blue-600 hover:bg-blue-50 rounded flex items-center gap-0.5"
-            title="添加图片">
+            title={t('addImageTitle')}>
             <ImageIcon size={14} />
-            <span className="text-xs">图片</span>
+            <span className="text-xs">{t('image')}</span>
           </button>
           <button
             onClick={() => handleAddAsset('audio')}
             className="p-1 text-blue-600 hover:bg-blue-50 rounded flex items-center gap-0.5"
-            title="添加音频">
+            title={t('addAudioTitle')}>
             <MusicNoteIcon size={14} />
-            <span className="text-xs">音频</span>
+            <span className="text-xs">{t('audio')}</span>
           </button>
           <button
             onClick={() => handleAddAsset('video')}
             className="p-1 text-blue-600 hover:bg-blue-50 rounded flex items-center gap-0.5"
-            title="添加视频">
+            title={t('addVideoTitle')}>
             <VideoCameraIcon size={14} />
-            <span className="text-xs">视频</span>
+            <span className="text-xs">{t('video')}</span>
           </button>
           <button
             onClick={() => handleAddAsset('minigame')}
             className="p-1 text-purple-600 hover:bg-purple-50 rounded flex items-center gap-0.5"
-            title="添加小游戏">
+            title={t('addMinigameTitle')}>
             <GameControllerIcon size={14} />
-            <span className="text-xs">小游戏</span>
+            <span className="text-xs">{t('minigame')}</span>
           </button>
         </div>
       </div>
@@ -116,7 +118,7 @@ export default function AssetEditor({ gameId, assets, aiConfig, onAssetsChange }
             />
           ))
         ) : (
-          <div className="text-xs text-gray-400 italic text-center py-2">暂无素材</div>
+          <div className="text-xs text-gray-400 italic text-center py-2">{t('empty')}</div>
         )}
       </div>
     </div>

@@ -14,8 +14,18 @@
     "close": "关闭",
     "previousPage": "上一页",
     "nextPage": "下一页",
+    "pageLoading": "页面加载中",
+    "pagination": "分页",
+    "morePages": "更多页",
     "allLanguages": "全部",
     "storyLanguageNotice": "本作品正文为{language}",
+    "dialog": {
+      "alertTitle": "提示",
+      "confirmTitle": "确认",
+      "successTitle": "成功",
+      "errorTitle": "错误",
+      "ok": "确定"
+    },
     "languageNames": {
       "zh": "中文",
       "en": "English",
@@ -44,7 +54,11 @@
     "admin": "管理后台",
     "signIn": "登录",
     "signOut": "退出",
-    "skills": "AI 技能"
+    "skills": "AI 技能",
+    "dashboard": "控制面板",
+    "myGames": "我的游戏",
+    "createGame": "创建新游戏",
+    "adminPanel": "管理后台"
   },
   "footer": {
     "copyright": "© {year} <company>Meathill LLC</company>。保留所有权利。",
@@ -115,7 +129,26 @@
       "freeBadge": "免费开始创作 · 订阅解锁更高算力",
       "subtitle": "顶尖 AI 模型 + 随时恭候的 AI Chatbot 灵感副驾。免费开始创作，订阅解锁全部能力与更高算力。用 Markdown 轻松创作文字冒险与互动小说，一键生成立绘、配乐与语音，多平台极速发布。",
       "startCreating": "开始创作",
-      "browseStories": "浏览互动小说"
+      "browseStories": "浏览互动小说",
+      "micro": {
+        "copilot": "AI 剧情副驾",
+        "freeStart": "免费开始",
+        "media": "生图/音乐/配音",
+        "proUp": "Pro 起",
+        "markdown": "Markdown 纯文本极简创作",
+        "publish": "Web 即点即玩 · Steam 导出"
+      },
+      "mock": {
+        "sceneText": "深夜，风雪笼罩着豫南小城。王主教的十字架泛起微光...",
+        "choice1": "[拔出符水警惕上前]",
+        "choice2": "[悄悄退入阴影呼叫支援]",
+        "copilotTitle": "AI 灵感副驾 · 随时恭候",
+        "online": "在线就绪",
+        "copilotReplyBefore": "“已为当前场景生成悬疑雪夜氛围配图与 BGM Prompt，并检查到分支变量 ",
+        "copilotReplyAfter": " 逻辑完备。”",
+        "artReady": "场景插画已生成",
+        "bgmReady": "悬疑 BGM 匹配"
+      }
     },
     "aiStudio": {
       "badge": "全模态 AI 创作套件 · 文本免费 + 订阅解锁",
@@ -123,6 +156,9 @@
       "subtitle": "已全面对接所有对互动叙事有价值的 AI 能力。算力充足开箱即用，让每一个好故事都能拥有立绘、配乐、视频与声音。",
       "freeBanner": "免费档即可使用 AI 剧情副驾与剧本生成（文本模型）；场景生图、音乐音效与 TTS 配音属于 Pro 及以上能力，视频生成属于 Pro+。订阅后按账单周期解锁更高 M Token 算力额度。",
       "freeCta": "免费开始体验 AI 创作",
+      "readyFast": "开箱即用 · 极速响应",
+      "promoTag": "限时福利",
+      "promoTitle": "AI 辅助创作套件 · 免费开始，订阅扩容",
       "chatbot": {
         "tag": "实时对话协创",
         "title": "AI 灵感副驾 · 随时恭候",
@@ -331,7 +367,10 @@
     "indexSubtitle": "按标签浏览互动故事",
     "backToGames": "返回剧本列表",
     "gamesCount": "共 {count} 个剧本",
-    "noGames": "该标签下暂无剧本"
+    "noGames": "该标签下暂无剧本",
+    "breadcrumbHome": "首页",
+    "breadcrumbGames": "互动小说",
+    "breadcrumbPage": "第 {page} 页"
   },
   "game": {
     "loading": "加载中...",
@@ -378,7 +417,42 @@
     "goToLogin": "去登录",
     "variablesStatus": "状态（{count}）",
     "expand": "展开",
-    "collapse": "收起"
+    "collapse": "收起",
+    "sceneIllustration": "场景插画",
+    "sceneIllustrationWithTitle": "{title} 场景插画",
+    "tapToShowText": "点击显示文字",
+    "continue": "继续",
+    "tapToContinue": "点击任意处继续 ▼",
+    "variables": "变量",
+    "expandVariables": "展开变量面板",
+    "collapseVariables": "折叠",
+    "viewVariables": "查看变量",
+    "textBoxPosition": "文字框位置",
+    "positionBottom": "底部",
+    "positionCenter": "居中",
+    "positionTop": "顶部",
+    "audioPlay": "播放",
+    "audioPause": "暂停",
+    "audioResume": "继续",
+    "audioReplay": "重播",
+    "audioPlaying": "正在播放...",
+    "audioPaused": "已暂停",
+    "playVoice": "播放语音",
+    "bgmOn": "背景音乐：开（点击关闭）",
+    "bgmOff": "背景音乐：关（点击开启）",
+    "ratingSubmitError": "提交失败，请稍后重试",
+    "minigame": {
+      "noUrl": "小游戏 URL 未配置",
+      "loadStatusFailed": "加载失败: {status}",
+      "invalidInterface": "小游戏模块缺少必要的接口（需要 init, onComplete, destroy）",
+      "genericError": "加载小游戏失败",
+      "destroyError": "销毁小游戏失败",
+      "titleFailed": "小游戏加载失败",
+      "retry": "重试",
+      "readyPrompt": "准备好开始小游戏了吗？",
+      "start": "开始游戏",
+      "loading": "加载小游戏中..."
+    }
   },
   "share": {
     "share": "分享",

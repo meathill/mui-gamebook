@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { SparkleIcon, UploadSimpleIcon, SpinnerIcon, PlayIcon, StopCircleIcon } from '@phosphor-icons/react/dist/ssr';
 import type { CharacterFormData } from './index';
 import { getAvailableVoices, getDefaultVoice, type TtsProviderType } from '@/lib/voice-config';
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export default function CharacterForm({ formData, isCreating, gameId, onUpdate, onSave }: Props) {
+  const t = useTranslations('editor.characters');
   const [generatingImage, setGeneratingImage] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [generatingPreview, setGeneratingPreview] = useState(false);
@@ -53,7 +55,7 @@ export default function CharacterForm({ formData, isCreating, gameId, onUpdate, 
           prompt: formData.image_prompt,
         }),
       });
-      if (!res.ok) throw new Error('生成失败');
+      if (!res.ok) throw new Error('Generation failed');
       const data = (await res.json()) as { url: string };
       onUpdate({ image_url: data.url });
     } catch (e) {
@@ -77,7 +79,7 @@ export default function CharacterForm({ formData, isCreating, gameId, onUpdate, 
         method: 'POST',
         body: formDataUpload,
       });
-      if (!res.ok) throw new Error('上传失败');
+      if (!res.ok) throw new Error('Upload failed');
       const data = (await res.json()) as { url: string };
       onUpdate({ image_url: data.url });
     } catch (e) {
@@ -97,7 +99,7 @@ export default function CharacterForm({ formData, isCreating, gameId, onUpdate, 
     }
 
     const voiceName = formData.voice_name || defaultVoice;
-    const text = formData.description || formData.name || '你好，我是这个故事里的角色。';
+    const text = formData.description || formData.name || t('defaultPreviewText');
 
     // 如果已有该音色的缓存预览 URL，直接播放
     const cachedUrl = previewUrls[voiceName];
@@ -118,7 +120,7 @@ export default function CharacterForm({ formData, isCreating, gameId, onUpdate, 
           text,
         }),
       });
-      if (!res.ok) throw new Error('生成失败');
+      if (!res.ok) throw new Error('Generation failed');
       const data = (await res.json()) as { url: string };
       // 缓存该音色的预览 URL
       setPreviewUrls((prev) => ({ ...prev, [voiceName]: data.url }));
@@ -153,61 +155,63 @@ export default function CharacterForm({ formData, isCreating, gameId, onUpdate, 
 
   return (
     <div className="p-6">
-      <h3 className="text-lg font-semibold text-gray-900 mb-6">{isCreating ? '创建新角色' : '编辑角色'}</h3>
+      <h3 className="text-lg font-semibold text-gray-900 mb-6">
+        {isCreating ? t('formCreateTitle') : t('formEditTitle')}
+      </h3>
 
       <div className="space-y-5">
         {/* 角色 ID */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">角色 ID</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{t('idLabel')}</label>
           <Input
             type="text"
             value={formData.id}
             onChange={(e) => onUpdate({ id: e.target.value })}
             className="w-full"
-            placeholder="例如: protagonist, villain"
+            placeholder={t('idPlaceholder')}
           />
-          <p className="mt-1 text-xs text-gray-500">用于在脚本中引用角色</p>
+          <p className="mt-1 text-xs text-gray-500">{t('idHint')}</p>
         </div>
 
         {/* 角色名称 */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">角色名称</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{t('nameLabel')}</label>
           <Input
             type="text"
             value={formData.name}
             onChange={(e) => onUpdate({ name: e.target.value })}
             className="w-full"
-            placeholder="例如: 张大侠"
+            placeholder={t('namePlaceholder')}
           />
         </div>
 
         {/* 角色描述 */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">角色描述</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{t('descLabel')}</label>
           <Textarea
             value={formData.description}
             onChange={(e) => onUpdate({ description: e.target.value })}
             className="w-full resize-none"
             rows={3}
-            placeholder="描述角色的背景、性格、特点等"
+            placeholder={t('descPlaceholder')}
           />
         </div>
 
         {/* 图像提示词 */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">图像生成提示词</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{t('promptLabel')}</label>
           <Textarea
             value={formData.image_prompt}
             onChange={(e) => onUpdate({ image_prompt: e.target.value })}
             className="w-full resize-none"
             rows={2}
-            placeholder="用于 AI 生成角色头像的提示词"
+            placeholder={t('promptPlaceholder')}
           />
         </div>
 
         {/* 角色头像 */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">角色头像</label>
+          <label className="block text-sm font-medium text-gray-700 mb-2">{t('avatarLabel')}</label>
           <div className="flex items-start gap-4">
             {/* 头像预览 */}
             <div className="w-24 h-24 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden border-2 border-dashed border-gray-300">
@@ -238,7 +242,7 @@ export default function CharacterForm({ formData, isCreating, gameId, onUpdate, 
                 ) : (
                   <SparkleIcon size={16} />
                 )}
-                {generatingImage ? '生成中...' : 'AI 生成'}
+                {generatingImage ? t('generating') : t('aiGenerate')}
               </button>
 
               <label className="flex items-center gap-2 px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 cursor-pointer">
@@ -250,7 +254,7 @@ export default function CharacterForm({ formData, isCreating, gameId, onUpdate, 
                 ) : (
                   <UploadSimpleIcon size={16} />
                 )}
-                {uploadingImage ? '上传中...' : '上传图片'}
+                {uploadingImage ? t('uploading') : t('uploadImage')}
                 <input
                   type="file"
                   accept="image/*"
@@ -264,7 +268,7 @@ export default function CharacterForm({ formData, isCreating, gameId, onUpdate, 
 
         {/* 角色音色 */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">角色音色</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{t('voiceLabel')}</label>
           <div className="flex items-center gap-2">
             <NativeSelect
               value={formData.voice_name || defaultVoice}
@@ -292,10 +296,10 @@ export default function CharacterForm({ formData, isCreating, gameId, onUpdate, 
               ) : (
                 <PlayIcon size={16} />
               )}
-              {generatingPreview ? '生成中...' : isPlaying ? '停止' : '试听'}
+              {generatingPreview ? t('generating') : isPlaying ? t('stop') : t('preview')}
             </button>
           </div>
-          <p className="mt-1 text-xs text-gray-500">选择角色说话的语音风格，点击试听可以预览效果</p>
+          <p className="mt-1 text-xs text-gray-500">{t('voiceHint')}</p>
         </div>
 
         {/* 保存按钮（仅创建时显示） */}
@@ -303,7 +307,7 @@ export default function CharacterForm({ formData, isCreating, gameId, onUpdate, 
           <button
             onClick={onSave}
             className="w-full py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-medium">
-            创建角色
+            {t('submitCreate')}
           </button>
         )}
       </div>

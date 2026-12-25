@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 
 interface ImmersiveBackgroundProps {
@@ -15,6 +16,7 @@ interface ImmersiveBackgroundProps {
  * 绝不在新图请好之前继续展示上一场景的图。
  */
 export default function ImmersiveBackground({ url }: ImmersiveBackgroundProps) {
+  const t = useTranslations('game');
   // 已加载完成的 url：只有它才被渲染；切 url 时先回到黑屏
   const [loadedUrl, setLoadedUrl] = useState<string | undefined>(undefined);
   const [failed, setFailed] = useState(false);
@@ -46,7 +48,7 @@ export default function ImmersiveBackground({ url }: ImmersiveBackgroundProps) {
           />
           <Image
             src={url}
-            alt="场景插画"
+            alt={t('sceneIllustration')}
             fill
             priority
             className="object-contain"

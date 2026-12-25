@@ -1,4 +1,5 @@
 import { EyeIcon, TrashIcon } from '@phosphor-icons/react/dist/ssr';
+import { useTranslations } from 'next-intl';
 import type { GameState } from '@roudanio/parser/src/types';
 import { getDisplayValue, isVisible } from './utils';
 
@@ -11,8 +12,11 @@ interface VariableListProps {
 }
 
 export default function VariableList({ variables, selectedVar, onSelect, onDelete, searchQuery }: VariableListProps) {
+  const t = useTranslations('editor.variables');
   if (variables.length === 0) {
-    return <div className="p-4 text-center text-gray-400 text-sm">{searchQuery ? '无匹配变量' : '暂无变量'}</div>;
+    return (
+      <div className="p-4 text-center text-gray-400 text-sm">{searchQuery ? t('emptySearch') : t('emptyList')}</div>
+    );
   }
 
   return (

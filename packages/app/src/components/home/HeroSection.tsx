@@ -58,9 +58,9 @@ export default async function HeroSection() {
                   className="w-4 h-4 text-emerald-500 shrink-0"
                 />
                 <span>
-                  AI 剧情副驾{' '}
+                  {t('hero.micro.copilot')}{' '}
                   <span className="text-orange-600 font-semibold text-[11px] bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200/60">
-                    免费开始
+                    {t('hero.micro.freeStart')}
                   </span>
                 </span>
               </div>
@@ -70,9 +70,9 @@ export default async function HeroSection() {
                   className="w-4 h-4 text-emerald-500 shrink-0"
                 />
                 <span>
-                  生图/音乐/配音{' '}
+                  {t('hero.micro.media')}{' '}
                   <span className="text-orange-600 font-semibold text-[11px] bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200/60">
-                    Pro 起
+                    {t('hero.micro.proUp')}
                   </span>
                 </span>
               </div>
@@ -81,14 +81,14 @@ export default async function HeroSection() {
                   weight="fill"
                   className="w-4 h-4 text-emerald-500 shrink-0"
                 />
-                <span>Markdown 纯文本极简创作</span>
+                <span>{t('hero.micro.markdown')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircleIcon
                   weight="fill"
                   className="w-4 h-4 text-emerald-500 shrink-0"
                 />
-                <span>Web 即点即玩 · Steam 导出</span>
+                <span>{t('hero.micro.publish')}</span>
               </div>
             </div>
           </div>
@@ -120,18 +120,18 @@ export default async function HeroSection() {
                   <span className="text-gray-900 font-bold">start</span>
                 </div>
                 <div className="text-gray-600 leading-relaxed bg-gray-50/60 p-2.5 rounded-lg border border-gray-100">
-                  <p>深夜，风雪笼罩着豫南小城。王主教的十字架泛起微光...</p>
+                  <p>{t('hero.mock.sceneText')}</p>
                 </div>
                 <div className="space-y-1.5 pt-1 text-xs">
                   <div className="flex items-center gap-2">
                     <span className="text-gray-400">*</span>
-                    <span className="text-orange-600 font-medium">[拔出符水警惕上前]</span>
+                    <span className="text-orange-600 font-medium">{t('hero.mock.choice1')}</span>
                     <span className="text-gray-400">→</span>
                     <span className="text-blue-600">confront_demon</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-gray-400">*</span>
-                    <span className="text-orange-600 font-medium">[悄悄退入阴影呼叫支援]</span>
+                    <span className="text-orange-600 font-medium">{t('hero.mock.choice2')}</span>
                     <span className="text-gray-400">→</span>
                     <span className="text-blue-600">call_backup</span>
                   </div>
@@ -146,20 +146,23 @@ export default async function HeroSection() {
                       weight="fill"
                       className="w-4 h-4"
                     />
-                    <span>AI 灵感副驾 · 随时恭候</span>
+                    <span>{t('hero.mock.copilotTitle')}</span>
                   </div>
-                  <span className="text-[10px] bg-stone-800 px-1.5 py-0.5 rounded text-emerald-400">在线就绪</span>
+                  <span className="text-[10px] bg-stone-800 px-1.5 py-0.5 rounded text-emerald-400">
+                    {t('hero.mock.online')}
+                  </span>
                 </div>
                 <p className="text-xs text-stone-300 leading-relaxed">
-                  “已为当前场景生成悬疑雪夜氛围配图与 BGM Prompt，并检查到分支变量{' '}
-                  <code className="text-amber-400 bg-stone-800 px-1 rounded">faith ≥ 10</code> 逻辑完备。”
+                  {t('hero.mock.copilotReplyBefore')}{' '}
+                  <code className="text-amber-400 bg-stone-800 px-1 rounded">faith ≥ 10</code>{' '}
+                  {t('hero.mock.copilotReplyAfter')}
                 </p>
                 <div className="flex items-center gap-2 pt-1">
                   <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-stone-800 text-blue-300 border border-stone-700">
-                    <ImageIcon className="w-3 h-3" /> 场景插画已生成
+                    <ImageIcon className="w-3 h-3" /> {t('hero.mock.artReady')}
                   </span>
                   <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-stone-800 text-emerald-300 border border-stone-700">
-                    <MusicNotesIcon className="w-3 h-3" /> 悬疑 BGM 匹配
+                    <MusicNotesIcon className="w-3 h-3" /> {t('hero.mock.bgmReady')}
                   </span>
                 </div>
               </div>

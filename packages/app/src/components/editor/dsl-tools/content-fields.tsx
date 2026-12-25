@@ -1,3 +1,6 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
 import type { AICharacter } from '@roudanio/parser';
 import type { DslDraft } from '@/lib/editor/dsl-tools/types';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -13,25 +16,26 @@ export interface DslFieldsProps {
 }
 
 export default function ContentFields({ draft, onChange, scenes, variables, characters }: DslFieldsProps) {
+  const t = useTranslations('editor.dslTools.content');
   const isRoute = draft.kind === 'choice' || draft.kind === 'redirect';
   return (
     <>
       {draft.kind === 'scene' && (
         <TextField
-          label="场景名称"
+          label={t('sceneName')}
           value={draft.name}
           onChange={(name) => onChange({ name })}
           required
-          hint="可使用中文、字母、数字、下划线和连字符；同一作品内不能重名。"
+          hint={t('sceneNameHint')}
         />
       )}
       {draft.kind === 'choice' && (
         <TextField
-          label="选项文字"
+          label={t('choiceText')}
           value={draft.text}
           onChange={(text) => onChange({ text })}
           required
-          placeholder="例如：走进森林"
+          placeholder={t('choiceTextPlaceholder')}
         />
       )}
       {isRoute && (
@@ -39,28 +43,28 @@ export default function ContentFields({ draft, onChange, scenes, variables, char
           <div className="space-y-2">
             {draft.createTarget ? (
               <TextField
-                label="新场景名称"
+                label={t('newSceneName')}
                 value={draft.target}
                 required
-                placeholder="例如：森林入口"
+                placeholder={t('newSceneNamePlaceholder')}
                 onChange={(target) => onChange({ target })}
               />
             ) : (
               <SelectField
-                label="目标场景"
+                label={t('targetScene')}
                 value={draft.target}
                 onChange={(target) => onChange({ target })}
                 required>
                 <option
                   value=""
                   disabled>
-                  {scenes.length ? '请选择目标场景' : '暂无可选场景，请新建'}
+                  {scenes.length ? t('selectTarget') : t('noScenes')}
                 </option>
                 {draft.target && !scenes.includes(draft.target) && (
                   <option
                     value={draft.target}
                     disabled>
-                    {draft.target}（场景不存在，请重新选择）
+                    {t('missingScene', { name: draft.target })}
                   </option>
                 )}
                 {scenes.map((name) => (
@@ -77,27 +81,23 @@ export default function ContentFields({ draft, onChange, scenes, variables, char
                 checked={draft.createTarget}
                 onCheckedChange={(checked) => onChange({ createTarget: checked === true, target: '' })}
               />
-              新建目标场景并连接
+              {t('createTarget')}
             </label>
           </div>
-          {draft.kind === 'redirect' && (
-            <p className="text-sm leading-6 text-gray-500">
-              有正文时，读者点“继续”后跳转；仅有跳转的场景会自动分流。多条跳转按顺序匹配。
-            </p>
-          )}
+          {draft.kind === 'redirect' && <p className="text-sm leading-6 text-gray-500">{t('redirectHint')}</p>}
           <details
             className="rounded-md border border-gray-200 p-3"
             open={draft.condition || draft.stateChange ? true : undefined}>
-            <summary className="cursor-pointer text-sm font-medium text-gray-700">条件与数值变化（可选）</summary>
+            <summary className="cursor-pointer text-sm font-medium text-gray-700">{t('logicSummary')}</summary>
             <div className="mt-4 space-y-5">
               <LogicField
-                label="可用条件"
+                label={t('conditionLabel')}
                 value={draft.condition}
                 variables={variables}
                 onChange={(condition) => onChange({ condition })}
               />
               <LogicField
-                label="跳转时修改变量"
+                label={t('stateChangeLabel')}
                 value={draft.stateChange}
                 mode="statements"
                 variables={variables}
@@ -110,44 +110,42 @@ export default function ContentFields({ draft, onChange, scenes, variables, char
       {draft.kind === 'dialogue' && (
         <>
           <SelectField
-            label="说话角色"
+            label={t('speaker')}
             value={draft.speaker}
             onChange={(speaker) => onChange({ speaker })}
             required>
-            <option value="">选择角色</option>
+            <option value="">{t('selectCharacter')}</option>
             {Object.entries(characters).map(([id, character]) => (
               <option
                 key={id}
                 value={id}>
-                {character.name}（{id}）
+                {character.name} ({id})
               </option>
             ))}
           </SelectField>
-          {!Object.keys(characters).length && (
-            <p className="text-sm text-gray-500">请先在左侧“角色”面板添加角色，再插入对话。</p>
-          )}
+          {!Object.keys(characters).length && <p className="text-sm text-gray-500">{t('noCharactersHint')}</p>}
           <TextField
-            label="台词"
+            label={t('dialogueLine')}
             value={draft.text}
             onChange={(text) => onChange({ text })}
             required
           />
           <TextField
-            label="语气或动作（可选）"
+            label={t('emotion')}
             value={draft.emotion}
             onChange={(emotion) => onChange({ emotion })}
-            placeholder="例如：低声、惊讶"
+            placeholder={t('emotionPlaceholder')}
           />
         </>
       )}
       {draft.kind === 'variable' && (
         <>
           <SelectField
-            label="引用变量"
+            label={t('variable')}
             value={draft.variable}
             onChange={(variable) => onChange({ variable })}
             required>
-            <option value="">选择变量</option>
+            <option value="">{t('selectVariable')}</option>
             {variables.map((name) => (
               <option
                 key={name}
@@ -157,36 +155,37 @@ export default function ContentFields({ draft, onChange, scenes, variables, char
             ))}
           </SelectField>
           <p className="text-sm text-gray-500">
-            阅读时显示这个变量的当前值。{!variables.length && '请先在左侧“变量”面板添加变量。'}
+            {t('variableHint')}
+            {!variables.length && ` ${t('noVariablesHint')}`}
           </p>
         </>
       )}
       {draft.kind === 'conditional' && (
         <>
           <LogicField
-            label="显示条件"
+            label={t('showCondition')}
             value={draft.condition}
             variables={variables}
             onChange={(condition) => onChange({ condition })}
             required
           />
           <TextField
-            label="条件成立时的文字"
+            label={t('thenText')}
             value={draft.thenText}
             onChange={(thenText) => onChange({ thenText })}
             multiline
-            hint="支持变量与嵌套条件；可以换行，但不能插入空行。"
+            hint={t('thenTextHint')}
           />
           <label className="flex items-center gap-2 text-sm text-gray-700">
             <Checkbox
               checked={draft.hasElse}
               onCheckedChange={(checked) => onChange({ hasElse: checked === true })}
             />
-            条件不成立时显示其他文字
+            {t('hasElse')}
           </label>
           {draft.hasElse && (
             <TextField
-              label="条件不成立时的文字"
+              label={t('elseText')}
               value={draft.elseText}
               onChange={(elseText) => onChange({ elseText })}
               multiline

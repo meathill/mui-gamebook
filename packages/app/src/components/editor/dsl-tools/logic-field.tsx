@@ -1,4 +1,7 @@
+'use client';
+
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   parseExpression,
   parseStatementList,
@@ -27,6 +30,7 @@ export default function LogicField({
   mode?: 'condition' | 'statements';
   required?: boolean;
 }) {
+  const t = useTranslations('editor.dslTools.logic');
   const [tree, setTree] = useState<ExprNode | null>(null);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [sourceMode, setSourceMode] = useState(false);
@@ -77,12 +81,12 @@ export default function LogicField({
           type="button"
           className="text-xs text-gray-500 underline underline-offset-4"
           onClick={() => setSourceMode(!sourceMode)}>
-          {sourceMode ? '使用表单' : '编辑表达式'}
+          {sourceMode ? t('useForm') : t('editExpression')}
         </button>
       </div>
       {sourceMode ? (
         <Textarea
-          aria-label={label + '表达式'}
+          aria-label={t('expressionAria', { label })}
           className="font-mono"
           value={value}
           required={required}
@@ -106,7 +110,7 @@ export default function LogicField({
                   setTree(null);
                   setError('');
                 }}>
-                移除条件，始终可用
+                {t('removeCondition')}
               </button>
             )}
           </>
@@ -119,7 +123,7 @@ export default function LogicField({
               size={14}
               className="mr-1 inline"
             />
-            {required ? '设置条件' : '添加条件（默认始终可用）'}
+            {required ? t('setCondition') : t('addCondition')}
           </button>
         )
       ) : (
@@ -130,7 +134,7 @@ export default function LogicField({
               className="space-y-2 rounded-md bg-gray-50 p-3">
               <div className="flex items-center gap-2">
                 <NativeSelect
-                  aria-label={'第 ' + (index + 1) + ' 条赋值的变量'}
+                  aria-label={t('assignmentVarAria', { index: index + 1 })}
                   wrapperClassName="flex-1"
                   value={assignment.key}
                   required
@@ -141,9 +145,9 @@ export default function LogicField({
                       ),
                     )
                   }>
-                  <option value="">选择变量</option>
+                  <option value="">{t('selectVariable')}</option>
                   {assignment.key && !variables.includes(assignment.key) && (
-                    <option value={assignment.key}>{assignment.key}（未定义）</option>
+                    <option value={assignment.key}>{t('undefinedVar', { name: assignment.key })}</option>
                   )}
                   {variables.map((name) => (
                     <option
@@ -155,7 +159,7 @@ export default function LogicField({
                 </NativeSelect>
                 <button
                   type="button"
-                  aria-label="上移赋值"
+                  aria-label={t('moveUp')}
                   className="p-2 disabled:opacity-30"
                   disabled={index === 0}
                   onClick={() => moveAssignment(index, -1)}>
@@ -163,7 +167,7 @@ export default function LogicField({
                 </button>
                 <button
                   type="button"
-                  aria-label="下移赋值"
+                  aria-label={t('moveDown')}
                   className="p-2 disabled:opacity-30"
                   disabled={index === assignments.length - 1}
                   onClick={() => moveAssignment(index, 1)}>
@@ -171,7 +175,7 @@ export default function LogicField({
                 </button>
                 <button
                   type="button"
-                  aria-label="删除赋值"
+                  aria-label={t('delete')}
                   className="p-2 text-red-600"
                   onClick={() => updateAssignments(assignments.filter((_, itemIndex) => itemIndex !== index))}>
                   <TrashIcon size={16} />
@@ -180,7 +184,7 @@ export default function LogicField({
               <ExpressionNodeEditor
                 node={assignment.value}
                 variables={variables}
-                label="设为"
+                label={t('setValueLabel')}
                 onChange={(next) =>
                   updateAssignments(
                     assignments.map((item, itemIndex) => (itemIndex === index ? { ...item, value: next } : item)),
@@ -199,11 +203,9 @@ export default function LogicField({
               size={14}
               className="mr-1 inline"
             />
-            添加数值变化
+            {t('addAssignment')}
           </button>
-          {assignments.length > 1 && (
-            <p className="text-xs text-gray-500">从上到下执行，后面的规则使用前面更新后的值。</p>
-          )}
+          {assignments.length > 1 && <p className="text-xs text-gray-500">{t('executionOrderHint')}</p>}
         </div>
       )}
       {error && (

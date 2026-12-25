@@ -1,4 +1,13 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render as rtlRender, screen } from '@testing-library/react';
+import { StudioIntlProvider } from '../helpers/studio-intl';
+
+function render(ui: Parameters<typeof rtlRender>[0], options?: Parameters<typeof rtlRender>[1]) {
+  const InnerWrapper = options?.wrapper;
+  function Wrapper({ children }: { children: Parameters<typeof StudioIntlProvider>[0]['children'] }) {
+    return <StudioIntlProvider>{InnerWrapper ? <InnerWrapper>{children}</InnerWrapper> : children}</StudioIntlProvider>;
+  }
+  return rtlRender(ui, { ...options, wrapper: Wrapper });
+}
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const dialog = { alert: vi.fn(), confirm: vi.fn(), success: vi.fn(), error: vi.fn() };

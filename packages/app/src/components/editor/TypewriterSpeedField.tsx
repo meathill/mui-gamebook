@@ -1,4 +1,5 @@
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';
 
 const DEFAULT_TYPEWRITER_SPEED = 40;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export default function TypewriterSpeedField({ value, onChange }: Props) {
+  const t = useTranslations('editor.settings.playback');
   const committedValue = getCommittedValue(value);
   const [rawValue, setRawValue] = useState(String(committedValue));
   const lastCommittedValue = useRef(committedValue);
@@ -52,7 +54,7 @@ export default function TypewriterSpeedField({ value, onChange }: Props) {
   return (
     <Input
       type="number"
-      aria-label="逐字速度（毫秒/字）"
+      aria-label={t('typewriterSpeed')}
       min={MIN_TYPEWRITER_SPEED}
       max={MAX_TYPEWRITER_SPEED}
       step={5}

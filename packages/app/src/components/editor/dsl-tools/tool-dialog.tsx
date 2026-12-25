@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, type FormEvent } from 'react';
+import { useTranslations } from 'next-intl';
 import type { AICharacter } from '@roudanio/parser';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,7 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { isImeComposing } from '@/lib/keyboard';
-import { DSL_TOOL_LABELS, isAssetTool, type DslDraft } from '@/lib/editor/dsl-tools/types';
+import { isAssetTool, type DslDraft } from '@/lib/editor/dsl-tools/types';
 import type { DslEditSession } from '@/lib/editor/dsl-tools/session';
 import ContentFields from './content-fields';
 import AssetFields from './asset-fields';
@@ -34,6 +35,7 @@ export default function DslToolDialog({
   onApply: (draft: DslDraft) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations('editor.dslTools');
   const [draft, setDraft] = useState(session.draft);
   const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState(session.error ?? '');
@@ -44,7 +46,7 @@ export default function DslToolDialog({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (event.currentTarget.querySelector('[data-expression-invalid="true"]')) {
-      setError('请先完成并修正条件或数值变化');
+      setError(t('dialog.invalidExpression'));
       return;
     }
     try {
@@ -79,13 +81,10 @@ export default function DslToolDialog({
           }}>
           <DialogHeader className="shrink-0 border-b px-5 py-4">
             <DialogTitle>
-              {session.target ? '编辑' : '添加'}
-              {DSL_TOOL_LABELS[draft.kind]}
+              {t(session.target ? 'dialog.editTitle' : 'dialog.addTitle', { label: t(`labels.${draft.kind}`) })}
             </DialogTitle>
             <DialogDescription>
-              {session.target
-                ? '修改后只更新对应文字，其他内容保持原样。'
-                : '填写后插入剧情，之后仍可直接修改文字或再次打开表单。'}
+              {t(session.target ? 'dialog.editDescription' : 'dialog.addDescription')}
             </DialogDescription>
           </DialogHeader>
           <div className="min-h-0 space-y-5 overflow-y-auto px-5 py-5">
@@ -122,12 +121,12 @@ export default function DslToolDialog({
               type="button"
               variant="outline"
               onClick={onClose}>
-              取消
+              {t('dialog.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={Boolean(session.error)}>
-              {session.target ? '保存修改' : '插入'}
+              {t(session.target ? 'dialog.save' : 'dialog.insert')}
             </Button>
           </DialogFooter>
         </form>

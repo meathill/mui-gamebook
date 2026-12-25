@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AdminLayout from '@/app/(studio)/(admin)/admin/layout';
 import MyLayout from '@/app/(studio)/(my)/my/layout';
+import { StudioIntlProvider } from '../helpers/studio-intl';
 
 interface SessionState {
   data: { user: { id: string; email: string; isAdmin?: boolean } } | null;
@@ -50,7 +51,11 @@ function RouterHarness({ children }: { children: ReactNode }) {
 }
 
 function renderWithRouter(ui: ReactNode) {
-  return render(<RouterHarness>{ui}</RouterHarness>);
+  return render(
+    <StudioIntlProvider>
+      <RouterHarness>{ui}</RouterHarness>
+    </StudioIntlProvider>,
+  );
 }
 
 let errorSpy: ReturnType<typeof vi.spyOn>;

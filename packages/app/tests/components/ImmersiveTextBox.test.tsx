@@ -27,6 +27,7 @@ function baseProps(overrides: Record<string, unknown> = {}) {
     onAdvance: vi.fn(),
     hideTextLabel: '隐藏文字',
     showTextLabel: '显示文字',
+    tapToContinueLabel: '点击任意处继续 ▼',
     ...overrides,
   };
 }

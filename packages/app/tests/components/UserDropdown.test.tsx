@@ -1,8 +1,20 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import UserDropdown from '@/components/admin/UserDropdown';
+import zhMessages from '@/i18n/messages/zh.json';
 import { authClient } from '@/lib/auth-client';
+
+function renderWithIntl(ui: React.ReactElement) {
+  return render(
+    <NextIntlClientProvider
+      locale="zh"
+      messages={zhMessages}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
 
 vi.mock('next/navigation', () => ({
   useRouter: vi.fn(),
@@ -33,13 +45,13 @@ describe('UserDropdown', () => {
   });
 
   it('显示邮箱 @ 前的用户名', () => {
-    render(<UserDropdown email="alice@example.com" />);
+    renderWithIntl(<UserDropdown email="alice@example.com" />);
 
     expect(screen.getByText('alice')).toBeInTheDocument();
   });
 
   it('打开菜单后，非管理员看不到"管理后台"选项', () => {
-    render(<UserDropdown email="alice@example.com" />);
+    renderWithIntl(<UserDropdown email="alice@example.com" />);
 
     openMenu(screen.getByRole('button'));
 
@@ -48,7 +60,7 @@ describe('UserDropdown', () => {
   });
 
   it('isAdmin 为 true 时显示"管理后台"选项', () => {
-    render(
+    renderWithIntl(
       <UserDropdown
         email="admin@example.com"
         isAdmin
@@ -60,12 +72,12 @@ describe('UserDropdown', () => {
     expect(screen.getByText('管理后台')).toBeInTheDocument();
   });
 
-  it('点击"退出登录"依次调用 signOut 和跳转登录页', async () => {
+  it('点击"退出"依次调用 signOut 和跳转登录页', async () => {
     vi.mocked(authClient.signOut).mockResolvedValue(undefined as never);
-    render(<UserDropdown email="alice@example.com" />);
+    renderWithIntl(<UserDropdown email="alice@example.com" />);
 
     openMenu(screen.getByRole('button'));
-    fireEvent.click(screen.getByText('退出登录'));
+    fireEvent.click(screen.getByText('退出'));
 
     await vi.waitFor(() => expect(push).toHaveBeenCalledWith('/sign-in'));
     expect(authClient.signOut).toHaveBeenCalledTimes(1);

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import MediaAssistanceBanner from '@/components/editor/media-assistance-banner';
 import { useEditorStore } from '@/lib/editor/store';
 import type { EditorGame } from '@/lib/editor/useEditorData';
+import { StudioIntlProvider } from '../helpers/studio-intl';
 
 function makeGame(overrides: Partial<EditorGame> = {}): EditorGame {
   return {
@@ -18,7 +19,11 @@ describe('素材协助邀请 banner', () => {
   });
 
   it('可开启且未开启时展示，点击「了解详情」弹出完整说明', async () => {
-    render(<MediaAssistanceBanner game={makeGame()} />);
+    render(
+      <StudioIntlProvider>
+        <MediaAssistanceBanner game={makeGame()} />
+      </StudioIntlProvider>,
+    );
 
     expect(screen.getByText(/站方 AI 素材协助/)).toBeInTheDocument();
 
@@ -27,18 +32,34 @@ describe('素材协助邀请 banner', () => {
   });
 
   it('已开启、无权限或权限未知时不渲染', () => {
-    const { rerender } = render(<MediaAssistanceBanner game={makeGame({ mediaAssistanceEnabled: true })} />);
+    const { rerender } = render(
+      <StudioIntlProvider>
+        <MediaAssistanceBanner game={makeGame({ mediaAssistanceEnabled: true })} />
+      </StudioIntlProvider>,
+    );
     expect(screen.queryByText(/站方 AI 素材协助/)).not.toBeInTheDocument();
 
-    rerender(<MediaAssistanceBanner game={makeGame({ canEnableMediaAssistance: false })} />);
+    rerender(
+      <StudioIntlProvider>
+        <MediaAssistanceBanner game={makeGame({ canEnableMediaAssistance: false })} />
+      </StudioIntlProvider>,
+    );
     expect(screen.queryByText(/站方 AI 素材协助/)).not.toBeInTheDocument();
 
-    rerender(<MediaAssistanceBanner game={makeGame({ canEnableMediaAssistance: undefined })} />);
+    rerender(
+      <StudioIntlProvider>
+        <MediaAssistanceBanner game={makeGame({ canEnableMediaAssistance: undefined })} />
+      </StudioIntlProvider>,
+    );
     expect(screen.queryByText(/站方 AI 素材协助/)).not.toBeInTheDocument();
   });
 
   it('点击「去设置开启」关闭弹窗并切换到设置 tab', async () => {
-    render(<MediaAssistanceBanner game={makeGame()} />);
+    render(
+      <StudioIntlProvider>
+        <MediaAssistanceBanner game={makeGame()} />
+      </StudioIntlProvider>,
+    );
 
     fireEvent.click(screen.getByText('了解详情'));
     fireEvent.click(await screen.findByRole('button', { name: '去设置开启' }));

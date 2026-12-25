@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
 import { CaretLeftIcon } from '@phosphor-icons/react';
 import {
   CharacterForm,
@@ -24,6 +25,7 @@ interface SidebarCharactersProps {
  * 角色面板
  */
 export default function SidebarCharacters({ characters, onChange, gameId }: SidebarCharactersProps) {
+  const t = useTranslations('editor.sidebar');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -59,21 +61,21 @@ export default function SidebarCharacters({ characters, onChange, gameId }: Side
 
   async function handleSaveCharacter() {
     if (!formData.id.trim()) {
-      await dialog.alert('角色 ID 不能为空');
+      await dialog.alert(t('charIdRequired'));
       return;
     }
     if (!formData.name.trim()) {
-      await dialog.alert('角色名称不能为空');
+      await dialog.alert(t('charNameRequired'));
       return;
     }
     const newCharacters = { ...characters };
     if (isCreating && characters[formData.id]) {
-      await dialog.alert('角色 ID 已存在');
+      await dialog.alert(t('charIdExists'));
       return;
     }
     if (selectedId && formData.id !== selectedId) {
       if (characters[formData.id]) {
-        await dialog.alert('角色 ID 已存在');
+        await dialog.alert(t('charIdExists'));
         return;
       }
       delete newCharacters[selectedId];
@@ -85,7 +87,7 @@ export default function SidebarCharacters({ characters, onChange, gameId }: Side
   }
 
   async function handleDeleteCharacter(id: string) {
-    const confirmed = await dialog.confirm(`确定删除角色 "${characters[id].name}" 吗？`);
+    const confirmed = await dialog.confirm(t('deleteCharConfirm', { name: characters[id].name }));
     if (!confirmed) return;
     const newCharacters = { ...characters };
     delete newCharacters[id];
@@ -103,7 +105,7 @@ export default function SidebarCharacters({ characters, onChange, gameId }: Side
       const newCharacters = { ...characters };
       if (updates.id && updates.id !== selectedId) {
         if (characters[updates.id]) {
-          await dialog.alert('角色 ID 已存在');
+          await dialog.alert(t('charIdExists'));
           return;
         }
         delete newCharacters[selectedId];
@@ -124,7 +126,7 @@ export default function SidebarCharacters({ characters, onChange, gameId }: Side
           }}
           className="flex items-center gap-1 px-3 py-2 text-xs text-gray-500 hover:text-gray-700 border-b border-gray-100">
           <CaretLeftIcon size={14} />
-          返回列表
+          {t('backToList')}
         </button>
         <CharacterForm
           formData={formData}

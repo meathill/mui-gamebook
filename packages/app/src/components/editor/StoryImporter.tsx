@@ -1,13 +1,16 @@
+'use client';
+
 import { LightbulbIcon, SparkleIcon, SpinnerIcon, XIcon } from '@phosphor-icons/react/dist/ssr';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useDialog } from '@/components/Dialog';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { AI_PROVIDER_LABELS, useAiPermissions } from '@/lib/editor/useAiPermissions';
-import { STORY_PROMPTS } from './storyPrompts';
+import { STORY_PROMPT_KEYS } from './storyPrompts';
 import { MAX_CLARIFY_ROUNDS, useClarifyFlow } from './useClarifyFlow';
-import { PHASE_LABELS, useGenerateScriptStream } from './useGenerateScriptStream';
+import { useGenerateScriptStream } from './useGenerateScriptStream';
 
 interface Props {
   id: string;
@@ -22,6 +25,7 @@ interface Props {
 type ScriptMode = 'unset' | 'regenerate' | 'revise';
 
 export default function StoryImporter({ id, initialStory, existingScript, onImport, onClose, onSaveStory }: Props) {
+  const t = useTranslations('editor.importer');
   const [story, setStory] = useState(initialStory || '');
   const dialog = useDialog();
   const reasoningBoxRef = useRef<HTMLDivElement>(null);
@@ -41,9 +45,9 @@ export default function StoryImporter({ id, initialStory, existingScript, onImpo
   const loading = phase !== 'idle';
 
   // 随机选择一个提示
-  const randomPrompt = useMemo(() => {
-    const index = Math.floor(Math.random() * STORY_PROMPTS.length);
-    return STORY_PROMPTS[index];
+  const randomPromptKey = useMemo(() => {
+    const index = Math.floor(Math.random() * STORY_PROMPT_KEYS.length);
+    return STORY_PROMPT_KEYS[index];
   }, []);
 
   // 思考内容持续追加时自动滚动到底部，方便实时查看进度
@@ -54,7 +58,7 @@ export default function StoryImporter({ id, initialStory, existingScript, onImpo
   }, [reasoningText]);
 
   function buildFullStory(qa: string): string {
-    return qa ? `${story}\n\n补充信息：\n${qa}` : story;
+    return qa ? `${story}\n\n${t('supplementHeader')}\n${qa}` : story;
   }
 
   // 评估通过后进入正式生成；追问展示由 useClarifyFlow 内部处理
@@ -129,7 +133,7 @@ export default function StoryImporter({ id, initialStory, existingScript, onImpo
   }
 
   function handleUseExample() {
-    setStory(randomPrompt.example);
+    setStory(t(`prompts.${randomPromptKey}.example`));
   }
 
   return (
@@ -140,18 +144,18 @@ export default function StoryImporter({ id, initialStory, existingScript, onImpo
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="AI 故事导入器"
+        aria-label={t('dialogAria')}
         onClick={(event) => event.stopPropagation()}
         className="bg-white rounded-lg shadow-xl w-full max-w-3xl p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold flex items-center gap-2">
             <SparkleIcon className="text-purple-500" />
-            AI 故事导入器
+            {t('title')}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="关闭"
+            aria-label={t('closeAria')}
             className="inline-flex min-h-10 min-w-10 items-center justify-center -mr-2 text-gray-500 hover:text-gray-700 active:bg-gray-100 rounded">
             <XIcon size={24} />
           </button>
@@ -165,46 +169,46 @@ export default function StoryImporter({ id, initialStory, existingScript, onImpo
               size={20}
             />
             <div className="flex-1">
-              <h3 className="font-semibold text-purple-900 mb-1">{randomPrompt.title}</h3>
-              <p className="text-sm text-purple-700 mb-3">{randomPrompt.description}</p>
+              <h3 className="font-semibold text-purple-900 mb-1">{t(`prompts.${randomPromptKey}.title`)}</h3>
+              <p className="text-sm text-purple-700 mb-3">{t(`prompts.${randomPromptKey}.description`)}</p>
               <button
                 onClick={handleUseExample}
                 className="text-xs text-purple-600 hover:text-purple-800 underline">
-                使用此示例开始创作 →
+                {t('useExample')}
               </button>
             </div>
           </div>
         </div>
 
-        <p className="text-sm text-gray-600 mb-4">
-          在下方输入你的故事大纲或完整故事。AI 会将其转换为可玩的互动游戏脚本，包含场景、选项和分支剧情。
-        </p>
+        <p className="text-sm text-gray-600 mb-4">{t('intro')}</p>
 
         <Textarea
           value={story}
           onChange={(e) => setStory(e.target.value)}
           className="h-64 resize-none mb-4"
-          placeholder="在这里输入你的故事..."
+          placeholder={t('placeholder')}
         />
 
         {loading && (
           <div className="mb-4 rounded-md border border-purple-200 bg-purple-50/50 p-3">
             <div className="flex items-center gap-2 text-sm text-purple-900">
               <SpinnerIcon className="animate-spin size-4 shrink-0" />
-              <span className="font-medium">{PHASE_LABELS[phase]}</span>
+              <span className="font-medium">{t(`phases.${phase}`)}</span>
               {phase === 'writing' && writtenChars > 0 && (
-                <span className="text-xs text-purple-500">已写 {writtenChars} 字</span>
+                <span className="text-xs text-purple-500">{t('writtenChars', { count: writtenChars })}</span>
               )}
               <button
                 onClick={cancelGeneration}
                 className="ml-auto text-xs text-gray-500 hover:text-red-600 underline shrink-0"
                 type="button">
-                取消
+                {t('cancel')}
               </button>
             </div>
             {reasoningText && (
               <details className="mt-2">
-                <summary className="text-xs text-gray-500 cursor-pointer hover:text-gray-700">查看 AI 思考过程</summary>
+                <summary className="text-xs text-gray-500 cursor-pointer hover:text-gray-700">
+                  {t('viewReasoning')}
+                </summary>
                 <div
                   ref={reasoningBoxRef}
                   className="mt-1 max-h-32 overflow-y-auto rounded-md border border-gray-200 bg-gray-50 p-3 text-xs text-gray-500 whitespace-pre-wrap">
@@ -217,28 +221,29 @@ export default function StoryImporter({ id, initialStory, existingScript, onImpo
 
         {showScriptModeChoice ? (
           <div className="mb-4 rounded-lg border border-purple-200 bg-purple-50 p-4">
-            <p className="text-sm text-purple-900 font-medium mb-3">这个游戏已经有剧本内容了，你想：</p>
+            <p className="text-sm text-purple-900 font-medium mb-3">{t('existingTitle')}</p>
             <div className="flex flex-col gap-2">
               <button
                 onClick={handleChooseRevise}
                 className="text-left px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700"
                 type="button">
-                在现有剧本基础上修改（保留现有场景/角色，按新信息调整）
+                {t('reviseOption')}
               </button>
               <button
                 onClick={handleChooseRegenerate}
                 className="text-left px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50"
                 type="button">
-                完全重新生成（不使用现有剧本）
+                {t('regenerateOption')}
               </button>
             </div>
           </div>
         ) : clarify.questions.length > 0 ? (
           <div className="mb-4 rounded-lg border border-purple-200 bg-purple-50 p-4">
             <p className="text-sm text-purple-900 font-medium mb-3">
-              故事信息还不太完整，回答几个小问题能帮 AI 生成更贴合的剧本（也可以跳过）
-              <span className="text-purple-400 font-normal">{`（第 ${clarify.round}/${MAX_CLARIFY_ROUNDS} 轮）`}</span>
-              ：
+              {t('clarifyIntro')}
+              <span className="text-purple-400 font-normal">
+                {t('clarifyRound', { current: clarify.round, max: MAX_CLARIFY_ROUNDS })}
+              </span>
             </p>
             <div className="space-y-3">
               {clarify.questions.map((q, i) => (
@@ -248,7 +253,7 @@ export default function StoryImporter({ id, initialStory, existingScript, onImpo
                     type="text"
                     value={clarify.answers[i] ?? ''}
                     onChange={(e) => clarify.setAnswer(i, e.target.value)}
-                    placeholder="可留空"
+                    placeholder={t('answerPlaceholder')}
                   />
                 </div>
               ))}
@@ -258,13 +263,13 @@ export default function StoryImporter({ id, initialStory, existingScript, onImpo
                 onClick={handleForceGenerate}
                 className="text-sm text-gray-500 hover:text-gray-700"
                 type="button">
-                跳过，直接生成
+                {t('skipAndGenerate')}
               </button>
               <button
                 onClick={handleSubmitClarifyAnswers}
                 className="flex items-center gap-2 px-6 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700"
                 type="button">
-                提交
+                {t('submit')}
               </button>
             </div>
           </div>
@@ -276,7 +281,7 @@ export default function StoryImporter({ id, initialStory, existingScript, onImpo
                 onChange={(e) => setSelectedProvider(e.target.value)}
                 wrapperClassName="w-auto"
                 className="text-gray-600"
-                title="选择 AI 提供者">
+                title={t('selectProvider')}>
                 {providers.map((provider) => (
                   <option
                     key={provider}
@@ -293,8 +298,8 @@ export default function StoryImporter({ id, initialStory, existingScript, onImpo
               type="button">
               {(loading || clarify.loading) && <SpinnerIcon className="animate-spin size-4" />}
               {clarify.loading
-                ? `正在分析故事（第 ${clarify.round + 1}/${MAX_CLARIFY_ROUNDS} 轮）...`
-                : PHASE_LABELS[phase]}
+                ? t('analyzing', { current: clarify.round + 1, max: MAX_CLARIFY_ROUNDS })
+                : t(`phases.${phase}`)}
             </button>
           </div>
         )}

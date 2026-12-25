@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { CaretLeftIcon } from '@phosphor-icons/react';
 import {
   VariableForm,
@@ -24,6 +25,7 @@ interface SidebarVariablesProps {
  * 变量面板
  */
 export default function SidebarVariables({ state, scenes, onChange }: SidebarVariablesProps) {
+  const t = useTranslations('editor.sidebar');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedVar, setSelectedVar] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -56,19 +58,19 @@ export default function SidebarVariables({ state, scenes, onChange }: SidebarVar
 
   async function handleSaveVariable() {
     if (!formData.name.trim()) {
-      await dialog.alert('变量名不能为空');
+      await dialog.alert(t('varNameRequired'));
       return;
     }
     const newState = { ...state };
     if (selectedVar && formData.name !== selectedVar) {
       if (state[formData.name] !== undefined) {
-        await dialog.alert('变量名已存在');
+        await dialog.alert(t('varNameExists'));
         return;
       }
       delete newState[selectedVar];
     }
     if (isCreating && state[formData.name] !== undefined) {
-      await dialog.alert('变量名已存在');
+      await dialog.alert(t('varNameExists'));
       return;
     }
     newState[formData.name] = formDataToVariable(formData);
@@ -78,7 +80,7 @@ export default function SidebarVariables({ state, scenes, onChange }: SidebarVar
   }
 
   async function handleDeleteVariable(name: string) {
-    const confirmed = await dialog.confirm(`确定删除变量 "${name}" 吗？`);
+    const confirmed = await dialog.confirm(t('deleteVarConfirm', { name }));
     if (!confirmed) return;
     const newState = { ...state };
     delete newState[name];
@@ -96,7 +98,7 @@ export default function SidebarVariables({ state, scenes, onChange }: SidebarVar
       const newState = { ...state };
       if (updates.name && updates.name !== selectedVar) {
         if (state[updates.name] !== undefined) {
-          await dialog.alert('变量名已存在');
+          await dialog.alert(t('varNameExists'));
           return;
         }
         delete newState[selectedVar];
@@ -117,7 +119,7 @@ export default function SidebarVariables({ state, scenes, onChange }: SidebarVar
           }}
           className="flex items-center gap-1 px-3 py-2 text-xs text-gray-500 hover:text-gray-700 border-b border-gray-100">
           <CaretLeftIcon size={14} />
-          返回列表
+          {t('backToList')}
         </button>
         <VariableForm
           formData={formData}

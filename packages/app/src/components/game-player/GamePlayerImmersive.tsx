@@ -318,7 +318,8 @@ export default function GamePlayerImmersive({
           showContinueHint={!isLastText || (choices.length > 0 && !choicesRevealed) || !!redirectTarget}
           onAdvance={handleAdvance}
           hideTextLabel={t('hideText')}
-          showTextLabel={t('showText')}>
+          showTextLabel={t('showText')}
+          tapToContinueLabel={t('tapToContinue')}>
           {isLastText && choicesRevealed && choices.length > 0 && (
             <div className="space-y-2">
               {choices.map(({ node, index }, choiceOrderIndex) => {

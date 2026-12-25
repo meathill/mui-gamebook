@@ -1,9 +1,27 @@
 import { render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
+import zhMessages from '@/i18n/messages/zh.json';
 
 vi.mock('next-intl/server', () => ({
-  getTranslations: vi.fn(async () => (key: string) => (key === 'previousPage' ? '上一页' : '下一页')),
+  getTranslations: vi.fn(async () => (key: string) => {
+    if (key === 'previousPage') return '上一页';
+    if (key === 'nextPage') return '下一页';
+    if (key === 'pagination') return '分页';
+    if (key === 'morePages') return '更多页';
+    return key;
+  }),
 }));
+
+function renderWithIntl(ui: React.ReactNode) {
+  return render(
+    <NextIntlClientProvider
+      locale="zh"
+      messages={zhMessages}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
 
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
@@ -19,7 +37,7 @@ import Pagination from '@/components/Pagination';
 
 describe('Pagination', () => {
   it('第 1 页链到基路径，第 2 页链到 /p/2', async () => {
-    render(
+    renderWithIntl(
       await Pagination({
         currentPage: 2,
         totalPages: 3,
@@ -35,7 +53,7 @@ describe('Pagination', () => {
   });
 
   it('第 1 页时上一页禁用，最后一页时下一页禁用', async () => {
-    render(
+    renderWithIntl(
       await Pagination({
         currentPage: 1,
         totalPages: 2,
@@ -48,7 +66,7 @@ describe('Pagination', () => {
   });
 
   it('分页链接具备按压反馈与 pending 防连点样式', async () => {
-    render(
+    renderWithIntl(
       await Pagination({
         currentPage: 1,
         totalPages: 3,

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import { UploadSimpleIcon, SpinnerIcon } from '@phosphor-icons/react';
 
 interface FileDropZoneProps {
@@ -17,6 +18,7 @@ interface FileDropZoneProps {
 }
 
 export default function FileDropZone({ uploadUrl, assetType, accept, onUploaded, hint }: FileDropZoneProps) {
+  const t = useTranslations('editor.fileDropZone');
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +35,7 @@ export default function FileDropZone({ uploadUrl, assetType, accept, onUploaded,
         const res = await fetch(uploadUrl, { method: 'POST', body: form });
         if (!res.ok) {
           const data = (await res.json().catch(() => ({}))) as { error?: string };
-          throw new Error(data.error || `上传失败 (${res.status})`);
+          throw new Error(data.error || t('uploadFailed', { status: res.status }));
         }
         const result = (await res.json()) as { url: string };
         onUploaded(result.url);
@@ -43,7 +45,7 @@ export default function FileDropZone({ uploadUrl, assetType, accept, onUploaded,
         setUploading(false);
       }
     },
-    [uploadUrl, assetType, onUploaded],
+    [uploadUrl, assetType, onUploaded, t],
   );
 
   function handleDrop(e: React.DragEvent) {
@@ -83,12 +85,12 @@ export default function FileDropZone({ uploadUrl, assetType, accept, onUploaded,
             size={16}
             className="animate-spin"
           />
-          <span>上传中...</span>
+          <span>{t('uploading')}</span>
         </div>
       ) : (
         <div className="smc-dropzone-status">
           <UploadSimpleIcon size={16} />
-          <span>{hint || '点击或拖拽文件上传'}</span>
+          <span>{hint || t('hint')}</span>
         </div>
       )}
       {error && <p className="smc-dropzone-error">{error}</p>}

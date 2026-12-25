@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { AI_PROVIDER_LABELS, useAiPermissions } from '@/lib/editor/useAiPermissions';
 import { MAX_CHAT_IMAGES } from '@/lib/editor/chat-declarations';
 import type { EditorToolBatchResult } from '@/lib/editor/chatFunctionHandlers';
@@ -49,6 +50,7 @@ export default function ChatPanel({
   variables,
   onFunctionCall,
 }: ChatPanelProps) {
+  const t = useTranslations('editor.chat');
   const [input, setInput] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -112,18 +114,18 @@ export default function ChatPanel({
       if (!files || files.length === 0) return;
       const slots = MAX_CHAT_IMAGES - pendingImages.length;
       if (slots <= 0) {
-        setUploadError(`最多支持 ${MAX_CHAT_IMAGES} 张参考图`);
+        setUploadError(t('maxImagesError', { max: MAX_CHAT_IMAGES }));
         return;
       }
       const picked = Array.from(files).slice(0, slots);
       const oversized = picked.find((f) => f.size > MAX_IMAGE_SIZE);
       if (oversized) {
-        setUploadError(`图片 ${oversized.name} 超过 5MB 上限`);
+        setUploadError(t('oversizedError', { name: oversized.name }));
         return;
       }
       const nonImage = picked.find((f) => !f.type.startsWith('image/'));
       if (nonImage) {
-        setUploadError(`文件 ${nonImage.name} 不是图片`);
+        setUploadError(t('notImageError', { name: nonImage.name }));
         return;
       }
       setUploading(true);
@@ -135,9 +137,9 @@ export default function ChatPanel({
           form.append('file', file);
           form.append('type', 'chat');
           const res = await fetch(`/api/cms/games/${gameId}/upload`, { method: 'POST', body: form });
-          if (!res.ok) throw new Error('上传失败');
+          if (!res.ok) throw new Error(t('uploadFailed'));
           const data = (await res.json()) as { url?: string; error?: string };
-          if (!data.url) throw new Error(data.error || '上传失败');
+          if (!data.url) throw new Error(data.error || t('uploadFailed'));
           urls.push(data.url);
         }
         setPendingImages((prev) => [...prev, ...urls].slice(0, MAX_CHAT_IMAGES));
@@ -148,7 +150,7 @@ export default function ChatPanel({
         if (fileInputRef.current) fileInputRef.current.value = '';
       }
     },
-    [gameId, pendingImages.length],
+    [gameId, pendingImages.length, t],
   );
 
   const handleKeyDown = useCallback(
@@ -177,12 +179,12 @@ export default function ChatPanel({
       <div className="flex items-center justify-between border-b border-gray-200 px-3 shrink-0">
         <span className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
           <RobotIcon className="size-4" />
-          AI 助手
+          {t('title')}
         </span>
         <button
           type="button"
           onClick={onClose}
-          aria-label="关闭 AI 助手"
+          aria-label={t('closeAria')}
           className="inline-flex min-h-10 min-w-10 items-center justify-center text-gray-500 active:bg-gray-100">
           <XIcon size={18} />
         </button>
@@ -192,8 +194,8 @@ export default function ChatPanel({
         {messages.length === 0 && (
           <div className="text-center text-gray-500 mt-8">
             <RobotIcon className="size-12 mx-auto mb-3 opacity-50" />
-            <p className="text-sm">你好！我可以帮助你编辑剧本。</p>
-            <p className="text-xs mt-1">试着告诉我："把第一个场景的描述改一下"</p>
+            <p className="text-sm">{t('greeting')}</p>
+            <p className="text-xs mt-1">{t('greetingHint')}</p>
           </div>
         )}
 
@@ -207,7 +209,7 @@ export default function ChatPanel({
         {loading && (
           <div className="flex items-center gap-2 text-gray-500 text-sm">
             <SpinnerIcon className="size-4 animate-spin" />
-            <span>{status === 'executing' ? '正在执行工具并校验...' : 'AI 正在思考...'}</span>
+            <span>{status === 'executing' ? t('executingTools') : t('thinking')}</span>
           </div>
         )}
 
@@ -228,14 +230,14 @@ export default function ChatPanel({
                 className="relative size-14 rounded-md overflow-hidden border border-gray-200">
                 <img
                   src={url}
-                  alt="参考图"
+                  alt={t('refImageAlt')}
                   className="size-full object-cover"
                 />
                 <button
                   type="button"
                   onClick={() => setPendingImages((prev) => prev.filter((u) => u !== url))}
                   className="absolute top-0.5 right-0.5 max-md:p-1.5 p-0.5 bg-black/50 text-white rounded-full hover:bg-black/70"
-                  title="移除">
+                  title={t('remove')}>
                   <XIcon className="size-3" />
                 </button>
               </div>
@@ -249,7 +251,7 @@ export default function ChatPanel({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="输入你的请求..."
+            placeholder={t('placeholder')}
             rows={2}
             className="block resize-none pr-9"
           />
@@ -258,7 +260,7 @@ export default function ChatPanel({
               type="button"
               onClick={clearMessages}
               className="absolute top-1.5 right-1.5 max-md:p-2 p-1 text-gray-300 hover:text-red-400 rounded transition-colors"
-              title="清空对话">
+              title={t('clearChat')}>
               <TrashIcon className="size-3.5" />
             </button>
           )}
@@ -278,7 +280,7 @@ export default function ChatPanel({
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading || pendingImages.length >= MAX_CHAT_IMAGES}
               className="max-md:p-2.5 p-1.5 text-gray-400 hover:text-purple-600 rounded transition-colors disabled:opacity-40"
-              title={`添加参考图（最多 ${MAX_CHAT_IMAGES} 张）`}>
+              title={t('addRefImage', { max: MAX_CHAT_IMAGES })}>
               {uploading ? <SpinnerIcon className="size-4 animate-spin" /> : <ImageIcon className="size-4" />}
             </button>
             {pendingImages.length > 0 && (
@@ -292,7 +294,7 @@ export default function ChatPanel({
                 onChange={(e) => setSelectedProvider(e.target.value)}
                 wrapperClassName="w-auto"
                 className="text-xs text-gray-500"
-                title="选择 AI 提供者">
+                title={t('selectProvider')}>
                 {providers.map((provider) => (
                   <option
                     key={provider}
@@ -302,7 +304,7 @@ export default function ChatPanel({
                 ))}
               </NativeSelect>
             ) : (
-              <p className="text-xs text-gray-400">Enter 发送，Shift+Enter 换行</p>
+              <p className="text-xs text-gray-400">{t('shortcutHint')}</p>
             )}
           </div>
           {loading ? (
@@ -311,7 +313,7 @@ export default function ChatPanel({
               variant="destructive"
               size="icon-sm"
               className="max-md:size-10"
-              aria-label="停止生成">
+              aria-label={t('stop')}>
               <SquareIcon className="size-3" />
             </Button>
           ) : (
@@ -320,7 +322,7 @@ export default function ChatPanel({
               disabled={!input.trim() && pendingImages.length === 0}
               size="icon-sm"
               className="max-md:size-10"
-              aria-label="发送">
+              aria-label={t('send')}>
               <PaperPlaneRightIcon className="size-3" />
             </Button>
           )}
@@ -330,22 +332,25 @@ export default function ChatPanel({
   );
 }
 
-function formatToolContent(raw: string): { summary: string; raw: string } {
+type ChatTranslator = ReturnType<typeof useTranslations<'editor.chat'>>;
+
+function formatToolContent(raw: string, t: ChatTranslator): { summary: string; raw: string } {
   const shorten = (text: string) => (text.length > 120 ? `${text.slice(0, 120)}…` : text);
   try {
     const data = JSON.parse(raw) as Record<string, unknown>;
     if (typeof data.message === 'string') return { summary: shorten(data.message), raw };
     if (typeof data.error === 'string') return { summary: shorten(data.error), raw };
-    if (Array.isArray(data.matches)) return { summary: `匹配 ${data.matches.length} 条`, raw };
-    if (typeof data.sceneId === 'string') return { summary: `场景 ${data.sceneId}`, raw };
-    if (typeof data.ok === 'boolean') return { summary: data.ok ? '成功' : '失败', raw };
-    return { summary: '已完成', raw };
+    if (Array.isArray(data.matches)) return { summary: t('matchCount', { count: data.matches.length }), raw };
+    if (typeof data.sceneId === 'string') return { summary: t('sceneLabel', { id: data.sceneId }), raw };
+    if (typeof data.ok === 'boolean') return { summary: data.ok ? t('ok') : t('failed'), raw };
+    return { summary: t('done'), raw };
   } catch {
     return { summary: raw.length > 120 ? `${raw.slice(0, 120)}…` : raw, raw };
   }
 }
 
 function MessageBubble({ message }: { message: Message }) {
+  const t = useTranslations('editor.chat');
   const isUser = message.role === 'user';
   const isToolRound = message.kind === 'tool-round';
   const failedCount = message.toolResults?.filter((result) => !result.ok).length ?? 0;
@@ -363,7 +368,7 @@ function MessageBubble({ message }: { message: Message }) {
               <img
                 key={url}
                 src={url}
-                alt="参考图"
+                alt={t('refImageAlt')}
                 className="size-16 rounded-md object-cover border border-white/20"
               />
             ))}
@@ -374,11 +379,13 @@ function MessageBubble({ message }: { message: Message }) {
           <div className={`${message.content ? 'mt-2 pt-2 border-t border-gray-200' : ''}`}>
             <div className="text-xs text-gray-500 mb-1">
               {message.toolResults
-                ? `执行了 ${message.toolResults.length} 个操作${failedCount > 0 ? `，${failedCount} 个失败` : ''}`
-                : '正在执行操作...'}
+                ? failedCount > 0
+                  ? t('roundSummaryWithFailures', { count: message.toolResults.length, failed: failedCount })
+                  : t('roundSummary', { count: message.toolResults.length })
+                : t('executingActions')}
             </div>
             {message.toolResults?.map((result, index) => {
-              const { summary, raw } = formatToolContent(result.message);
+              const { summary, raw } = formatToolContent(result.message, t);
               return (
                 <details
                   key={`${result.name}-${index}`}

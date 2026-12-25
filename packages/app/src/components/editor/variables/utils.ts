@@ -17,21 +17,21 @@ export interface VariableFormData {
 
 // 常用游戏图标
 export const ICON_OPTIONS = [
-  { value: '❤️', label: '心脏' },
-  { value: '💀', label: '骷髅' },
-  { value: '⭐', label: '星星' },
-  { value: '💰', label: '钱袋' },
-  { value: '🗡️', label: '剑' },
-  { value: '🛡️', label: '盾牌' },
-  { value: '🔫', label: '枪' },
-  { value: '💣', label: '炸弹' },
-  { value: '🌸', label: '樱花' },
-  { value: '🔥', label: '火焰' },
-  { value: '⚡', label: '闪电' },
-  { value: '🔑', label: '钥匙' },
-  { value: '💎', label: '钻石' },
-  { value: '🏆', label: '奖杯' },
-];
+  { value: '❤️', label: 'heart' },
+  { value: '💀', label: 'skull' },
+  { value: '⭐', label: 'star' },
+  { value: '💰', label: 'money' },
+  { value: '🗡️', label: 'sword' },
+  { value: '🛡️', label: 'shield' },
+  { value: '🔫', label: 'gun' },
+  { value: '💣', label: 'bomb' },
+  { value: '🌸', label: 'sakura' },
+  { value: '🔥', label: 'fire' },
+  { value: '⚡', label: 'lightning' },
+  { value: '🔑', label: 'key' },
+  { value: '💎', label: 'gem' },
+  { value: '🏆', label: 'trophy' },
+] as const;
 
 export const defaultFormData: VariableFormData = {
   name: '',

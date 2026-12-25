@@ -1,8 +1,20 @@
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 import { DialogProvider, useDialog } from '@/components/Dialog';
+import zhMessages from '@/i18n/messages/zh.json';
 import { act } from 'react';
+
+function renderWithIntl(ui: React.ReactElement) {
+  return render(
+    <NextIntlClientProvider
+      locale="zh"
+      messages={zhMessages}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
 
 // 一个测试用的消费组件，通过按钮触发 dialog
 function TestComponent({
@@ -36,7 +48,7 @@ function TestComponent({
 describe('Dialog 组件', () => {
   it('可以正确触发并展示 success 类型的 dialog，并点击确定关闭', async () => {
     let resolved = false;
-    render(
+    renderWithIntl(
       <DialogProvider>
         <TestComponent
           action="success"
@@ -73,7 +85,7 @@ describe('Dialog 组件', () => {
 
   it('可以正确展示 confirm 类型的 dialog 并包含取消和确定两个按钮', async () => {
     let confirmResult: boolean | null = null;
-    render(
+    renderWithIntl(
       <DialogProvider>
         <TestComponent
           action="confirm"

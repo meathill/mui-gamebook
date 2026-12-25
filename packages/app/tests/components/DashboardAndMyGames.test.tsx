@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DialogProvider } from '@/components/Dialog';
+import { StudioIntlProvider } from '../helpers/studio-intl';
 import DashboardPage from '@/app/(studio)/(my)/my/dashboard/page';
 import GamesPage from '@/app/(studio)/(my)/my/games/page';
 import SubscriptionCard from '@/components/my/SubscriptionCard';
@@ -24,9 +25,11 @@ function renderWithQuery(ui: React.ReactElement) {
     defaultOptions: { queries: { retry: false } },
   });
   return render(
-    <QueryClientProvider client={queryClient}>
-      <DialogProvider>{ui}</DialogProvider>
-    </QueryClientProvider>,
+    <StudioIntlProvider>
+      <QueryClientProvider client={queryClient}>
+        <DialogProvider>{ui}</DialogProvider>
+      </QueryClientProvider>
+    </StudioIntlProvider>,
   );
 }
 

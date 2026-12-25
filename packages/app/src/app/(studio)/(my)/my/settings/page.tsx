@@ -1,11 +1,13 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { isSupportedLocale, withLocalePrefix } from '@/i18n/config';
 import { AI_PROVIDER_LABELS } from '@/lib/editor/useAiPermissions';
 
 interface TextModelPreset {
@@ -39,36 +41,7 @@ interface AiSettingsResponse {
 
 type Modality = 'text' | 'image' | 'tts' | 'video';
 
-const MODALITY_META: Record<Modality, { title: string; hint: string; lockedHint: string }> = {
-  text: {
-    title: '文本模型',
-    hint: 'OpenAI / Gemini / MiMo / Claude 走原厂通道；其它文本模型请选择 OpenCode 并填写模型 ID。',
-    lockedHint: '写故事、对话助手使用的模型',
-  },
-  image: {
-    title: '图片模型',
-    hint: '角色立绘、场景插画与封面生图使用的模型。',
-    lockedHint: '生图使用的模型',
-  },
-  tts: {
-    title: '语音合成模型',
-    hint: '角色对白、旁白与音色试听使用的模型（音色另在编辑器里选）。',
-    lockedHint: '语音合成使用的模型',
-  },
-  video: {
-    title: '视频模型',
-    hint: '场景视频与动画生成使用的模型。',
-    lockedHint: '视频生成使用的模型',
-  },
-};
-
-const PROVIDER_HINTS: Record<string, string> = {
-  openai: '走 OpenAI 原厂',
-  google: '走 Google 原厂',
-  mimo: '走 MiMo 原厂',
-  anthropic: '走 Anthropic 原厂（Claude）',
-  opencode: '走 OpenCode 聚合网关',
-};
+const PROVIDER_HINT_KEYS = ['openai', 'google', 'mimo', 'anthropic', 'opencode'] as const;
 
 function ModalitySection({
   modality,
@@ -81,8 +54,8 @@ function ModalitySection({
   locked: boolean;
   lockedReason?: string;
 }) {
+  const t = useTranslations('my.settings');
   const queryClient = useQueryClient();
-  const meta = MODALITY_META[modality];
   const sysDefault = data.systemDefaults[modality];
   const saved = data.preferences[modality];
   const providerOptions = modality === 'text' ? data.providers : (data.modalityProviders[modality] ?? []);
@@ -122,7 +95,7 @@ function ModalitySection({
         body: JSON.stringify({ modality, provider, model: model.trim() }),
       });
       const payload = (await res.json().catch(() => null)) as { error?: string } | null;
-      if (!res.ok) throw new Error(payload?.error || '保存失败');
+      if (!res.ok) throw new Error(payload?.error || t('saveError'));
       return payload;
     },
     onSuccess: () => {
@@ -140,7 +113,7 @@ function ModalitySection({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ modality, provider: null }),
       });
-      if (!res.ok) throw new Error('重置失败');
+      if (!res.ok) throw new Error(t('resetError'));
     },
     onSuccess: () => {
       setSaveError(null);
@@ -153,13 +126,17 @@ function ModalitySection({
   if (locked) {
     return (
       <section className="bg-white rounded-lg shadow p-6">
-        <h2 className="text-base font-semibold text-gray-900 mb-1">{meta.title}</h2>
+        <h2 className="text-base font-semibold text-gray-900 mb-1">{t(`modalities.${modality}.title`)}</h2>
         <p className="text-sm text-gray-500 mb-4">
-          {lockedReason ?? `当前无权自选，${meta.lockedHint}锁定为系统默认（${sysDefault.model}）。`}
+          {lockedReason ??
+            t('lockedReasonDefault', {
+              hint: t(`modalities.${modality}.lockedHint`),
+              model: sysDefault.model,
+            })}
         </p>
         <div className="grid gap-3 text-sm text-gray-600">
           <label className="block">
-            <span className="block text-xs font-medium text-gray-500 mb-1">供应商（锁定）</span>
+            <span className="block text-xs font-medium text-gray-500 mb-1">{t('providerLocked')}</span>
             <Input
               disabled
               value={(AI_PROVIDER_LABELS as Record<string, string>)[sysDefault.provider] ?? sysDefault.provider}
@@ -167,7 +144,7 @@ function ModalitySection({
             />
           </label>
           <label className="block">
-            <span className="block text-xs font-medium text-gray-500 mb-1">模型（锁定）</span>
+            <span className="block text-xs font-medium text-gray-500 mb-1">{t('modelLocked')}</span>
             <Input
               disabled
               value={sysDefault.model}
@@ -181,35 +158,40 @@ function ModalitySection({
 
   return (
     <section className="bg-white rounded-lg shadow p-6">
-      <h2 className="text-base font-semibold text-gray-900 mb-1">{meta.title}</h2>
-      <p className="text-sm text-gray-500 mb-5">{meta.hint}</p>
+      <h2 className="text-base font-semibold text-gray-900 mb-1">{t(`modalities.${modality}.title`)}</h2>
+      <p className="text-sm text-gray-500 mb-5">{t(`modalities.${modality}.hint`)}</p>
 
       <div className="space-y-5">
         <div>
-          <span className="block text-sm font-medium text-gray-700 mb-2">供应商</span>
+          <span className="block text-sm font-medium text-gray-700 mb-2">{t('provider')}</span>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {providerOptions.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => {
-                  setProvider(item);
-                  const presets = presetsByProvider[item] ?? [];
-                  setModel(presets[0]?.value ?? '');
-                  setCustomMode(presets.length === 0);
-                  setSaveError(null);
-                }}
-                className={`rounded-lg border px-3 py-2.5 text-left transition-colors ${
-                  provider === item
-                    ? 'border-blue-500 bg-blue-50 text-blue-800'
-                    : 'border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50'
-                }`}>
-                <span className="block text-sm font-medium">
-                  {(AI_PROVIDER_LABELS as Record<string, string>)[item] ?? item}
-                </span>
-                <span className="block text-xs text-gray-500 mt-0.5">{PROVIDER_HINTS[item] ?? ''}</span>
-              </button>
-            ))}
+            {providerOptions.map((item) => {
+              const hint = PROVIDER_HINT_KEYS.includes(item as (typeof PROVIDER_HINT_KEYS)[number])
+                ? t(`providerHints.${item}`)
+                : '';
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => {
+                    setProvider(item);
+                    const presets = presetsByProvider[item] ?? [];
+                    setModel(presets[0]?.value ?? '');
+                    setCustomMode(presets.length === 0);
+                    setSaveError(null);
+                  }}
+                  className={`rounded-lg border px-3 py-2.5 text-left transition-colors ${
+                    provider === item
+                      ? 'border-blue-500 bg-blue-50 text-blue-800'
+                      : 'border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50'
+                  }`}>
+                  <span className="block text-sm font-medium">
+                    {(AI_PROVIDER_LABELS as Record<string, string>)[item] ?? item}
+                  </span>
+                  <span className="block text-xs text-gray-500 mt-0.5">{hint}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -217,7 +199,7 @@ function ModalitySection({
           <Label
             htmlFor={`ai-model-${modality}`}
             className="mb-1 text-gray-700">
-            模型
+            {t('model')}
           </Label>
           {presetOptions.length > 0 ? (
             <NativeSelect
@@ -239,10 +221,10 @@ function ModalitySection({
                   {item.label}
                 </option>
               ))}
-              <option value="__custom__">自定义输入…</option>
+              <option value="__custom__">{t('customOption')}</option>
             </NativeSelect>
           ) : (
-            <p className="text-xs text-gray-500 mb-1">该供应商暂无预设，请手动输入模型 ID。</p>
+            <p className="text-xs text-gray-500 mb-1">{t('noPresets')}</p>
           )}
           {showCustomInput && (
             <Input
@@ -251,17 +233,15 @@ function ModalitySection({
                 setModel(e.target.value);
                 setSaveError(null);
               }}
-              placeholder="手动输入模型 ID，以官方文档为准"
+              placeholder={t('customPlaceholder')}
               className="mt-2 font-mono"
             />
           )}
-          <p className="text-xs text-gray-500 mt-1">1-128 字符，仅允许字母数字及 . _ - / :，保存后即刻对新任务生效。</p>
+          <p className="text-xs text-gray-500 mt-1">{t('modelHint')}</p>
         </div>
 
         {saveError && <p className="text-sm text-red-600">{saveError}</p>}
-        {saveMutation.isSuccess && !saveError && (
-          <p className="text-sm text-green-700">已保存，新发起的任务将使用该模型。</p>
-        )}
+        {saveMutation.isSuccess && !saveError && <p className="text-sm text-green-700">{t('savedHint')}</p>}
 
         <div className="flex items-center gap-3">
           <button
@@ -269,7 +249,7 @@ function ModalitySection({
             disabled={saveMutation.isPending || !provider || !model.trim()}
             onClick={() => saveMutation.mutate()}
             className="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
-            {saveMutation.isPending ? '保存中...' : '保存'}
+            {saveMutation.isPending ? t('saving') : t('save')}
           </button>
           {saved && (
             <button
@@ -277,7 +257,7 @@ function ModalitySection({
               disabled={resetMutation.isPending}
               onClick={() => resetMutation.mutate()}
               className="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-50">
-              恢复系统默认
+              {t('resetDefault')}
             </button>
           )}
         </div>
@@ -287,38 +267,41 @@ function ModalitySection({
 }
 
 export default function SettingsPage() {
+  const t = useTranslations('my.settings');
+  const rawLocale = useLocale();
+  const locale = isSupportedLocale(rawLocale) ? rawLocale : 'zh';
   const { data, isLoading, error } = useQuery<AiSettingsResponse>({
     queryKey: ['user', 'ai-settings'],
     queryFn: async () => {
       const res = await fetch('/api/user/ai-settings');
-      if (!res.ok) throw new Error('获取设置失败');
+      if (!res.ok) throw new Error(t('fetchError'));
       return res.json();
     },
   });
 
   if (isLoading) {
-    return <div className="flex items-center justify-center h-64 text-gray-500">加载设置中...</div>;
+    return <div className="flex items-center justify-center h-64 text-gray-500">{t('loading')}</div>;
   }
   if (error || !data) {
-    return <div className="bg-red-50 text-red-600 p-4 rounded-lg">加载设置失败，请稍后重试。</div>;
+    return <div className="bg-red-50 text-red-600 p-4 rounded-lg">{t('loadError')}</div>;
   }
 
   return (
     <div>
       <header className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">设定</h1>
-        <p className="text-gray-500 mt-1">选择各模态使用的 AI 供应商与模型</p>
+        <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
+        <p className="text-gray-500 mt-1">{t('subtitle')}</p>
       </header>
 
       {!data.isPaid && (
         <section className="bg-amber-50 border border-amber-200 rounded-lg p-5 mb-6">
-          <p className="text-sm text-amber-800 font-medium">当前为免费档，AI 模型全部锁定为系统默认。</p>
+          <p className="text-sm text-amber-800 font-medium">{t('freeNoticeTitle')}</p>
           <p className="text-sm text-amber-700 mt-1">
-            订阅 Pro / Pro+ 后可自选各模态的模型。
+            {t('freeNoticeDesc')}
             <Link
-              href="/pricing"
+              href={withLocalePrefix('/pricing', locale)}
               className="ml-1 font-medium text-orange-600 hover:underline">
-              查看套餐 →
+              {t('viewPlans')}
             </Link>
           </p>
         </section>
@@ -334,19 +317,19 @@ export default function SettingsPage() {
           modality="image"
           data={data}
           locked={!data.isPaid || !data.services.image}
-          lockedReason={!data.services.image ? '当前账号无图片生成权限，锁定为系统默认。' : undefined}
+          lockedReason={!data.services.image ? t('lockedImage') : undefined}
         />
         <ModalitySection
           modality="tts"
           data={data}
           locked={!data.isPaid || !data.services.tts}
-          lockedReason={!data.services.tts ? '当前账号无语音合成权限，锁定为系统默认。' : undefined}
+          lockedReason={!data.services.tts ? t('lockedTts') : undefined}
         />
         <ModalitySection
           modality="video"
           data={data}
           locked={!data.isPaid || !data.services.video}
-          lockedReason={!data.services.video ? '视频生成为 Pro+ 专属，当前账号无权限，锁定为系统默认。' : undefined}
+          lockedReason={!data.services.video ? t('lockedVideo') : undefined}
         />
       </div>
     </div>

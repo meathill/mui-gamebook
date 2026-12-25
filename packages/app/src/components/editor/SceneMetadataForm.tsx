@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { CheckIcon, XIcon } from '@phosphor-icons/react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -79,6 +80,7 @@ export function SelectField({
 }
 
 export function FormActions({ onSave, onCancel }: { onSave: () => void; onCancel: () => void }) {
+  const t = useTranslations('editor.sceneMeta');
   return (
     <div className="smc-form-actions">
       <button
@@ -86,14 +88,14 @@ export function FormActions({ onSave, onCancel }: { onSave: () => void; onCancel
         className="smc-btn smc-btn-primary"
         onClick={onSave}>
         <CheckIcon size={12} />
-        保存
+        {t('save')}
       </button>
       <button
         type="button"
         className="smc-btn smc-btn-ghost"
         onClick={onCancel}>
         <XIcon size={12} />
-        取消
+        {t('cancel')}
       </button>
     </div>
   );

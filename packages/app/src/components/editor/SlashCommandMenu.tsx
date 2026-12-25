@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { isImeComposing } from '@/lib/keyboard';
 import type { SlashCommandItem } from '@/lib/editor/extensions/slash-commands';
 
@@ -10,6 +11,7 @@ interface SlashCommandMenuProps {
 }
 
 export default function SlashCommandMenu({ items, command }: SlashCommandMenuProps) {
+  const t = useTranslations('editor.slashCommand');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -56,7 +58,7 @@ export default function SlashCommandMenu({ items, command }: SlashCommandMenuPro
   if (items.length === 0) {
     return (
       <div className="slash-command-menu bg-white border border-gray-200 rounded-lg shadow-lg p-3 text-sm text-gray-400">
-        没有匹配的命令
+        {t('noMatches')}
       </div>
     );
   }

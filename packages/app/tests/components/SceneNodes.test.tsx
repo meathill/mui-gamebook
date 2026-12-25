@@ -1,8 +1,20 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
 import type { PlayableSceneNode } from '@roudanio/parser/src/types';
 import SceneNodes from '@/components/game-player/SceneNodes';
 import type { UseAudioPlayerReturn } from '@/components/game-player/useAudioPlayer';
+import zhMessages from '@/i18n/messages/zh.json';
+
+function renderWithIntl(ui: React.ReactElement) {
+  return render(
+    <NextIntlClientProvider
+      locale="zh"
+      messages={zhMessages}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
 
 vi.mock('@/components/game-player/MiniGamePlayer', () => ({
   default: (props: { url: string }) => <div data-testid="minigame-player">{props.url}</div>,
@@ -40,7 +52,7 @@ function baseProps(overrides: Partial<React.ComponentProps<typeof SceneNodes>> =
 
 describe('SceneNodes', () => {
   it('text 节点渲染插值后的 markdown 内容', () => {
-    render(
+    renderWithIntl(
       <SceneNodes
         {...baseProps({
           nodes: [{ type: 'text', content: '你有 {{gold}} 金币' }],
@@ -53,7 +65,7 @@ describe('SceneNodes', () => {
   });
 
   it('text 节点带 audio_url 时渲染 AudioControls', () => {
-    render(
+    renderWithIntl(
       <SceneNodes
         {...baseProps({
           nodes: [{ type: 'text', content: '旁白', audio_url: 'https://x.com/a.mp3' }],
@@ -65,7 +77,7 @@ describe('SceneNodes', () => {
   });
 
   it('text 节点无 audio_url 时不渲染 AudioControls', () => {
-    render(
+    renderWithIntl(
       <SceneNodes
         {...baseProps({
           nodes: [{ type: 'text', content: '旁白' }],
@@ -77,7 +89,7 @@ describe('SceneNodes', () => {
   });
 
   it('static_image/ai_image 节点不渲染任何内容', () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <SceneNodes
         {...baseProps({
           nodes: [
@@ -92,15 +104,21 @@ describe('SceneNodes', () => {
   });
 
   it('minigame 节点没有 url 时不渲染，有 url 时渲染 MiniGamePlayer', () => {
-    const { rerender, container } = render(<SceneNodes {...baseProps({ nodes: [{ type: 'minigame' }] })} />);
+    const { rerender, container } = renderWithIntl(<SceneNodes {...baseProps({ nodes: [{ type: 'minigame' }] })} />);
     expect(container).toBeEmptyDOMElement();
 
-    rerender(<SceneNodes {...baseProps({ nodes: [{ type: 'minigame', url: 'https://x.com/game.js' }] })} />);
+    rerender(
+      <NextIntlClientProvider
+        locale="zh"
+        messages={zhMessages}>
+        <SceneNodes {...baseProps({ nodes: [{ type: 'minigame', url: 'https://x.com/game.js' }] })} />
+      </NextIntlClientProvider>,
+    );
     expect(screen.getByTestId('minigame-player')).toHaveTextContent('https://x.com/game.js');
   });
 
   it('choice 节点在 hasMinigame 且未完成时隐藏', () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <SceneNodes
         {...baseProps({
           nodes: [{ type: 'choice', text: '继续', nextSceneId: 'scene2' }],
@@ -114,7 +132,7 @@ describe('SceneNodes', () => {
   });
 
   it('choice 节点 condition 不满足时隐藏', () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <SceneNodes
         {...baseProps({
           nodes: [{ type: 'choice', text: '继续', nextSceneId: 'scene2', condition: 'has_key == true' }],
@@ -127,7 +145,7 @@ describe('SceneNodes', () => {
   });
 
   it('带图未读完时 choice 仅按 CSS 隐藏（移动端），桌面端可见；读完或无图时不隐藏', () => {
-    const { container, rerender } = render(
+    const { container, rerender } = renderWithIntl(
       <SceneNodes
         {...baseProps({
           nodes: [{ type: 'choice', text: '继续', nextSceneId: 'scene2' }],
@@ -142,31 +160,39 @@ describe('SceneNodes', () => {
     expect(gated).toHaveClass('sm:flex');
 
     rerender(
-      <SceneNodes
-        {...baseProps({
-          nodes: [{ type: 'choice', text: '继续', nextSceneId: 'scene2' }],
-          hasImage: true,
-          hasReadAll: true,
-        })}
-      />,
+      <NextIntlClientProvider
+        locale="zh"
+        messages={zhMessages}>
+        <SceneNodes
+          {...baseProps({
+            nodes: [{ type: 'choice', text: '继续', nextSceneId: 'scene2' }],
+            hasImage: true,
+            hasReadAll: true,
+          })}
+        />
+      </NextIntlClientProvider>,
     );
     expect(screen.getByText('继续').closest('button')).not.toHaveClass('hidden');
 
     rerender(
-      <SceneNodes
-        {...baseProps({
-          nodes: [{ type: 'choice', text: '继续', nextSceneId: 'scene2' }],
-          hasImage: false,
-          hasReadAll: false,
-        })}
-      />,
+      <NextIntlClientProvider
+        locale="zh"
+        messages={zhMessages}>
+        <SceneNodes
+          {...baseProps({
+            nodes: [{ type: 'choice', text: '继续', nextSceneId: 'scene2' }],
+            hasImage: false,
+            hasReadAll: false,
+          })}
+        />
+      </NextIntlClientProvider>,
     );
     expect(screen.getByText('继续').closest('button')).not.toHaveClass('hidden');
   });
 
   it('点击 choice 按钮调用 onChoice，携带 nextSceneId/set/index', () => {
     const onChoice = vi.fn();
-    render(
+    renderWithIntl(
       <SceneNodes
         {...baseProps({
           nodes: [{ type: 'choice', text: '拿走钥匙', nextSceneId: 'scene3', set: 'has_key = true' }],
@@ -183,7 +209,7 @@ describe('SceneNodes', () => {
   it('choice 带 audio_url 时点击喇叭按钮播放语音且不触发 onChoice', () => {
     const onChoice = vi.fn();
     const audioPlayer = fakeAudioPlayer();
-    render(
+    renderWithIntl(
       <SceneNodes
         {...baseProps({
           nodes: [{ type: 'choice', text: '拿走钥匙', nextSceneId: 'scene3', audio_url: 'https://x.com/c.mp3' }],
@@ -200,7 +226,7 @@ describe('SceneNodes', () => {
   });
 
   it('未知节点类型不渲染任何内容', () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <SceneNodes {...baseProps({ nodes: [{ type: 'static_audio', url: 'https://x.com/a.mp3' }] })} />,
     );
 

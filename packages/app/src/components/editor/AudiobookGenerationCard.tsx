@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {
   ArrowClockwiseIcon,
@@ -33,6 +34,7 @@ interface SceneProgress {
  * 每一行也有单独的"重新生成"按钮，可以只重跑某一个场景。
  */
 export default function AudiobookGenerationCard({ gameId, game }: AudiobookGenerationCardProps) {
+  const t = useTranslations('editor.audiobook');
   const [open, setOpen] = useState(false);
   const [running, setRunning] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -93,7 +95,7 @@ export default function AudiobookGenerationCard({ gameId, game }: AudiobookGener
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(data.error || `生成失败（${res.status}）`);
+        throw new Error(data.error || t('generateFailed', { status: res.status }));
       }
       setProgress((prev) => prev.map((p) => (p.sceneId === sceneId ? { ...p, status: 'done' } : p)));
     } catch (e) {
@@ -125,15 +127,17 @@ export default function AudiobookGenerationCard({ gameId, game }: AudiobookGener
   const errorCount = progress.filter((p) => p.status === 'error').length;
   const remainingCount = sceneIds.length - doneCount;
 
+  const statusText = checking
+    ? t('checking')
+    : `${running ? t('statusRunning', { done: doneCount, total: sceneIds.length }) : t('statusIdle', { done: doneCount, total: sceneIds.length })}${errorCount > 0 ? t('statusErrors', { errors: errorCount }) : ''}`;
+
   return (
     <div className="p-4 bg-amber-50 rounded-lg border border-amber-200">
       <h3 className="text-sm font-medium text-amber-900 mb-2 flex items-center gap-2">
         <MusicNotesIcon size={16} />
-        有声书生成
+        {t('heading')}
       </h3>
-      <p className="text-xs text-gray-600 mb-3">
-        为全书每个场景分角色生成语音（旁白与角色对白使用不同音色），生成后可在游戏内自动播放。
-      </p>
+      <p className="text-xs text-gray-600 mb-3">{t('description')}</p>
 
       <Dialog
         open={open}
@@ -141,7 +145,7 @@ export default function AudiobookGenerationCard({ gameId, game }: AudiobookGener
         <DialogTrigger asChild>
           <button className="w-full py-2 bg-amber-600 text-white rounded text-sm font-medium hover:bg-amber-700 flex justify-center items-center gap-2">
             <MusicNotesIcon size={14} />
-            一键生成有声书
+            {t('trigger')}
           </button>
         </DialogTrigger>
 
@@ -150,16 +154,10 @@ export default function AudiobookGenerationCard({ gameId, game }: AudiobookGener
           showCloseButton={false}
           className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>生成有声书</DialogTitle>
+            <DialogTitle>{t('dialogTitle')}</DialogTitle>
           </DialogHeader>
 
-          <p className="text-muted-foreground text-sm">
-            {checking
-              ? '正在检查已生成的场景...'
-              : `${running ? '生成中' : '当前'}：${doneCount} / ${sceneIds.length} 个场景已生成${
-                  errorCount > 0 ? `，${errorCount} 个失败` : ''
-                }`}
-          </p>
+          <p className="text-muted-foreground text-sm">{statusText}</p>
 
           <div className="min-h-0 flex-1 overflow-y-auto border rounded-md divide-y">
             {progress.map((p) => (
@@ -190,8 +188,8 @@ export default function AudiobookGenerationCard({ gameId, game }: AudiobookGener
                 {!busy && (
                   <button
                     onClick={() => generateOne(p.sceneId)}
-                    title="重新生成这个场景"
-                    aria-label={`重新生成场景 ${p.sceneId}`}
+                    title={t('regenerateTitle')}
+                    aria-label={t('regenerateAria', { sceneId: p.sceneId })}
                     className="text-gray-400 hover:text-amber-600 shrink-0">
                     <ArrowClockwiseIcon size={14} />
                   </button>
@@ -205,7 +203,7 @@ export default function AudiobookGenerationCard({ gameId, game }: AudiobookGener
               <Button
                 variant="ghost"
                 onClick={handleCancel}>
-                取消剩余
+                {t('cancelRemaining')}
               </Button>
             ) : (
               <>
@@ -213,13 +211,13 @@ export default function AudiobookGenerationCard({ gameId, game }: AudiobookGener
                   <Button
                     variant="outline"
                     disabled={busy}>
-                    关闭
+                    {t('close')}
                   </Button>
                 </DialogPrimitive.Close>
                 <Button
                   onClick={handleStart}
                   disabled={busy || checking || remainingCount === 0}>
-                  {doneCount > 0 ? `继续生成剩余 ${remainingCount} 个` : '开始生成'}
+                  {doneCount > 0 ? t('continueRemaining', { count: remainingCount }) : t('start')}
                 </Button>
               </>
             )}

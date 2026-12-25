@@ -1,7 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { authClient } from '@/lib/auth-client';
+import { isSupportedLocale, withLocalePrefix } from '@/i18n/config';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,10 +28,13 @@ interface UserDropdownProps {
 
 export default function UserDropdown({ email, isAdmin }: UserDropdownProps) {
   const router = useRouter();
+  const rawLocale = useLocale();
+  const locale = isSupportedLocale(rawLocale) ? rawLocale : 'zh';
+  const t = useTranslations('header');
 
   async function handleSignOut() {
     await authClient.signOut();
-    router.push('/sign-in');
+    router.push(withLocalePrefix('/sign-in', locale));
   }
 
   // 获取用户名（邮箱 @ 前面的部分）
@@ -51,17 +56,17 @@ export default function UserDropdown({ email, isAdmin }: UserDropdownProps) {
         align="end">
         <DropdownMenuItem onSelect={() => router.push('/my/dashboard')}>
           <SquaresFourIcon size={16} />
-          控制面板
+          {t('dashboard')}
         </DropdownMenuItem>
 
         <DropdownMenuItem onSelect={() => router.push('/my/games')}>
           <GameControllerIcon size={16} />
-          我的游戏
+          {t('myGames')}
         </DropdownMenuItem>
 
         <DropdownMenuItem onSelect={() => router.push('/my/games')}>
           <PlusIcon size={16} />
-          创建新游戏
+          {t('createGame')}
         </DropdownMenuItem>
 
         {isAdmin && (
@@ -70,7 +75,7 @@ export default function UserDropdown({ email, isAdmin }: UserDropdownProps) {
 
             <DropdownMenuItem onSelect={() => router.push('/admin')}>
               <ShieldIcon size={16} />
-              管理后台
+              {t('adminPanel')}
             </DropdownMenuItem>
           </>
         )}
@@ -81,7 +86,7 @@ export default function UserDropdown({ email, isAdmin }: UserDropdownProps) {
           variant="destructive"
           onSelect={handleSignOut}>
           <SignOutIcon size={16} />
-          退出登录
+          {t('signOut')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

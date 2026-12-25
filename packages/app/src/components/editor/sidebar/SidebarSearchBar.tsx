@@ -1,6 +1,7 @@
 'use client';
 
 import { MagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react';
+import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';
 
 interface SidebarSearchBarProps {
@@ -13,6 +14,7 @@ interface SidebarSearchBarProps {
  * 变量/角色面板共用的搜索栏 + 新建按钮
  */
 export default function SidebarSearchBar({ searchQuery, onSearchChange, onCreateNew }: SidebarSearchBarProps) {
+  const t = useTranslations('editor.sidebar');
   return (
     <div className="p-3 border-b border-gray-100">
       <div className="flex gap-2">
@@ -25,15 +27,15 @@ export default function SidebarSearchBar({ searchQuery, onSearchChange, onCreate
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="搜索..."
+            placeholder={t('searchPlaceholder')}
             className="pl-8 text-xs"
           />
         </div>
         <button
           onClick={onCreateNew}
           className="inline-flex min-h-10 min-w-10 items-center justify-center p-1.5 bg-orange-500 text-white rounded-md hover:bg-orange-600 active:bg-orange-700 sm:min-h-0 sm:min-w-0"
-          aria-label="新建"
-          title="新建">
+          aria-label={t('createNew')}
+          title={t('createNew')}>
           <PlusIcon size={14} />
         </button>
       </div>

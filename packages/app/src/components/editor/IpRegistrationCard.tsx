@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { ArrowSquareOutIcon, ShieldIcon, SpinnerIcon } from '@phosphor-icons/react/dist/ssr';
 import { useDialog } from '@/components/Dialog';
 
@@ -21,6 +22,7 @@ interface IpRegistrationCardProps {
  * Story Protocol IP 版权注册卡片
  */
 export default function IpRegistrationCard({ gameId }: IpRegistrationCardProps) {
+  const t = useTranslations('editor.ip');
   const [ipStatus, setIpStatus] = useState<IpStatus | null>(null);
   const [registeringIp, setRegisteringIp] = useState(false);
   const [loadingIpStatus, setLoadingIpStatus] = useState(true);
@@ -44,9 +46,7 @@ export default function IpRegistrationCard({ gameId }: IpRegistrationCardProps) 
   }, [gameId]);
 
   async function handleRegisterIp() {
-    const confirmed = await dialog.confirm(
-      '注册 IP 将把您的作品记录在 Story Protocol 区块链上，这个操作不可撤销。确定要继续吗？',
-    );
+    const confirmed = await dialog.confirm(t('confirmMessage'));
     if (!confirmed) return;
 
     setRegisteringIp(true);
@@ -59,13 +59,13 @@ export default function IpRegistrationCard({ gameId }: IpRegistrationCardProps) 
         error?: string;
       };
       if (res.ok && data.success) {
-        await dialog.success('IP 注册成功！您的作品已被记录在区块链上。');
+        await dialog.success(t('successMessage'));
         setIpStatus({ registered: true, ipId: data.ipId, explorerUrl: data.explorerUrl });
       } else {
-        await dialog.error(data.error || 'IP 注册失败');
+        await dialog.error(data.error || t('failed'));
       }
     } catch (e) {
-      await dialog.error('IP 注册失败：' + (e as Error).message);
+      await dialog.error(t('failedWithError', { error: (e as Error).message }));
     } finally {
       setRegisteringIp(false);
     }
@@ -75,7 +75,7 @@ export default function IpRegistrationCard({ gameId }: IpRegistrationCardProps) 
     <div className="p-4 bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg border border-purple-200">
       <h3 className="text-sm font-medium text-purple-900 mb-2 flex items-center gap-2">
         <ShieldIcon size={16} />
-        IP 版权保护
+        {t('heading')}
       </h3>
       {loadingIpStatus ? (
         <div className="flex items-center gap-2 text-sm text-gray-500">
@@ -83,29 +83,27 @@ export default function IpRegistrationCard({ gameId }: IpRegistrationCardProps) 
             size={14}
             className="animate-spin"
           />
-          加载中...
+          {t('loading')}
         </div>
       ) : ipStatus?.registered ? (
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
-              已注册
+              {t('registered')}
             </span>
           </div>
-          <p className="text-xs text-gray-600 break-all">IP ID: {ipStatus.ipId}</p>
+          <p className="text-xs text-gray-600 break-all">{t('ipId', { ipId: ipStatus.ipId ?? '' })}</p>
           <a
             href={ipStatus.explorerUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-xs text-purple-600 hover:text-purple-800">
-            在区块链浏览器查看 <ArrowSquareOutIcon size={12} />
+            {t('viewExplorer')} <ArrowSquareOutIcon size={12} />
           </a>
         </div>
       ) : (
         <div className="space-y-2">
-          <p className="text-xs text-gray-600">
-            通过 Story Protocol 将您的作品注册为 IP Asset，在区块链上永久记录您的版权。
-          </p>
+          <p className="text-xs text-gray-600">{t('description')}</p>
           <button
             onClick={handleRegisterIp}
             disabled={registeringIp}
@@ -116,12 +114,12 @@ export default function IpRegistrationCard({ gameId }: IpRegistrationCardProps) 
                   size={14}
                   className="animate-spin"
                 />
-                注册中...
+                {t('registering')}
               </>
             ) : (
               <>
                 <ShieldIcon size={14} />
-                注册 IP 版权
+                {t('registerButton')}
               </>
             )}
           </button>

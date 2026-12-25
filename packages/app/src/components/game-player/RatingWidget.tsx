@@ -228,7 +228,7 @@ export default function RatingWidget({ slug, initialAvg, initialCount }: RatingW
         return;
       }
       if (!result.ok) {
-        setError('提交失败，请稍后重试');
+        setError(t('ratingSubmitError'));
         return;
       }
       clearDraft(slug);

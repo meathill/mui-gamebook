@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useTranslations } from 'next-intl';
 import type { CharacterDropdownProps } from './types';
 
 /**
@@ -15,6 +16,7 @@ export default function CharacterDropdown({
   selectedIndex,
   position,
 }: CharacterDropdownProps) {
+  const t = useTranslations('editor.characters');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // 过滤匹配的角色
@@ -48,7 +50,7 @@ export default function CharacterDropdown({
         ref={dropdownRef}
         className="fixed z-50 bg-white rounded-lg shadow-lg border border-gray-200 p-2 text-xs text-gray-500"
         style={{ top: position.top, left: position.left }}>
-        没有匹配的角色
+        {t('noMatches')}
       </div>
     );
   }

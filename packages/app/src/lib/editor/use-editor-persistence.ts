@@ -3,7 +3,12 @@
 import { useRef } from 'react';
 import type { AssistanceSettings } from '../media-assistance/editor-save';
 
-export function useEditorPersistence(id: string) {
+interface PersistenceMessages {
+  conflict?: string;
+  saveFailed?: string;
+}
+
+export function useEditorPersistence(id: string, messages?: PersistenceMessages) {
   const revisionRef = useRef<number | undefined>(undefined);
   const queueRef = useRef<Promise<unknown>>(Promise.resolve());
 
@@ -18,8 +23,9 @@ export function useEditorPersistence(id: string) {
       if (!response.ok)
         throw new Error(
           response.status === 409
-            ? '云端作品已更新，本地修改已保留。请复制未保存内容并刷新页面，核对后再保存。'
-            : result.error || '保存失败',
+            ? (messages?.conflict ??
+                'The cloud version was updated. Your local edits are preserved—copy any unsaved content, refresh, and merge before saving.')
+            : result.error || messages?.saveFailed || 'Failed to save',
         );
       revisionRef.current = result.revision ?? revisionRef.current;
       return result;

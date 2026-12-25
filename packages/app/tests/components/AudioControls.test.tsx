@@ -1,7 +1,19 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
 import AudioControls from '@/components/game-player/AudioControls';
 import type { UseAudioPlayerReturn } from '@/components/game-player/useAudioPlayer';
+import zhMessages from '@/i18n/messages/zh.json';
+
+function renderWithIntl(ui: React.ReactElement) {
+  return render(
+    <NextIntlClientProvider
+      locale="zh"
+      messages={zhMessages}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
 
 function fakeAudioPlayer(overrides: Partial<UseAudioPlayerReturn> = {}): UseAudioPlayerReturn {
   return {
@@ -20,7 +32,7 @@ function fakeAudioPlayer(overrides: Partial<UseAudioPlayerReturn> = {}): UseAudi
 
 describe('AudioControls', () => {
   it('hasAudio 为 false 时不渲染任何内容', () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <AudioControls
         audioPlayer={fakeAudioPlayer()}
         hasAudio={false}
@@ -31,7 +43,7 @@ describe('AudioControls', () => {
   });
 
   it('播放中显示暂停图标和状态文字', () => {
-    render(
+    renderWithIntl(
       <AudioControls
         audioPlayer={fakeAudioPlayer({ isPlaying: true })}
         hasAudio={true}
@@ -43,7 +55,7 @@ describe('AudioControls', () => {
   });
 
   it('暂停中显示继续图标和状态文字', () => {
-    render(
+    renderWithIntl(
       <AudioControls
         audioPlayer={fakeAudioPlayer({ isPaused: true })}
         hasAudio={true}
@@ -55,7 +67,7 @@ describe('AudioControls', () => {
   });
 
   it('既未播放也未暂停时显示"播放"，无状态文字', () => {
-    render(
+    renderWithIntl(
       <AudioControls
         audioPlayer={fakeAudioPlayer()}
         hasAudio={true}
@@ -69,7 +81,7 @@ describe('AudioControls', () => {
 
   it('点击播放/暂停按钮调用 toggle()', () => {
     const audioPlayer = fakeAudioPlayer();
-    render(
+    renderWithIntl(
       <AudioControls
         audioPlayer={audioPlayer}
         hasAudio={true}
@@ -83,7 +95,7 @@ describe('AudioControls', () => {
 
   it('点击重播按钮调用 replay()', () => {
     const audioPlayer = fakeAudioPlayer();
-    render(
+    renderWithIntl(
       <AudioControls
         audioPlayer={audioPlayer}
         hasAudio={true}

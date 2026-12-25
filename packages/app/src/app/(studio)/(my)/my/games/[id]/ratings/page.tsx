@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { StarIcon, EyeIcon, EyeSlashIcon, PushPinIcon } from '@phosphor-icons/react';
 import { formatDate } from '@mui-gamebook/site-common/utils';
+import { isSupportedLocale } from '@/i18n/config';
 
 interface ManagedRating {
   id: number;
@@ -40,6 +42,9 @@ function Stars({ value }: { value: number }) {
 }
 
 export default function GameRatingsPage() {
+  const t = useTranslations('my.ratings');
+  const rawLocale = useLocale();
+  const locale = isSupportedLocale(rawLocale) ? rawLocale : 'zh';
   const params = useParams<{ id: string }>();
   const gameId = params.id;
   const queryClient = useQueryClient();
@@ -76,8 +81,8 @@ export default function GameRatingsPage() {
     },
   });
 
-  if (isLoading) return <div className="text-gray-500">加载评价中...</div>;
-  if (error || !data) return <div className="bg-red-50 text-red-600 p-4 rounded-lg">加载评价失败，请稍后重试。</div>;
+  if (isLoading) return <div className="text-gray-500">{t('loading')}</div>;
+  if (error || !data) return <div className="bg-red-50 text-red-600 p-4 rounded-lg">{t('loadError')}</div>;
 
   return (
     <div>
@@ -86,24 +91,16 @@ export default function GameRatingsPage() {
           href="/my/games"
           prefetch={false}
           className="text-sm text-blue-600 hover:underline">
-          ← 游戏管理
+          {t('backToGames')}
         </Link>
-        <h1 className="text-2xl font-bold text-gray-900 mt-2">「{data.game.title}」的评价</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mt-2">{t('heading', { title: data.game.title })}</h1>
         <p className="text-gray-500 mt-1">
-          {data.count > 0 ? (
-            <>
-              平均 {data.avg.toFixed(1)} 分 · {data.count} 条计入评分
-            </>
-          ) : (
-            '还没有收到评价'
-          )}
+          {data.count > 0 ? t('summary', { avg: data.avg.toFixed(1), count: data.count }) : t('noRatingsYet')}
         </p>
       </header>
 
       {data.ratings.length === 0 ? (
-        <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500">
-          还没有人打分。把游戏分享出去，通关后会邀请玩家打分。
-        </div>
+        <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500">{t('empty')}</div>
       ) : (
         <div className="space-y-3">
           {data.ratings.map((r) => (
@@ -112,20 +109,22 @@ export default function GameRatingsPage() {
               className={`bg-white rounded-lg shadow p-4 ${r.hidden ? 'opacity-60' : ''}`}>
               <div className="flex items-center gap-3 flex-wrap">
                 <Stars value={r.rating} />
-                <span className="text-sm text-gray-500">{r.userName ?? '匿名玩家'}</span>
-                <span className="text-xs text-gray-400">{formatDate(r.createdAt)}</span>
+                <span className="text-sm text-gray-500">{r.userName ?? t('anonymous')}</span>
+                <span className="text-xs text-gray-400">{formatDate(r.createdAt, locale)}</span>
                 {r.pinned && (
                   <span className="text-xs px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full border border-amber-200">
-                    置顶
+                    {t('pinned')}
                   </span>
                 )}
-                {r.hidden && <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full">已隐藏</span>}
+                {r.hidden && (
+                  <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full">{t('hidden')}</span>
+                )}
                 <span className="ms-auto flex items-center gap-2">
                   <button
                     type="button"
                     disabled={updatingId === r.id}
                     onClick={() => updateMutation.mutate({ ratingId: r.id, updates: { pinned: !r.pinned } })}
-                    title={r.pinned ? '取消置顶' : '置顶'}
+                    title={r.pinned ? t('unpin') : t('pin')}
                     className={`p-1.5 rounded hover:bg-amber-50 ${r.pinned ? 'text-amber-600' : 'text-gray-400 hover:text-amber-600'} disabled:opacity-50`}>
                     <PushPinIcon size={17} />
                   </button>
@@ -133,7 +132,7 @@ export default function GameRatingsPage() {
                     type="button"
                     disabled={updatingId === r.id}
                     onClick={() => updateMutation.mutate({ ratingId: r.id, updates: { hidden: !r.hidden } })}
-                    title={r.hidden ? '显示' : '隐藏'}
+                    title={r.hidden ? t('show') : t('hide')}
                     className="p-1.5 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 disabled:opacity-50">
                     {r.hidden ? <EyeIcon size={17} /> : <EyeSlashIcon size={17} />}
                   </button>

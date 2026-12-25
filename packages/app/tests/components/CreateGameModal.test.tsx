@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useRouter } from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CreateGameModal from '@/components/admin/CreateGameModal';
+import { StudioIntlProvider } from '../helpers/studio-intl';
 
 vi.mock('next/navigation', () => ({
   useRouter: vi.fn(),
@@ -16,9 +17,11 @@ function renderModal() {
   });
   const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
   const view = render(
-    <QueryClientProvider client={queryClient}>
-      <CreateGameModal />
-    </QueryClientProvider>,
+    <StudioIntlProvider>
+      <QueryClientProvider client={queryClient}>
+        <CreateGameModal />
+      </QueryClientProvider>
+    </StudioIntlProvider>,
   );
   return { ...view, invalidateQueries };
 }

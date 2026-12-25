@@ -14,8 +14,18 @@
     "close": "閉じる",
     "previousPage": "前へ",
     "nextPage": "次へ",
+    "pageLoading": "読み込み中",
+    "pagination": "ページ送り",
+    "morePages": "その他のページ",
     "allLanguages": "すべて",
     "storyLanguageNotice": "この作品の本文は{language}です",
+    "dialog": {
+      "alertTitle": "お知らせ",
+      "confirmTitle": "確認",
+      "successTitle": "完了",
+      "errorTitle": "エラー",
+      "ok": "OK"
+    },
     "languageNames": {
       "zh": "中国語",
       "en": "英語",
@@ -44,7 +54,11 @@
     "admin": "管理画面",
     "signIn": "ログイン",
     "signOut": "ログアウト",
-    "skills": "AIスキル"
+    "skills": "AIスキル",
+    "dashboard": "ダッシュボード",
+    "myGames": "マイ作品",
+    "createGame": "新規作成",
+    "adminPanel": "管理画面"
   },
   "footer": {
     "copyright": "© {year} <company>Meathill LLC</company>. All rights reserved.",
@@ -115,7 +129,26 @@
       "freeBadge": "無料で創作開始 · サブスクでさらに高速＆大容量",
       "subtitle": "最新AIモデルと常駐AIチャット副操縦士を搭載。Markdownでテキストアドベンチャーや分岐ノベルを書き、イラスト・BGM・音声をワンクリック生成してWebへ即公開できます。",
       "startCreating": "創作を始める",
-      "browseStories": "作品を探す"
+      "browseStories": "作品を探す",
+      "micro": {
+        "copilot": "AIストーリー副操縦士",
+        "freeStart": "無料で開始",
+        "media": "画像・音楽・音声",
+        "proUp": "Pro以上",
+        "markdown": "Markdownでシンプル執筆",
+        "publish": "Web即プレイ · 将来Steam出力"
+      },
+      "mock": {
+        "sceneText": "深夜、吹雪が静かな町を包む。司教の十字架が淡い光を帯びた...",
+        "choice1": "[護符を構えて慎重に進む]",
+        "choice2": "[影に身を潜めて援軍を呼ぶ]",
+        "copilotTitle": "AIストーリー副操縦士 · 常時待機",
+        "online": "オンライン",
+        "copilotReplyBefore": "「雪夜のサスペンス背景とBGMプロンプトを生成し、分岐変数 ",
+        "copilotReplyAfter": " の整合性を確認しました。」",
+        "artReady": "シーン画像生成済み",
+        "bgmReady": "サスペンスBGM一致"
+      }
     },
     "aiStudio": {
       "badge": "マルチモーダルAI創作スイート · テキスト無料＆有料プラン対応",
@@ -123,6 +156,9 @@
       "subtitle": "インタラクティブな物語制作に役立つAI機能を網羅。すべての物語にイラスト・音楽・動画・ボイスを添えられます。",
       "freeBanner": "無料プランでAIストーリー副操縦士と脚本生成（テキストモデル）が利用可能です。シーン画像・BGM/効果音・TTS音声は Pro 以上、動画生成は Pro+ で解放されます。",
       "freeCta": "無料でAI創作を試す",
+      "readyFast": "すぐ使える · 高速レスポンス",
+      "promoTag": "スタート特典",
+      "promoTitle": "AI創作スイート · 無料で開始、必要に応じて拡張",
       "chatbot": {
         "tag": "リアルタイム対話",
         "title": "AIストーリー副操縦士",
@@ -331,7 +367,10 @@
     "indexSubtitle": "タグから物語を探す",
     "backToGames": "作品一覧へ戻る",
     "gamesCount": "全 {count} 作品",
-    "noGames": "このタグの作品はまだありません"
+    "noGames": "このタグの作品はまだありません",
+    "breadcrumbHome": "ホーム",
+    "breadcrumbGames": "インタラクティブ小説",
+    "breadcrumbPage": "{page}ページ"
   },
   "game": {
     "loading": "読み込み中...",
@@ -378,7 +417,42 @@
     "goToLogin": "ログインする",
     "variablesStatus": "ステータス（{count}）",
     "expand": "開く",
-    "collapse": "閉じる"
+    "collapse": "閉じる",
+    "sceneIllustration": "シーンイラスト",
+    "sceneIllustrationWithTitle": "{title} のシーンイラスト",
+    "tapToShowText": "タップしてテキストを表示",
+    "continue": "次へ進む",
+    "tapToContinue": "画面をタップして続ける ▼",
+    "variables": "ステータス",
+    "expandVariables": "ステータスパネルを開く",
+    "collapseVariables": "折りたたむ",
+    "viewVariables": "ステータスを表示",
+    "textBoxPosition": "テキスト枠の位置",
+    "positionBottom": "下部",
+    "positionCenter": "中央",
+    "positionTop": "上部",
+    "audioPlay": "再生",
+    "audioPause": "一時停止",
+    "audioResume": "再開",
+    "audioReplay": "もう一度再生",
+    "audioPlaying": "再生中...",
+    "audioPaused": "一時停止中",
+    "playVoice": "ボイスを再生",
+    "bgmOn": "BGM：オン（クリックでオフ）",
+    "bgmOff": "BGM：オフ（クリックでオン）",
+    "ratingSubmitError": "送信に失敗しました。しばらくしてからお試しください。",
+    "minigame": {
+      "noUrl": "ミニゲームのURLが未設定です",
+      "loadStatusFailed": "読み込み失敗: {status}",
+      "invalidInterface": "ミニゲームに必要なインターフェース（init, onComplete, destroy）がありません",
+      "genericError": "ミニゲームの読み込みに失敗しました",
+      "destroyError": "ミニゲームの終了処理に失敗しました",
+      "titleFailed": "ミニゲームを読み込めませんでした",
+      "retry": "再試行",
+      "readyPrompt": "ミニゲームを始めますか？",
+      "start": "ゲーム開始",
+      "loading": "ミニゲームを読み込み中..."
+    }
   },
   "share": {
     "share": "シェア",

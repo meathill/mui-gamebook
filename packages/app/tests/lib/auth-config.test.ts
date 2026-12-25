@@ -29,7 +29,7 @@ vi.mock('@/lib/email', () => ({
   sendEmail: vi.fn(),
 }));
 
-import { createAuth } from '@/lib/auth-config';
+import { buildOtpEmail, createAuth, resolveOtpLocale } from '@/lib/auth-config';
 import { sendEmail } from '@/lib/email';
 
 function makeEnv(
@@ -141,11 +141,21 @@ describe('createAuth', () => {
       const config = createAuth(env) as unknown as {
         plugins: Array<{
           id: string;
-          options: { sendVerificationOTP: (data: { email: string; otp: string; type: string }) => Promise<void> };
+          options: {
+            sendVerificationOTP: (
+              data: { email: string; otp: string; type: string },
+              ctx?: { request?: Request },
+            ) => Promise<void>;
+          };
         }>;
       };
       const otpPlugin = config.plugins.find((plugin) => plugin.id === 'email-otp') as {
-        options: { sendVerificationOTP: (data: { email: string; otp: string; type: string }) => Promise<void> };
+        options: {
+          sendVerificationOTP: (
+            data: { email: string; otp: string; type: string },
+            ctx?: { request?: Request },
+          ) => Promise<void>;
+        };
       };
       return otpPlugin.options.sendVerificationOTP;
     }
@@ -157,7 +167,71 @@ describe('createAuth', () => {
       dbMock.get.mockClear().mockResolvedValue(undefined);
     });
 
-    it('发送 sign-in 类型验证码邮件，正文包含验证码', async () => {
+    it('resolveOtpLocale 按 Referer > Cookie > Accept-Language > zh 优先级解析语言', () => {
+      expect(resolveOtpLocale()).toBe('zh');
+      expect(
+        resolveOtpLocale(
+          new Request('https://muistory.com/api/auth/email-otp/send-verification-otp', {
+            headers: {
+              referer: 'https://muistory.com/ja/sign-in',
+              cookie: 'NEXT_LOCALE=en',
+              'accept-language': 'zh-CN,zh;q=0.9',
+            },
+          }),
+        ),
+      ).toBe('ja');
+      expect(
+        resolveOtpLocale(
+          new Request('https://muistory.com/api/auth/email-otp/send-verification-otp', {
+            headers: {
+              referer: 'https://muistory.com/sign-in',
+              cookie: 'NEXT_LOCALE=en',
+              'accept-language': 'ja-JP,ja;q=0.9',
+            },
+          }),
+        ),
+      ).toBe('en');
+      expect(
+        resolveOtpLocale(
+          new Request('https://muistory.com/api/auth/email-otp/send-verification-otp', {
+            headers: { 'accept-language': 'ja,en;q=0.8' },
+          }),
+        ),
+      ).toBe('ja');
+      expect(
+        resolveOtpLocale(
+          new Request('https://muistory.com/api/auth/email-otp/send-verification-otp', {
+            headers: { 'accept-language': 'en-US,en;q=0.9' },
+          }),
+        ),
+      ).toBe('en');
+      expect(
+        resolveOtpLocale(
+          new Request('https://muistory.com/api/auth/email-otp/send-verification-otp', {
+            headers: { 'accept-language': 'fr-FR,fr;q=0.9' },
+          }),
+        ),
+      ).toBe('zh');
+    });
+
+    it('buildOtpEmail 为 zh / en / ja 生成对应品牌与文案的邮件', () => {
+      const zh = buildOtpEmail('111222', 'zh');
+      expect(zh.subject).toBe('登录验证码 - 姆伊游戏书');
+      expect(zh.body).toContain('111222');
+      expect(zh.body).toContain('姆伊游戏书');
+
+      const en = buildOtpEmail('333444', 'en');
+      expect(en.subject).toBe('Sign-in code - MuiStory');
+      expect(en.body).toContain('333444');
+      expect(en.body).toContain('MuiStory');
+
+      const ja = buildOtpEmail('555666', 'ja');
+      expect(ja.subject).toBe('ログイン認証コード - MuiStory');
+      expect(ja.body).toContain('555666');
+      expect(ja.body).toContain('MuiStory');
+    });
+
+    it('发送 sign-in 类型验证码邮件，正文包含验证码并尊重请求语言', async () => {
       const sendVerificationOTP = getOtpCallback(makeEnv({ SENDFLARE_KEY: 'test-key' }));
 
       await sendVerificationOTP({ email: 'user@test.com', otp: '654321', type: 'sign-in' });
@@ -167,6 +241,18 @@ describe('createAuth', () => {
       expect(options.to).toBe('user@test.com');
       expect(options.subject).toContain('验证码');
       expect(options.body).toContain('654321');
+
+      await sendVerificationOTP(
+        { email: 'ja@test.com', otp: '987654', type: 'sign-in' },
+        {
+          request: new Request('https://muistory.com/api/auth/email-otp/send-verification-otp', {
+            headers: { referer: 'https://muistory.com/ja/sign-in' },
+          }),
+        },
+      );
+      const [jaOptions] = (sendEmail as ReturnType<typeof vi.fn>).mock.calls[1];
+      expect(jaOptions.subject).toBe('ログイン認証コード - MuiStory');
+      expect(jaOptions.body).toContain('987654');
     });
 
     it('封禁用户静默丢码，不发送任何邮件', async () => {

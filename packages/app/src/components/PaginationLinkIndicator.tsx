@@ -1,6 +1,7 @@
 'use client';
 
 import { SpinnerIcon } from '@phosphor-icons/react';
+import { useTranslations } from 'next-intl';
 import { useLinkStatus } from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -14,6 +15,7 @@ interface PaginationLinkIndicatorProps {
  */
 export default function PaginationLinkIndicator({ children }: PaginationLinkIndicatorProps) {
   const { pending } = useLinkStatus();
+  const t = useTranslations('common');
 
   if (pending) {
     return (
@@ -25,7 +27,7 @@ export default function PaginationLinkIndicator({ children }: PaginationLinkIndi
           className="size-4 animate-spin motion-reduce:animate-none"
           aria-hidden="true"
         />
-        <span className="sr-only">页面加载中</span>
+        <span className="sr-only">{t('pageLoading')}</span>
       </span>
     );
   }

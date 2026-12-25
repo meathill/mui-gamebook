@@ -1,3 +1,6 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +15,7 @@ import {
   ArrowCounterClockwiseIcon,
   ArrowClockwiseIcon,
 } from '@phosphor-icons/react';
-import { DSL_TOOL_LABELS, type DslToolKind } from '@/lib/editor/dsl-tools/types';
+import type { DslToolKind } from '@/lib/editor/dsl-tools/types';
 
 const INSERT_TOOLS: DslToolKind[] = ['dialogue', 'variable', 'conditional', 'image', 'audio', 'video', 'minigame'];
 const BUTTON_CLASS =
@@ -31,35 +34,36 @@ export default function DslToolbar({
   canUndo: boolean;
   canRedo: boolean;
 }) {
+  const t = useTranslations('editor.dslTools');
   return (
     <div
       role="toolbar"
-      aria-label="剧情快速工具"
+      aria-label={t('toolbar.ariaLabel')}
       className="flex shrink-0 flex-wrap items-center gap-0.5 border-b border-gray-200 bg-gray-50 px-2 py-1.5">
       <button
         type="button"
         className={BUTTON_CLASS}
         onClick={() => onOpen('scene')}>
         <PlusIcon size={16} />
-        新建场景
+        {t('toolbar.newScene')}
       </button>
       <button
         type="button"
         className={BUTTON_CLASS}
         onClick={() => onOpen('choice')}>
         <GitBranchIcon size={16} />
-        添加选项
+        {t('toolbar.addChoice')}
       </button>
       <button
         type="button"
         className={BUTTON_CLASS}
         onClick={() => onOpen('redirect')}>
         <ArrowRightIcon size={16} />
-        场景跳转
+        {t('toolbar.redirect')}
       </button>
       <DropdownMenu>
         <DropdownMenuTrigger className={BUTTON_CLASS}>
-          插入
+          {t('toolbar.insert')}
           <CaretDownIcon size={14} />
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -70,7 +74,7 @@ export default function DslToolbar({
             <DropdownMenuItem
               key={kind}
               onSelect={() => onOpen(kind)}>
-              {DSL_TOOL_LABELS[kind]}
+              {t(`labels.${kind}`)}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
@@ -81,8 +85,8 @@ export default function DslToolbar({
         className={BUTTON_CLASS}
         onClick={onUndo}
         disabled={!canUndo}
-        title="撤销 (Ctrl+Z)"
-        aria-label="撤销">
+        title={t('toolbar.undoTitle')}
+        aria-label={t('toolbar.undo')}>
         <ArrowCounterClockwiseIcon size={16} />
       </button>
       <button
@@ -90,8 +94,8 @@ export default function DslToolbar({
         className={BUTTON_CLASS}
         onClick={onRedo}
         disabled={!canRedo}
-        title="重做 (Ctrl+Shift+Z)"
-        aria-label="重做">
+        title={t('toolbar.redoTitle')}
+        aria-label={t('toolbar.redo')}>
         <ArrowClockwiseIcon size={16} />
       </button>
     </div>

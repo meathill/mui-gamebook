@@ -72,11 +72,11 @@ export async function requestChat(params: RequestChatParams): Promise<ChatRespon
 
   if (!response.ok) {
     const data = (await response.json()) as { error?: string };
-    throw new Error(data.error || '请求失败');
+    throw new Error(data.error || 'Request failed');
   }
 
   const reader = response.body?.getReader();
-  if (!reader) throw new Error('无法读取响应流');
+  if (!reader) throw new Error('Unable to read response stream');
 
   const decoder = new TextDecoder();
   let buffer = '';
@@ -107,7 +107,7 @@ export async function requestChat(params: RequestChatParams): Promise<ChatRespon
         });
       }
     } else if (data.type === 'error') {
-      streamError = data.content || '未知错误';
+      streamError = data.content || 'Unknown error';
     }
   };
 

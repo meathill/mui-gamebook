@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, ChangeEvent } from 'react';
+import { useTranslations } from 'next-intl';
 import { TrashIcon, SpinnerIcon, UploadSimpleIcon, SparkleIcon, ListIcon } from '@phosphor-icons/react';
 import type { SceneNode } from '@roudanio/parser';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ export default function MediaAssetItem({
   onAssetChange,
   onAssetDelete,
 }: MediaAssetItemProps) {
+  const t = useTranslations('editor.assets');
   const assetUrl = 'url' in asset ? asset.url : undefined;
   const assetPrompt = 'prompt' in asset ? asset.prompt : '';
   const assetAspectRatio = 'aspectRatio' in asset ? asset.aspectRatio || '1:1' : '1:1';
@@ -64,9 +66,7 @@ export default function MediaAssetItem({
     (isImage && aiPermissions.canGenerateImage) ||
     (isAudio && aiPermissions.canGenerateTts) ||
     (isVideo && aiPermissions.canGenerateVideo);
-  const permissionHint = isVideo
-    ? '当前套餐不含视频生成，请升级或联系管理员开通'
-    : '当前套餐不含此生成能力，请升级或联系管理员开通';
+  const permissionHint = isVideo ? t('noVideoPermission') : t('noPermission');
 
   function getAcceptType() {
     if (isImage) return 'image/*';
@@ -94,10 +94,10 @@ export default function MediaAssetItem({
       if (res.ok) {
         onAssetChange('url', data.url);
       } else {
-        await dialog.error(data.error || '上传失败');
+        await dialog.error(data.error || t('uploadFailed'));
       }
     } catch (e) {
-      await dialog.error('上传失败：' + (e as Error).message);
+      await dialog.error(t('uploadFailedWithError', { error: (e as Error).message }));
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {
@@ -133,7 +133,7 @@ export default function MediaAssetItem({
           onAssetChange('url', data.url);
           setShowGenerator(false);
         } else {
-          await dialog.error(data.error || '小游戏生成失败');
+          await dialog.error(data.error || t('minigameGenFailed'));
         }
       } else {
         // 图片、音频、视频使用素材生成 API
@@ -153,11 +153,11 @@ export default function MediaAssetItem({
           onAssetChange('url', data.url);
           setShowGenerator(false);
         } else {
-          await dialog.error(data.error || '生成失败');
+          await dialog.error(data.error || t('genFailed'));
         }
       }
     } catch (e) {
-      await dialog.error('生成失败：' + (e as Error).message);
+      await dialog.error(t('genFailedWithError', { error: (e as Error).message }));
     } finally {
       setIsGenerating(false);
     }
@@ -167,7 +167,7 @@ export default function MediaAssetItem({
   if (isFeatured) {
     return (
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">封面</label>
+        <label className="block text-sm font-medium text-gray-700 mb-2">{t('coverLabel')}</label>
         <div className="relative w-full aspect-[3/2] bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center overflow-hidden hover:border-blue-400 transition-colors group">
           {hasContent ? (
             <>
@@ -235,16 +235,16 @@ export default function MediaAssetItem({
                   variant="ghost"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading}>
-                  {isUploading ? '上传中...' : '上传文件'}
+                  {isUploading ? t('uploading') : t('uploadFile')}
                 </Button>
-                <span className="text-xs text-gray-400">- 或者 -</span>
+                <span className="text-xs text-gray-400">{t('or')}</span>
                 <Button
                   variant="ghost"
                   className="text-violet hover:text-violet"
                   onClick={() => setShowGenerator(!showGenerator)}
                   disabled={isGenerating || !canGenerate}
                   title={canGenerate ? undefined : permissionHint}>
-                  AI 生成
+                  {t('aiGenerate')}
                 </Button>
               </div>
             </div>
@@ -294,7 +294,7 @@ export default function MediaAssetItem({
               variant="ghost"
               size="icon-sm"
               onClick={() => setShowMinigameSelector(!showMinigameSelector)}
-              title="选择已有小游戏">
+              title={t('selectExistingMinigame')}>
               <ListIcon size={14} />
             </Button>
           )}
@@ -304,7 +304,7 @@ export default function MediaAssetItem({
               size="icon-sm"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
-              title="上传素材">
+              title={t('uploadAsset')}>
               {isUploading ? (
                 <SpinnerIcon
                   size={14}
@@ -321,7 +321,7 @@ export default function MediaAssetItem({
             className="text-violet hover:text-violet"
             disabled={isGenerating || !canGenerate}
             onClick={() => setShowGenerator(!showGenerator)}
-            title={canGenerate ? 'AI 生成素材' : permissionHint}>
+            title={canGenerate ? t('aiGenerateAsset') : permissionHint}>
             <SparkleIcon size={14} />
           </Button>
           {showDelete && onAssetDelete && (
@@ -330,7 +330,7 @@ export default function MediaAssetItem({
               size="icon-sm"
               className="text-destructive hover:text-destructive"
               onClick={onAssetDelete}
-              title="删除素材">
+              title={t('deleteAsset')}>
               <TrashIcon size={14} />
             </Button>
           )}

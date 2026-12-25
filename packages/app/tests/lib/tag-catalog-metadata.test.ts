@@ -110,6 +110,7 @@ describe('TagCatalog JSON-LD 结构化数据（issue #42）', () => {
       ],
       total: 15,
       siteUrl: 'https://muistory.com',
+      labels: { home: '首页', games: '互动小说', page: '第 1 页' },
     });
 
     expect(breadcrumbLd).toEqual({
@@ -153,6 +154,7 @@ describe('TagCatalog JSON-LD 结构化数据（issue #42）', () => {
       games: [{ slug: 'branch-13', title: '分支作品 13' }],
       total: 13,
       siteUrl: 'https://muistory.com',
+      labels: { home: '首页', games: '互动小说', page: '第 2 页' },
     });
 
     expect(breadcrumbLd.itemListElement).toEqual([

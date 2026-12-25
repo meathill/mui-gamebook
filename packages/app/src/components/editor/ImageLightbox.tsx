@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import { XIcon } from '@phosphor-icons/react';
 
 interface ImageLightboxProps {
@@ -10,6 +11,7 @@ interface ImageLightboxProps {
 }
 
 export default function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
+  const t = useTranslations('editor.lightbox');
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -29,12 +31,12 @@ export default function ImageLightbox({ src, alt, onClose }: ImageLightboxProps)
       <button
         onClick={onClose}
         className="absolute top-4 right-4 p-2 text-white/80 hover:text-white bg-black/30 rounded-full transition-colors"
-        title="关闭">
+        title={t('close')}>
         <XIcon size={20} />
       </button>
       <img
         src={src}
-        alt={alt || '素材预览'}
+        alt={alt || t('defaultAlt')}
         className="max-w-[90vw] max-h-[90vh] object-contain rounded-lg shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       />

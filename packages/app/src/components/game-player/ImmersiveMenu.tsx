@@ -9,10 +9,10 @@ import ShareButton from '@/components/ShareButton';
 import BgmToggle from './BgmToggle';
 
 const POSITIONS: TextBoxPosition[] = ['bottom', 'center', 'top'];
-const POSITION_LABEL: Record<TextBoxPosition, string> = {
-  bottom: '底部',
-  center: '居中',
-  top: '顶部',
+const POSITION_LABEL_KEY: Record<TextBoxPosition, 'positionBottom' | 'positionCenter' | 'positionTop'> = {
+  bottom: 'positionBottom',
+  center: 'positionCenter',
+  top: 'positionTop',
 };
 
 interface ImmersiveMenuProps {
@@ -78,7 +78,7 @@ export default function ImmersiveMenu({
       </div>
       {open && (
         <div className="absolute left-0 mt-2 w-64 bg-black/75 backdrop-blur-md rounded-xl ring-1 ring-white/10 p-3 shadow-2xl text-sm">
-          <div className="text-xs uppercase tracking-wider text-white/50 mb-2">文字框位置</div>
+          <div className="text-xs uppercase tracking-wider text-white/50 mb-2">{t('textBoxPosition')}</div>
           <div className="flex gap-1 mb-3">
             {POSITIONS.map((p) => (
               <button
@@ -88,7 +88,7 @@ export default function ImmersiveMenu({
                 className={`flex-1 px-2 py-1 rounded text-xs transition ${
                   textPosition === p ? 'bg-white/20 text-white' : 'bg-white/5 text-white/70 hover:bg-white/10'
                 }`}>
-                {POSITION_LABEL[p]}
+                {t(POSITION_LABEL_KEY[p])}
               </button>
             ))}
           </div>
@@ -98,7 +98,7 @@ export default function ImmersiveMenu({
               onClick={onOpenComments}
               className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-white/80 hover:text-white hover:bg-white/10 transition">
               <ChatIcon size={14} />
-              评论
+              {t('comments')}
             </button>
             <button
               type="button"

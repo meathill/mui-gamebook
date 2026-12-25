@@ -26,10 +26,10 @@ export interface SaveSlot {
 }
 
 const SLOT_LABELS: Record<SaveSlotId, string> = {
-  auto: '自动存档',
-  slot1: '存档 1',
-  slot2: '存档 2',
-  slot3: '存档 3',
+  auto: 'Auto Save',
+  slot1: 'Save 1',
+  slot2: 'Save 2',
+  slot3: 'Save 3',
 };
 
 const ALL_SLOT_IDS: SaveSlotId[] = ['auto', 'slot1', 'slot2', 'slot3'];

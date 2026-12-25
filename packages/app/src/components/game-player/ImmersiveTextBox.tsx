@@ -17,6 +17,7 @@ interface ImmersiveTextBoxProps {
   /** 隐藏/显示文字按钮的文案，由上层按当前语言传入 */
   hideTextLabel: string;
   showTextLabel: string;
+  tapToContinueLabel?: string;
   children?: React.ReactNode;
 }
 
@@ -34,6 +35,7 @@ export default function ImmersiveTextBox({
   onAdvance,
   hideTextLabel,
   showTextLabel,
+  tapToContinueLabel = 'Tap to continue ▼',
   children,
 }: ImmersiveTextBoxProps) {
   const currentText = paragraphs[paragraphs.length - 1] || '';
@@ -120,7 +122,7 @@ export default function ImmersiveTextBox({
               aria-hidden
             />
           ) : showContinueHint ? (
-            <span className="animate-pulse whitespace-nowrap text-xs text-white/70">点击任意处继续 ▼</span>
+            <span className="animate-pulse whitespace-nowrap text-xs text-white/70">{tapToContinueLabel}</span>
           ) : null}
         </div>
       </div>

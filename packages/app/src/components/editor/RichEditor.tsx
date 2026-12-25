@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useTranslations } from 'next-intl';
 import { useEditor, EditorContent, useEditorState } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
@@ -48,6 +49,7 @@ export default function RichEditor({
   onScenesChange,
   onEditorReady,
 }: RichEditorProps) {
+  const t = useTranslations('editor.richEditor');
   const isInternalUpdateRef = useRef(false);
   const lastContentRef = useRef(content);
   const requestRef = useRef<(request: DslToolRequest) => void>(() => {});
@@ -59,7 +61,7 @@ export default function RichEditor({
       DslText,
       StaticImage,
       SceneMetadata.configure({ gameId: gameId || '' }),
-      Placeholder.configure({ placeholder: placeholder || '写下剧情，或用上方工具添加场景和选项…' }),
+      Placeholder.configure({ placeholder: placeholder || t('placeholder') }),
       Markdown.configure({ html: false, transformCopiedText: true, transformPastedText: true }),
       ChoiceHighlight,
       VariableHighlight,
@@ -161,7 +163,7 @@ export default function RichEditor({
       <EditorContent
         editor={editor}
         role="region"
-        aria-label="故事正文"
+        aria-label={t('ariaLabel')}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
       />
       {tools.session && (

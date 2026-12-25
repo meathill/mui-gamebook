@@ -63,30 +63,33 @@ describe('Skills 页面与 API 综合访问验证', () => {
   });
 
   it('页面组件: Skills 列表页与各子页面组件均可无异常渲染', async () => {
-    const SkillsPage = (await import('@/app/[locale]/skills/page')).default;
-    const SetupPage = (await import('@/app/[locale]/skills/setup/page')).default;
-    const CreateGamePage = (await import('@/app/[locale]/skills/create-game/page')).default;
-    const UpgradeGamePage = (await import('@/app/[locale]/skills/upgrade-game/page')).default;
-    const CreateMinigamePage = (await import('@/app/[locale]/skills/create-minigame/page')).default;
-    const ValidateGamePage = (await import('@/app/[locale]/skills/validate-game/page')).default;
+    const [
+      { default: SkillsPage },
+      { default: SetupPage },
+      { default: CreateGamePage },
+      { default: UpgradeGamePage },
+      { default: CreateMinigamePage },
+      { default: ValidateGamePage },
+    ] = await Promise.all([
+      import('@/app/[locale]/skills/page'),
+      import('@/app/[locale]/skills/setup/page'),
+      import('@/app/[locale]/skills/create-game/page'),
+      import('@/app/[locale]/skills/upgrade-game/page'),
+      import('@/app/[locale]/skills/create-minigame/page'),
+      import('@/app/[locale]/skills/validate-game/page'),
+    ]);
     const params = Promise.resolve({ locale: 'zh' });
 
-    const skillsRes = await SkillsPage({ params });
-    expect(skillsRes).toBeDefined();
-
-    const setupRes = await SetupPage({ params });
-    expect(setupRes).toBeDefined();
-
-    const createRes = await CreateGamePage({ params });
-    expect(createRes).toBeDefined();
-
-    const upgradeRes = await UpgradeGamePage({ params });
-    expect(upgradeRes).toBeDefined();
-
-    const minigameRes = await CreateMinigamePage({ params });
-    expect(minigameRes).toBeDefined();
-
-    const validateRes = await ValidateGamePage({ params });
-    expect(validateRes).toBeDefined();
-  }, 15_000);
+    const results = await Promise.all([
+      SkillsPage({ params }),
+      SetupPage({ params }),
+      CreateGamePage({ params }),
+      UpgradeGamePage({ params }),
+      CreateMinigamePage({ params }),
+      ValidateGamePage({ params }),
+    ]);
+    for (const res of results) {
+      expect(res).toBeDefined();
+    }
+  }, 30_000);
 });

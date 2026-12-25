@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useEditorPersistence } from '@/lib/editor/use-editor-persistence';
+import { StudioIntlProvider } from '../../helpers/studio-intl';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -15,7 +16,7 @@ describe('编辑器条件保存', () => {
         return { ok: true, json: async () => ({ revision: data.expectedRevision + 1, slug: 'test' }) };
       }),
     );
-    const { result } = renderHook(() => useEditorPersistence('1'));
+    const { result } = renderHook(() => useEditorPersistence('1'), { wrapper: StudioIntlProvider });
     result.current.revisionRef.current = 3;
     await Promise.all([result.current.persist('one', 'test'), result.current.persist('two', 'test')]);
     expect(versions).toEqual([3, 4]);
@@ -27,9 +28,9 @@ describe('编辑器条件保存', () => {
       'fetch',
       vi.fn(async () => ({ ok: false, status: 409, json: async () => ({ revision: 9 }) })),
     );
-    const { result } = renderHook(() => useEditorPersistence('1'));
+    const { result } = renderHook(() => useEditorPersistence('1'), { wrapper: StudioIntlProvider });
     result.current.revisionRef.current = 3;
-    await expect(result.current.persist('local draft', 'test')).rejects.toThrow('本地修改已保留');
+    await expect(result.current.persist('local draft', 'test')).rejects.toThrow('local edits are preserved');
     expect(result.current.revisionRef.current).toBe(3);
   });
 });

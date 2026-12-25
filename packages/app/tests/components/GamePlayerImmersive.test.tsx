@@ -259,13 +259,13 @@ describe('GamePlayerImmersive Component', () => {
     fireEvent.click(menuToggle());
     expect(window.location.hash).toBe('#settings');
 
-    fireEvent.click(screen.getByText('评论'));
+    fireEvent.click(screen.getByText('Comments'));
     expect(window.location.hash).toBe('#comments');
-    expect(screen.getByLabelText('关闭')).toBeInTheDocument();
+    expect(screen.getByLabelText('Close')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByLabelText('关闭'));
+    fireEvent.click(screen.getByLabelText('Close'));
     await waitFor(() => expect(window.location.hash).toBe('#play'));
-    expect(screen.queryByLabelText('关闭')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Close')).not.toBeInTheDocument();
   });
 
   it('should show the end screen when the scene has no choices', () => {

@@ -88,7 +88,7 @@ export function useGamePlayer(
 ): GamePlayerState & GamePlayerActions {
   const {
     storagePrefix = 'game',
-    confirmRestart = () => confirm('确定要重新开始吗？'),
+    confirmRestart = () => confirm('Are you sure you want to restart?'),
     onGameStart,
     onSceneVisit,
     onChoice,

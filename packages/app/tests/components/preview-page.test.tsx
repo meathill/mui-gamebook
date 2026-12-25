@@ -54,6 +54,13 @@ function TestPlayer({ game }: { game: { title: string } }) {
 vi.mock('@/components/game-player', () => ({ GamePlayerImmersive: TestPlayer }));
 vi.mock('@/components/GamePlayer', () => ({ default: TestPlayer }));
 vi.mock('next/link', () => ({ default: () => null }));
+vi.mock('@/i18n/studio-locale', async () => {
+  const zhStudio = (await import('@/i18n/studio/zh.json')).default;
+  return {
+    resolveStudioLocale: vi.fn(async () => 'zh'),
+    loadStudioMessages: vi.fn(async () => zhStudio),
+  };
+});
 
 import PreviewPage from '@/app/(studio)/preview/[slug]/page';
 import { getSession } from '@/lib/auth-server';

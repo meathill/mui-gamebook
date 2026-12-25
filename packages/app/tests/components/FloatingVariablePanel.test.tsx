@@ -1,10 +1,22 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { NextIntlClientProvider } from 'next-intl';
+import { describe, expect, it } from 'vitest';
 import FloatingVariablePanel from '@/components/game-player/FloatingVariablePanel';
+import zhMessages from '@/i18n/messages/zh.json';
+
+function renderWithIntl(ui: React.ReactElement) {
+  return render(
+    <NextIntlClientProvider
+      locale="zh"
+      messages={zhMessages}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
 
 describe('FloatingVariablePanel', () => {
   it('变量列表为空时不渲染任何内容', () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <FloatingVariablePanel
         variables={[]}
         runtimeState={{}}
@@ -15,7 +27,7 @@ describe('FloatingVariablePanel', () => {
   });
 
   it('value 展示模式渲染 label 和数值', () => {
-    render(
+    renderWithIntl(
       <FloatingVariablePanel
         variables={[{ key: 'gold', meta: { label: '金币', value: 42 } }]}
         runtimeState={{ gold: 42 }}
@@ -27,7 +39,7 @@ describe('FloatingVariablePanel', () => {
   });
 
   it('progress 展示模式渲染进度条百分比并按数值分段变色', () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <FloatingVariablePanel
         variables={[{ key: 'hp', meta: { label: '生命值', display: 'progress', max: 100, value: 20 } }]}
         runtimeState={{ hp: 20 }}
@@ -41,7 +53,7 @@ describe('FloatingVariablePanel', () => {
   });
 
   it('icon 展示模式根据布尔值切换高亮/灰度', () => {
-    render(
+    renderWithIntl(
       <FloatingVariablePanel
         variables={[
           { key: 'hasKey', meta: { label: '钥匙', display: 'icon', icon: '🔑', value: true } },
@@ -58,7 +70,7 @@ describe('FloatingVariablePanel', () => {
   });
 
   it('桌面端面板可折叠/展开', () => {
-    render(
+    renderWithIntl(
       <FloatingVariablePanel
         variables={[{ key: 'gold', meta: { label: '金币', value: 1 } }]}
         runtimeState={{ gold: 1 }}
@@ -73,7 +85,7 @@ describe('FloatingVariablePanel', () => {
   });
 
   it('移动端点击按钮打开抽屉，点击背景关闭，点击抽屉内部不关闭', () => {
-    render(
+    renderWithIntl(
       <FloatingVariablePanel
         variables={[{ key: 'gold', meta: { label: '金币', value: 1 } }]}
         runtimeState={{ gold: 1 }}

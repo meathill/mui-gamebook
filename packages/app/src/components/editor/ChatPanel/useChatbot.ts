@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import type { EditorToolBatchResult } from '@/lib/editor/chatFunctionHandlers';
 import { MAX_CHAT_TOOL_ROUNDS, MAX_TOOL_CALLS_PER_ROUND, type ChatToolRound } from '@/lib/editor/chat-declarations';
 import type { ChatContext, ChatStatus, FunctionCall, Message, ToolExecutionResult } from './chat-types';
@@ -17,6 +18,7 @@ interface UseChatbotProps {
 }
 
 export function useChatbot({ gameId, onFunctionCall }: UseChatbotProps) {
+  const t = useTranslations('editor.chat');
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<ChatStatus>(null);
@@ -103,14 +105,14 @@ export function useChatbot({ gameId, onFunctionCall }: UseChatbotProps) {
                 kind: 'text',
               });
             } else if (round === 0) {
-              setError('无法获取 AI 响应');
+              setError(t('emptyResponse'));
             }
             return;
           }
 
           // 达到工具轮次上限：不再执行，保留已完成的修改并提示用户
           if (toolRounds.length >= MAX_CHAT_TOOL_ROUNDS) {
-            setError(`工具调用轮次已达上限（${MAX_CHAT_TOOL_ROUNDS}），已停止执行。请缩小修改范围后重试。`);
+            setError(t('maxRoundsError', { max: MAX_CHAT_TOOL_ROUNDS }));
             return;
           }
 
@@ -129,7 +131,7 @@ export function useChatbot({ gameId, onFunctionCall }: UseChatbotProps) {
           try {
             execution = await onFunctionCallRef.current(executable, lastDocument);
           } catch (executionError) {
-            const message = `工具执行异常：${(executionError as Error).message}`;
+            const message = t('toolExecError', { message: (executionError as Error).message });
             execution = {
               ok: false,
               changed: false,
@@ -168,7 +170,7 @@ export function useChatbot({ gameId, onFunctionCall }: UseChatbotProps) {
                 content: JSON.stringify({
                   ok: false,
                   name: call.name,
-                  message: `单轮工具调用超过上限 ${MAX_TOOL_CALLS_PER_ROUND}，本条未执行`,
+                  message: t('maxCallsPerRoundError', { max: MAX_TOOL_CALLS_PER_ROUND }),
                 }),
                 isError: true,
               };
@@ -184,7 +186,7 @@ export function useChatbot({ gameId, onFunctionCall }: UseChatbotProps) {
               : {
                   name: call.name,
                   ok: false,
-                  message: '工具未返回结果',
+                  message: t('noToolResult'),
                 };
             return {
               id: call.id,
@@ -226,7 +228,7 @@ export function useChatbot({ gameId, onFunctionCall }: UseChatbotProps) {
         }
       }
     },
-    [appendMessage, gameId, loading, updateMessage],
+    [appendMessage, gameId, loading, t, updateMessage],
   );
 
   const clearMessages = useCallback(() => {

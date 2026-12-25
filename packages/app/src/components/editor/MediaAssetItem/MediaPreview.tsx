@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ClockIcon, GameControllerIcon, XIcon } from '@phosphor-icons/react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -15,6 +16,7 @@ export default function MediaPreview({
   isPending,
   variant = 'compact',
 }: MediaPreviewProps) {
+  const t = useTranslations('editor.assets');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const isFeatured = variant === 'featured';
   const imageHeight = isFeatured ? 'h-full' : 'h-24';
@@ -28,7 +30,7 @@ export default function MediaPreview({
             size={isFeatured ? 40 : 24}
             className="mx-auto text-gray-400 animate-pulse"
           />
-          <p className={`${isFeatured ? 'text-sm' : 'text-xs'} text-gray-500 mt-1`}>生成中...</p>
+          <p className={`${isFeatured ? 'text-sm' : 'text-xs'} text-gray-500 mt-1`}>{t('generating')}</p>
         </div>
       </div>
     );
@@ -43,7 +45,7 @@ export default function MediaPreview({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={url}
-            alt="预览"
+            alt={t('previewAlt')}
             className="w-full h-full object-cover"
           />
         </div>
@@ -57,12 +59,12 @@ export default function MediaPreview({
             className="max-h-[90vh] max-w-[90vw] overflow-visible border-none bg-transparent p-0 shadow-none">
             <DialogPrimitive.Close className="absolute -top-10 right-0 rounded-full p-2 text-white/80 transition-colors hover:text-white focus-visible:outline-none">
               <XIcon size={24} />
-              <span className="sr-only">关闭</span>
+              <span className="sr-only">{t('close')}</span>
             </DialogPrimitive.Close>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={url}
-              alt="完整预览"
+              alt={t('fullPreviewAlt')}
               className="max-h-[85vh] max-w-[90vw] rounded-lg object-contain shadow-2xl"
             />
           </DialogContent>
@@ -103,7 +105,7 @@ export default function MediaPreview({
             size={20}
             className="mx-auto text-purple-500"
           />
-          <p className="text-xs text-purple-600 mt-1">小游戏已生成</p>
+          <p className="text-xs text-purple-600 mt-1">{t('minigameGenerated')}</p>
         </div>
       </div>
     );

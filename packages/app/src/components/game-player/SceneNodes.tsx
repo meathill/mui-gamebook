@@ -1,6 +1,7 @@
 'use client';
 
 import ReactMarkdown from 'react-markdown';
+import { useTranslations } from 'next-intl';
 import type { PlayableCharacter, PlayableSceneNode, RuntimeState } from '@roudanio/parser/src/types';
 import { evaluateCondition, interpolateVariables, resolveSpeakerName } from '@mui-gamebook/site-common/utils';
 import { SpeakerHighIcon } from '@phosphor-icons/react';
@@ -36,6 +37,7 @@ export default function SceneNodes({
   onChoice,
   onMiniGameComplete,
 }: SceneNodesProps) {
+  const t = useTranslations('game');
   return (
     <>
       {nodes.map((node, index) => {
@@ -132,7 +134,7 @@ export default function SceneNodes({
                       audioPlayer.play((node as { audio_url: string }).audio_url);
                     }}
                     className="p-2 rounded-full bg-orange-100 hover:bg-orange-200 text-orange-600 transition-colors flex-shrink-0"
-                    title="播放语音">
+                    title={t('playVoice')}>
                     <SpeakerHighIcon size={16} />
                   </button>
                 )}

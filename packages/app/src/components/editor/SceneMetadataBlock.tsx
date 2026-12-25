@@ -1,6 +1,7 @@
 'use client';
 
 import { createPortal } from 'react-dom';
+import { useTranslations } from 'next-intl';
 import { NodeViewWrapper, NodeViewContent } from '@tiptap/react';
 import type { NodeViewProps } from '@tiptap/react';
 import { GameControllerIcon, VideoIcon, CodeIcon, EyeIcon, PlusIcon } from '@phosphor-icons/react';
@@ -16,6 +17,7 @@ import {
 } from './scene-metadata-sections';
 
 export default function SceneMetadataBlock({ node, editor, getPos, extension }: NodeViewProps) {
+  const t = useTranslations('editor.sceneMeta');
   const isYaml = node.attrs.language === 'yaml';
   const gameId = (extension.options as SceneMetadataOptions).gameId;
   const uploadUrl = gameId ? `/api/cms/games/${gameId}/upload` : '';
@@ -62,7 +64,7 @@ export default function SceneMetadataBlock({ node, editor, getPos, extension }: 
                 className="scene-metadata-toggle"
                 onClick={() => setSourceMode(false)}>
                 <EyeIcon size={12} />
-                预览
+                {t('preview')}
               </button>
             </div>
           )}
@@ -83,7 +85,7 @@ export default function SceneMetadataBlock({ node, editor, getPos, extension }: 
         contentEditable={false}>
         {/* 标题栏 */}
         <div className="scene-metadata-header">
-          <span className="scene-metadata-title">场景素材</span>
+          <span className="scene-metadata-title">{t('cardTitle')}</span>
           <div className="smc-header-actions">
             {!metadata.video && (
               <button
@@ -92,7 +94,7 @@ export default function SceneMetadataBlock({ node, editor, getPos, extension }: 
                 onClick={() => addSection('video')}>
                 <PlusIcon size={12} />
                 <VideoIcon size={12} />
-                视频
+                {t('addVideo')}
               </button>
             )}
             {!metadata.minigame && (
@@ -102,14 +104,14 @@ export default function SceneMetadataBlock({ node, editor, getPos, extension }: 
                 onClick={() => addSection('minigame')}>
                 <PlusIcon size={12} />
                 <GameControllerIcon size={12} />
-                小游戏
+                {t('addMinigame')}
               </button>
             )}
             <button
               type="button"
               className="scene-metadata-toggle"
               onClick={() => setSourceMode(true)}
-              title="高级：编辑源码">
+              title={t('editSourceTitle')}>
               <CodeIcon size={12} />
             </button>
           </div>

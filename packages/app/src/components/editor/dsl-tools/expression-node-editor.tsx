@@ -1,21 +1,24 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
 import { type BinaryOp, type ExprNode } from '@roudanio/parser';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 
 const OPERATORS: Array<[BinaryOp, string]> = [
-  ['and', '全部满足'],
-  ['or', '任一满足'],
-  ['==', '等于'],
-  ['!=', '不等于'],
-  ['>', '大于'],
-  ['>=', '大于或等于'],
-  ['<', '小于'],
-  ['<=', '小于或等于'],
-  ['+', '加'],
-  ['-', '减'],
-  ['*', '乘'],
-  ['/', '除'],
-  ['%', '取余'],
+  ['and', 'and'],
+  ['or', 'or'],
+  ['==', 'eq'],
+  ['!=', 'neq'],
+  ['>', 'gt'],
+  ['>=', 'gte'],
+  ['<', 'lt'],
+  ['<=', 'lte'],
+  ['+', 'add'],
+  ['-', 'sub'],
+  ['*', 'mul'],
+  ['/', 'div'],
+  ['%', 'mod'],
 ];
 
 export function defaultExpression(kind: string, variables: string[]): ExprNode {
@@ -46,7 +49,7 @@ export default function ExpressionNodeEditor({
   node,
   onChange,
   variables,
-  label = '表达式',
+  label,
   depth = 0,
 }: {
   node: ExprNode;
@@ -55,45 +58,49 @@ export default function ExpressionNodeEditor({
   label?: string;
   depth?: number;
 }) {
+  const t = useTranslations('editor.dslTools.expression');
+  const displayLabel = label ?? t('defaultLabel');
   const kind = node.type === 'unary' ? (node.op === '!' ? 'not' : 'negative') : node.type;
   return (
     <fieldset className="min-w-0 space-y-2 rounded-md border border-gray-200 p-3">
-      <legend className="px-1 text-xs text-gray-500">{label}</legend>
+      <legend className="px-1 text-xs text-gray-500">{displayLabel}</legend>
       <div className="flex flex-wrap items-start gap-2">
         <NativeSelect
-          aria-label={label + '类型'}
+          aria-label={t('typeAria', { label: displayLabel })}
           wrapperClassName="sm:w-36"
           value={kind}
           onChange={(event) => onChange(defaultExpression(event.target.value, variables))}>
-          <option value="identifier">变量</option>
-          <option value="number">数字</option>
-          <option value="string">文字</option>
-          <option value="boolean">是／否</option>
+          <option value="identifier">{t('types.identifier')}</option>
+          <option value="number">{t('types.number')}</option>
+          <option value="string">{t('types.string')}</option>
+          <option value="boolean">{t('types.boolean')}</option>
           <option
             value="binary"
             disabled={depth >= 24}>
-            比较／运算／组合
+            {t('types.binary')}
           </option>
           <option
             value="not"
             disabled={depth >= 24}>
-            取反
+            {t('types.not')}
           </option>
           <option
             value="negative"
             disabled={depth >= 24}>
-            负数
+            {t('types.negative')}
           </option>
         </NativeSelect>
         {node.type === 'identifier' && (
           <NativeSelect
-            aria-label={label + '变量'}
+            aria-label={t('variableAria', { label: displayLabel })}
             wrapperClassName="sm:flex-1"
             value={node.name}
             required
             onChange={(event) => onChange({ ...node, name: event.target.value })}>
-            <option value="">选择变量</option>
-            {node.name && !variables.includes(node.name) && <option value={node.name}>{node.name}（未定义）</option>}
+            <option value="">{t('selectVariable')}</option>
+            {node.name && !variables.includes(node.name) && (
+              <option value={node.name}>{t('undefinedVar', { name: node.name })}</option>
+            )}
             {variables.map((name) => (
               <option
                 key={name}
@@ -105,7 +112,7 @@ export default function ExpressionNodeEditor({
         )}
         {node.type === 'number' && (
           <Input
-            aria-label={label + '数字'}
+            aria-label={t('numberAria', { label: displayLabel })}
             className="sm:flex-1"
             type="number"
             step="any"
@@ -116,7 +123,7 @@ export default function ExpressionNodeEditor({
         )}
         {node.type === 'string' && (
           <Input
-            aria-label={label + '文字'}
+            aria-label={t('textAria', { label: displayLabel })}
             className="sm:flex-1"
             value={node.value}
             onChange={(event) => onChange({ ...node, value: event.target.value })}
@@ -124,25 +131,25 @@ export default function ExpressionNodeEditor({
         )}
         {node.type === 'boolean' && (
           <NativeSelect
-            aria-label={label + '布尔值'}
+            aria-label={t('booleanAria', { label: displayLabel })}
             wrapperClassName="sm:flex-1"
             value={String(node.value)}
             onChange={(event) => onChange({ ...node, value: event.target.value === 'true' })}>
-            <option value="true">是</option>
-            <option value="false">否</option>
+            <option value="true">{t('boolTrue')}</option>
+            <option value="false">{t('boolFalse')}</option>
           </NativeSelect>
         )}
         {node.type === 'binary' && (
           <NativeSelect
-            aria-label={label + '运算'}
+            aria-label={t('operatorAria', { label: displayLabel })}
             wrapperClassName="sm:flex-1"
             value={node.op}
             onChange={(event) => onChange({ ...node, op: event.target.value as BinaryOp })}>
-            {OPERATORS.map(([value, title]) => (
+            {OPERATORS.map(([value, key]) => (
               <option
                 key={value}
                 value={value}>
-                {title}
+                {t(`ops.${key}`)}
               </option>
             ))}
           </NativeSelect>
@@ -152,7 +159,7 @@ export default function ExpressionNodeEditor({
         <ExpressionNodeEditor
           node={node.operand}
           variables={variables}
-          label="作用于"
+          label={t('operandLabel')}
           depth={depth + 1}
           onChange={(operand) => onChange({ ...node, operand })}
         />
@@ -162,14 +169,14 @@ export default function ExpressionNodeEditor({
           <ExpressionNodeEditor
             node={node.left}
             variables={variables}
-            label={node.op === 'and' || node.op === 'or' ? '条件一' : '左侧'}
+            label={node.op === 'and' || node.op === 'or' ? t('condLeft') : t('leftLabel')}
             depth={depth + 1}
             onChange={(left) => onChange({ ...node, left })}
           />
           <ExpressionNodeEditor
             node={node.right}
             variables={variables}
-            label={node.op === 'and' || node.op === 'or' ? '条件二' : '右侧'}
+            label={node.op === 'and' || node.op === 'or' ? t('condRight') : t('rightLabel')}
             depth={depth + 1}
             onChange={(right) => onChange({ ...node, right })}
           />

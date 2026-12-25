@@ -1,9 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CreditCardIcon, SparkleIcon, TicketIcon } from '@phosphor-icons/react';
+import { isSupportedLocale, LOCALE_BCP47, withLocalePrefix } from '@/i18n/config';
 
 interface SubscriptionSummary {
   planCode: 'free' | 'admin' | 'basic' | 'pro';
@@ -27,6 +29,10 @@ function formatPercent(usage: number, limit: number | null): number {
 }
 
 export default function BillingClient() {
+  const t = useTranslations('my.billing');
+  const tPlans = useTranslations('my.plans');
+  const rawLocale = useLocale();
+  const locale = isSupportedLocale(rawLocale) ? rawLocale : 'zh';
   const searchParams = useSearchParams();
   const checkoutState = searchParams.get('checkout');
   const [data, setData] = useState<SubscriptionSummary | null>(null);
@@ -41,16 +47,16 @@ export default function BillingClient() {
       const response = await fetch('/api/user/subscription');
       const payload = (await response.json()) as SubscriptionSummary & { error?: string };
       if (!response.ok) {
-        setError(payload.error || '加载失败');
+        setError(payload.error || t('loadError'));
         return;
       }
       setData(payload);
     } catch (e) {
-      setError((e as Error).message || '加载失败');
+      setError((e as Error).message || t('loadError'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void load();
@@ -63,12 +69,12 @@ export default function BillingClient() {
       const response = await fetch('/api/stripe/portal', { method: 'POST' });
       const payload = (await response.json()) as { url?: string; error?: string };
       if (!response.ok || !payload.url) {
-        setError(payload.error || '打开管理订阅失败');
+        setError(payload.error || t('portalError'));
         return;
       }
       window.location.href = payload.url;
     } catch (e) {
-      setError((e as Error).message || '打开管理订阅失败');
+      setError((e as Error).message || t('portalError'));
     } finally {
       setPortalLoading(false);
     }
@@ -76,25 +82,25 @@ export default function BillingClient() {
 
   const planName =
     data?.planCode === 'pro'
-      ? 'Pro+'
+      ? tPlans('proPlus')
       : data?.planCode === 'basic'
-        ? 'Pro'
+        ? tPlans('pro')
         : data?.planCode === 'admin'
-          ? '管理员'
-          : '免费';
+          ? tPlans('admin')
+          : tPlans('free');
   const percent = data ? formatPercent(data.periodUsage, data.periodLimit) : 0;
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-10">
       <div className="flex items-center gap-2 mb-2">
         <TicketIcon className="w-6 h-6 text-orange-500" />
-        <h1 className="text-2xl font-bold text-stone-900">订阅与账单</h1>
+        <h1 className="text-2xl font-bold text-stone-900">{t('title')}</h1>
       </div>
-      <p className="text-stone-600 mb-8">查看当前套餐、本周期 AI 算力用量，并管理续订。</p>
+      <p className="text-stone-600 mb-8">{t('subtitle')}</p>
 
       {checkoutState === 'success' ? (
         <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          支付完成。订阅开通可能需要几秒钟同步，若额度未刷新请稍候或刷新本页。
+          {t('checkoutSuccess')}
         </div>
       ) : null}
 
@@ -102,21 +108,23 @@ export default function BillingClient() {
         <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
       ) : null}
 
-      {loading ? <p className="text-stone-500">加载中…</p> : null}
+      {loading ? <p className="text-stone-500">{t('loading')}</p> : null}
 
       {data ? (
         <div className="space-y-6">
           <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm text-stone-500 mb-1">当前套餐</p>
+                <p className="text-sm text-stone-500 mb-1">{t('currentPlan')}</p>
                 <p className="text-2xl font-bold text-stone-900 flex items-center gap-2">
                   {data.planCode === 'pro' ? <SparkleIcon className="w-6 h-6 text-orange-500" /> : null}
                   {planName}
-                  {data.isUnlimited ? <span className="text-sm font-medium text-emerald-700">不限量</span> : null}
+                  {data.isUnlimited ? (
+                    <span className="text-sm font-medium text-emerald-700">{t('unlimited')}</span>
+                  ) : null}
                 </p>
                 {data.cancelAtPeriodEnd ? (
-                  <p className="text-sm text-amber-700 mt-2">已关闭自动续订，到期后回落免费档。</p>
+                  <p className="text-sm text-amber-700 mt-2">{t('cancelAtPeriodEndHint')}</p>
                 ) : null}
               </div>
               <div className="flex flex-col gap-2">
@@ -127,13 +135,13 @@ export default function BillingClient() {
                     disabled={portalLoading}
                     className="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-800 disabled:opacity-60">
                     <CreditCardIcon className="w-4 h-4" />
-                    {portalLoading ? '打开中…' : '管理订阅'}
+                    {portalLoading ? t('openingPortal') : t('manageSubscription')}
                   </button>
                 ) : (
                   <Link
-                    href="/pricing"
+                    href={withLocalePrefix('/pricing', locale)}
                     className="inline-flex items-center justify-center rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600">
-                    升级套餐
+                    {t('upgradePlan')}
                   </Link>
                 )}
               </div>
@@ -141,10 +149,10 @@ export default function BillingClient() {
 
             <div className="mt-6">
               <div className="flex items-center justify-between text-sm text-stone-600 mb-2">
-                <span>本周期用量</span>
+                <span>{t('periodUsage')}</span>
                 <span>
                   {data.isUnlimited
-                    ? '无限制'
+                    ? t('unlimitedLabel')
                     : `${formatTokens(data.periodUsage)} / ${data.periodLimit ? formatTokens(data.periodLimit) : '—'} M Token`}
                 </span>
               </div>
@@ -156,21 +164,21 @@ export default function BillingClient() {
               </div>
               {data.periodEnd ? (
                 <p className="text-xs text-stone-500 mt-2">
-                  周期结束：{new Date(data.periodEnd).toLocaleString('zh-CN')}
+                  {t('periodEnd', { date: new Date(data.periodEnd).toLocaleString(LOCALE_BCP47[locale]) })}
                 </p>
               ) : (
-                <p className="text-xs text-stone-500 mt-2">免费档按日额度限制，订阅后按账单周期重置。</p>
+                <p className="text-xs text-stone-500 mt-2">{t('freeHint')}</p>
               )}
             </div>
           </section>
 
           {!data.isSubscribed ? (
             <section className="rounded-2xl border border-dashed border-stone-300 p-6 text-sm text-stone-600">
-              订阅后可获得每月 1M（Pro）或 2M（Pro+）M Token，年付与月付同额度、更便宜。
+              {t('upgradeCtaDesc')}
               <Link
-                href="/pricing"
+                href={withLocalePrefix('/pricing', locale)}
                 className="ml-1 text-orange-600 font-medium hover:underline">
-                去看看套餐 →
+                {t('viewPlans')}
               </Link>
             </section>
           ) : null}

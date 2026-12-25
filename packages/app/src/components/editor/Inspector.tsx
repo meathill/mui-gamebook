@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import type { EditorSceneAsset, SceneNodeData } from '@/lib/editor/transformers';
 import { SpinnerIcon, SpeakerHighIcon, XIcon } from '@phosphor-icons/react/dist/ssr';
 import { useParams } from 'next/navigation';
@@ -30,6 +31,7 @@ export default function Inspector({
   onNodeIdChange,
   onEdgeChange,
 }: InspectorProps) {
+  const t = useTranslations('editor.inspector');
   const selectedNode = useEditorStore((s) => s.selectedNode);
   const selectedEdge = useEditorStore((s) => s.selectedEdge);
   const setSelectedNode = useEditorStore((s) => s.setSelectedNode);
@@ -47,7 +49,7 @@ export default function Inspector({
   if (!selectedNode && !selectedEdge) {
     return (
       <div className="w-80 border-l border-gray-200 bg-white p-4 text-sm text-gray-500 hidden md:block">
-        选择一个节点或边来编辑属性。
+        {t('empty')}
       </div>
     );
   }
@@ -72,15 +74,15 @@ export default function Inspector({
       });
       if (!res.ok) {
         const error = (await res.json()) as { error: string };
-        await dialog.error(`TTS 生成失败：${error.error}`);
+        await dialog.error(t('ttsFailed', { error: error.error }));
         return;
       }
       const data = (await res.json()) as { url: string };
       // 整段语音以 <!-- audio --> 注释内联进 content（清掉旧注释，挂到第一个 prose 节点）
       onNodeChange(selectedNode.id, { content: setPrimaryAudioUrl(nodeData.content, data.url) });
-      await dialog.alert('语音生成成功！');
+      await dialog.alert(t('ttsSuccess'));
     } catch (e) {
-      await dialog.error(`错误：${(e as Error).message}`);
+      await dialog.error(t('errorPrefix', { error: (e as Error).message }));
     } finally {
       setGeneratingTTS(false);
     }
@@ -97,14 +99,14 @@ export default function Inspector({
       });
       if (!res.ok) {
         const error = (await res.json()) as { error: string };
-        await dialog.error(`TTS 生成失败：${error.error}`);
+        await dialog.error(t('ttsFailed', { error: error.error }));
         return;
       }
       const data = (await res.json()) as { url: string };
       onEdgeChange(selectedEdge.id, { data: { ...selectedEdge.data, audio_url: data.url } });
-      await dialog.alert('选项语音生成成功！');
+      await dialog.alert(t('edgeTtsSuccess'));
     } catch (e) {
-      await dialog.error(`错误：${(e as Error).message}`);
+      await dialog.error(t('errorPrefix', { error: (e as Error).message }));
     } finally {
       setGeneratingEdgeTTS(false);
     }
@@ -118,9 +120,11 @@ export default function Inspector({
         isMobile ? 'fixed bottom-0 right-0 top-16 z-40 w-[85vw] max-w-80 shadow-xl' : 'w-80 h-[calc(100vh-12rem)]',
       )}>
       <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between shrink-0">
-        <h2 className="font-semibold text-gray-700">属性</h2>
+        <h2 className="font-semibold text-gray-700">{t('title')}</h2>
         <p className="text-xs text-gray-500 truncate">
-          {selectedNode ? `场景：${nodeData?.label}` : `选项：${selectedEdge?.label || '未命名'}`}
+          {selectedNode
+            ? t('sceneLabel', { label: nodeData?.label ?? '' })
+            : t('choiceLabel', { label: String(selectedEdge?.label || t('unnamed')) })}
         </p>
         <button
           type="button"
@@ -128,7 +132,7 @@ export default function Inspector({
             setSelectedNode(null);
             setSelectedEdge(null);
           }}
-          aria-label="关闭属性面板"
+          aria-label={t('close')}
           className="md:hidden inline-flex min-h-10 min-w-10 items-center justify-center text-gray-500 active:bg-gray-100">
           <XIcon size={18} />
         </button>
@@ -138,7 +142,7 @@ export default function Inspector({
         {selectedNode && nodeData && (
           <>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">场景 ID</label>
+              <label className="block text-xs font-medium text-gray-700 mb-1">{t('sceneId')}</label>
               <Input
                 type="text"
                 key={selectedNode.id}
@@ -148,13 +152,13 @@ export default function Inspector({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">内容</label>
+              <label className="block text-xs font-medium text-gray-700 mb-1">{t('content')}</label>
               <CharacterMentionTextarea
                 value={nodeData.content}
                 onChange={(value) => onNodeChange(selectedNode.id, { content: value })}
                 characters={aiConfig?.characters}
                 className="w-full h-32 p-2 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none resize-none"
-                placeholder="场景描述..."
+                placeholder={t('contentPlaceholder')}
                 disabled={generatingTTS}
               />
               {nodeData.content && (
@@ -163,7 +167,7 @@ export default function Inspector({
                     onClick={handleGenerateTTS}
                     disabled={generatingTTS}
                     className="flex items-center gap-1 px-3 py-1.5 text-xs bg-purple-50 text-purple-600 rounded hover:bg-purple-100 disabled:opacity-50"
-                    title="为内容生成语音">
+                    title={t('generateTtsTitle')}>
                     {generatingTTS ? (
                       <SpinnerIcon
                         size={14}
@@ -172,7 +176,7 @@ export default function Inspector({
                     ) : (
                       <SpeakerHighIcon size={14} />
                     )}
-                    <span>生成语音</span>
+                    <span>{t('generateTts')}</span>
                   </button>
                   {primaryAudioUrl && (
                     <audio
@@ -197,7 +201,7 @@ export default function Inspector({
         {selectedEdge && (
           <>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">选项文本</label>
+              <label className="block text-xs font-medium text-gray-700 mb-1">{t('choiceText')}</label>
               <Input
                 type="text"
                 value={(selectedEdge.label as string) || ''}
@@ -209,7 +213,7 @@ export default function Inspector({
                     onClick={handleGenerateEdgeTTS}
                     disabled={generatingEdgeTTS}
                     className="flex items-center gap-1 px-3 py-1.5 text-xs bg-purple-50 text-purple-600 rounded hover:bg-purple-100 disabled:opacity-50"
-                    title="为选项生成语音">
+                    title={t('generateEdgeTtsTitle')}>
                     {generatingEdgeTTS ? (
                       <SpinnerIcon
                         size={14}
@@ -218,7 +222,7 @@ export default function Inspector({
                     ) : (
                       <SpeakerHighIcon size={14} />
                     )}
-                    <span>生成语音</span>
+                    <span>{t('generateTts')}</span>
                   </button>
                   {selectedEdge.data?.audio_url ? (
                     <audio
@@ -231,23 +235,23 @@ export default function Inspector({
               )}
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">条件 (if)</label>
+              <label className="block text-xs font-medium text-gray-700 mb-1">{t('condition')}</label>
               <Input
                 type="text"
                 value={(selectedEdge.data?.condition as string) || ''}
                 onChange={(e) =>
                   onEdgeChange(selectedEdge.id, { data: { ...selectedEdge.data, condition: e.target.value } })
                 }
-                placeholder="例如: has_key == true"
+                placeholder={t('conditionPlaceholder')}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">状态更新 (set)</label>
+              <label className="block text-xs font-medium text-gray-700 mb-1">{t('set')}</label>
               <Input
                 type="text"
                 value={(selectedEdge.data?.set as string) || ''}
                 onChange={(e) => onEdgeChange(selectedEdge.id, { data: { ...selectedEdge.data, set: e.target.value } })}
-                placeholder="例如: gold = gold - 10"
+                placeholder={t('setPlaceholder')}
               />
             </div>
           </>

@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
 import { PlusIcon, MagnifyingGlassIcon } from '@phosphor-icons/react/dist/ssr';
 import type { GameState } from '@roudanio/parser/src/types';
 import { useDialog } from '@/components/Dialog';
@@ -19,6 +20,8 @@ interface Props {
 }
 
 export default function EditorVariablesTab({ state, onChange, scenes }: Props) {
+  const t = useTranslations('editor.variables');
+  const tSidebar = useTranslations('editor.sidebar');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedVar, setSelectedVar] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -49,7 +52,7 @@ export default function EditorVariablesTab({ state, onChange, scenes }: Props) {
 
   async function handleSaveVariable() {
     if (!formData.name.trim()) {
-      await dialog.alert('变量名不能为空');
+      await dialog.alert(tSidebar('varNameRequired'));
       return;
     }
 
@@ -57,14 +60,14 @@ export default function EditorVariablesTab({ state, onChange, scenes }: Props) {
 
     if (selectedVar && formData.name !== selectedVar) {
       if (state[formData.name] !== undefined) {
-        await dialog.alert('变量名已存在');
+        await dialog.alert(tSidebar('varNameExists'));
         return;
       }
       delete newState[selectedVar];
     }
 
     if (isCreating && state[formData.name] !== undefined) {
-      await dialog.alert('变量名已存在');
+      await dialog.alert(tSidebar('varNameExists'));
       return;
     }
 
@@ -76,7 +79,7 @@ export default function EditorVariablesTab({ state, onChange, scenes }: Props) {
   }
 
   async function handleDeleteVariable(name: string) {
-    const confirmed = await dialog.confirm(`确定删除变量 "${name}" 吗？`);
+    const confirmed = await dialog.confirm(tSidebar('deleteVarConfirm', { name }));
     if (!confirmed) return;
     const newState = { ...state };
     delete newState[name];
@@ -96,7 +99,7 @@ export default function EditorVariablesTab({ state, onChange, scenes }: Props) {
       const newState = { ...state };
       if (updates.name && updates.name !== selectedVar) {
         if (state[updates.name] !== undefined) {
-          await dialog.alert('变量名已存在');
+          await dialog.alert(tSidebar('varNameExists'));
           return;
         }
         delete newState[selectedVar];
@@ -112,7 +115,7 @@ export default function EditorVariablesTab({ state, onChange, scenes }: Props) {
       {/* 左侧列表 */}
       <div className="w-64 border-r border-gray-200 flex flex-col">
         <div className="p-4 border-b border-gray-100">
-          <h2 className="text-lg font-bold text-gray-900 mb-3">变量管理</h2>
+          <h2 className="text-lg font-bold text-gray-900 mb-3">{t('heading')}</h2>
 
           {/* 搜索和新建 */}
           <div className="flex gap-2">
@@ -125,14 +128,14 @@ export default function EditorVariablesTab({ state, onChange, scenes }: Props) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="搜索..."
+                placeholder={t('searchPlaceholder')}
                 className="pl-8"
               />
             </div>
             <button
               onClick={handleCreateNew}
               className="p-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-              title="新建变量">
+              title={t('createTitle')}>
               <PlusIcon size={16} />
             </button>
           </div>
@@ -163,8 +166,8 @@ export default function EditorVariablesTab({ state, onChange, scenes }: Props) {
         ) : (
           <div className="h-full flex items-center justify-center text-gray-400">
             <div className="text-center">
-              <p className="mb-2">选择左侧变量进行编辑</p>
-              <p className="text-sm">或点击 + 按钮新建变量</p>
+              <p className="mb-2">{t('emptySelectTitle')}</p>
+              <p className="text-sm">{t('emptySelectHint')}</p>
             </div>
           </div>
         )}

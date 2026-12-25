@@ -7,17 +7,93 @@ import { drizzle } from 'drizzle-orm/d1';
 import { eq } from 'drizzle-orm';
 import * as schema from '../db/schema';
 import { getPublicSiteUrl } from '@mui-gamebook/site-common/utils';
+import { LOCALE_SITE_NAME, isSupportedLocale, type Locale } from '@/i18n/config';
 import { sendEmail } from './email';
 
-/** OTP 验证码邮件（登录 / 注册合一） */
-function buildOtpEmailBody(email: string, otp: string): string {
-  return `
-    <h2>登录验证码</h2>
-    <p>你的登录验证码是：</p>
+/** 从请求头推断 OTP 邮件语言：Referer 路径前缀 > NEXT_LOCALE Cookie > Accept-Language > zh */
+export function resolveOtpLocale(request?: Request): Locale {
+  if (!request) return 'zh';
+
+  const referer = request.headers.get('referer');
+  if (referer) {
+    try {
+      const { pathname } = new URL(referer);
+      const firstSegment = pathname.split('/')[1];
+      if (isSupportedLocale(firstSegment)) {
+        return firstSegment;
+      }
+    } catch {
+      // 忽略无效 Referer，继续走后续兜底
+    }
+  }
+
+  const cookie = request.headers.get('cookie');
+  if (cookie) {
+    const match = cookie.match(/(?:^|;\s*)NEXT_LOCALE=([^;]+)/);
+    if (match && isSupportedLocale(match[1])) {
+      return match[1];
+    }
+  }
+
+  const acceptLanguage = request.headers.get('accept-language')?.toLowerCase() ?? '';
+  if (acceptLanguage) {
+    const languages = acceptLanguage.split(',').map((part) => part.trim().split(';')[0] ?? '');
+    for (const lang of languages) {
+      if (lang.startsWith('ja')) return 'ja';
+      if (lang.startsWith('en')) return 'en';
+      if (lang.startsWith('zh')) return 'zh';
+    }
+  }
+
+  return 'zh';
+}
+
+const OTP_EMAIL_COPY: Record<
+  Locale,
+  {
+    subjectPrefix: string;
+    heading: string;
+    intro: string;
+    footer: string;
+  }
+> = {
+  zh: {
+    subjectPrefix: '登录验证码',
+    heading: '登录验证码',
+    intro: '你的登录验证码是：',
+    footer: '验证码 5 分钟内有效，请勿告知他人。如果不是你本人操作，请忽略此邮件。',
+  },
+  en: {
+    subjectPrefix: 'Sign-in code',
+    heading: 'Sign-in verification code',
+    intro: 'Your sign-in verification code is:',
+    footer:
+      'This code expires in 5 minutes. Do not share it with anyone. If you did not request this, please ignore this email.',
+  },
+  ja: {
+    subjectPrefix: 'ログイン認証コード',
+    heading: 'ログイン認証コード',
+    intro: 'ログイン認証コードは以下の通りです：',
+    footer:
+      'このコードは 5 分間有効です。他人に教えないでください。心当たりがない場合は、このメールを無視してください。',
+  },
+};
+
+/** OTP 验证码邮件（登录 / 注册合一），按请求语言生成主题与正文 */
+export function buildOtpEmail(otp: string, locale: Locale): { subject: string; body: string } {
+  const copy = OTP_EMAIL_COPY[locale];
+  const siteName = LOCALE_SITE_NAME[locale];
+  const body = `
+    <h2>${copy.heading}</h2>
+    <p>${copy.intro}</p>
     <p style="font-size: 28px; font-weight: bold; letter-spacing: 6px;">${otp}</p>
-    <p>验证码 5 分钟内有效，请勿告知他人。如果不是你本人操作，请忽略此邮件。</p>
-    <p>—— 姆伊游戏书</p>
+    <p>${copy.footer}</p>
+    <p>—— ${siteName}</p>
   `.trim();
+  return {
+    subject: `${copy.subjectPrefix} - ${siteName}`,
+    body,
+  };
 }
 
 export function createAuth(env: CloudflareEnv) {
@@ -83,7 +159,7 @@ export function createAuth(env: CloudflareEnv) {
         expiresIn: 300,
         allowedAttempts: 3,
         storeOTP: 'hashed',
-        async sendVerificationOTP({ email, otp, type }) {
+        async sendVerificationOTP({ email, otp, type }, ctx) {
           if (type !== 'sign-in') return;
           // 封禁用户静默丢码：不暴露封禁状态，也不让封禁号收到任何邮件
           const user = await db
@@ -100,11 +176,13 @@ export function createAuth(env: CloudflareEnv) {
             console.log(`[OTP] SENDFLARE_KEY 未配置，${email} 的验证码：${otp}`);
             return;
           }
+          const locale = resolveOtpLocale(ctx?.request);
+          const { subject, body } = buildOtpEmail(otp, locale);
           await sendEmail(
             {
               to: email,
-              subject: '登录验证码 - 姆伊游戏书',
-              body: buildOtpEmailBody(email, otp),
+              subject,
+              body,
             },
             env,
           );

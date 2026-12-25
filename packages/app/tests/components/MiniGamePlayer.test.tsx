@@ -1,6 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import MiniGamePlayer from '../../src/components/game-player/MiniGamePlayer';
+import zhMessages from '@/i18n/messages/zh.json';
+
+function renderWithIntl(ui: React.ReactElement) {
+  return render(
+    <NextIntlClientProvider
+      locale="zh"
+      messages={zhMessages}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
 
 describe('MiniGamePlayer 组件', () => {
   const defaultProps = {
@@ -15,7 +27,7 @@ describe('MiniGamePlayer 组件', () => {
   });
 
   it('应该显示开始游戏按钮', () => {
-    render(<MiniGamePlayer {...defaultProps} />);
+    renderWithIntl(<MiniGamePlayer {...defaultProps} />);
 
     expect(screen.getByText('准备好开始小游戏了吗？')).toBeInTheDocument();
     expect(screen.getByText('开始游戏')).toBeInTheDocument();
@@ -38,7 +50,7 @@ describe('MiniGamePlayer 组件', () => {
   });
 
   it('url 为空时不应该渲染任何内容', () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <MiniGamePlayer
         {...defaultProps}
         url=""

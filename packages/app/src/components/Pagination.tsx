@@ -54,7 +54,7 @@ export default async function Pagination({ currentPage, totalPages, basePath }: 
   const arrowClass = 'gap-1 px-2.5 sm:px-2.5';
 
   return (
-    <PaginationRoot>
+    <PaginationRoot aria-label={t('pagination')}>
       <PaginationContent>
         <PaginationItem>
           {currentPage > 1 ? (
@@ -87,7 +87,7 @@ export default async function Pagination({ currentPage, totalPages, basePath }: 
         {pageNumbers.map((page, index) =>
           page === 'ellipsis' ? (
             <PaginationItem key={`ellipsis-${index}`}>
-              <PaginationEllipsis />
+              <PaginationEllipsis label={t('morePages')} />
             </PaginationItem>
           ) : (
             <PaginationItem key={page}>

@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import {
@@ -57,6 +58,7 @@ function TypeIcon({ type }: { type: DialogType }) {
 }
 
 export function DialogProvider({ children }: { children: ReactNode }) {
+  const t = useTranslations('common');
   const [dialog, setDialog] = useState<DialogConfig | null>(null);
   const [resolveRef, setResolveRef] = useState<((value: boolean) => void) | null>(null);
 
@@ -82,49 +84,49 @@ export function DialogProvider({ children }: { children: ReactNode }) {
     async (message: string, title?: string) => {
       await showDialog({
         type: 'alert',
-        title: title || '提示',
+        title: title || t('dialog.alertTitle'),
         message,
-        confirmText: '确定',
+        confirmText: t('dialog.ok'),
       });
     },
-    [showDialog],
+    [showDialog, t],
   );
 
   const confirm = useCallback(
     async (message: string, title?: string, labels?: { confirmText?: string; cancelText?: string }) => {
       return showDialog({
         type: 'confirm',
-        title: title || '确认',
+        title: title || t('dialog.confirmTitle'),
         message,
-        confirmText: labels?.confirmText ?? '确定',
-        cancelText: labels?.cancelText ?? '取消',
+        confirmText: labels?.confirmText ?? t('dialog.ok'),
+        cancelText: labels?.cancelText ?? t('cancel'),
       });
     },
-    [showDialog],
+    [showDialog, t],
   );
 
   const success = useCallback(
     async (message: string, title?: string) => {
       await showDialog({
         type: 'success',
-        title: title || '成功',
+        title: title || t('dialog.successTitle'),
         message,
-        confirmText: '确定',
+        confirmText: t('dialog.ok'),
       });
     },
-    [showDialog],
+    [showDialog, t],
   );
 
   const error = useCallback(
     async (message: string, title?: string) => {
       await showDialog({
         type: 'error',
-        title: title || '错误',
+        title: title || t('dialog.errorTitle'),
         message,
-        confirmText: '确定',
+        confirmText: t('dialog.ok'),
       });
     },
-    [showDialog],
+    [showDialog, t],
   );
 
   return (

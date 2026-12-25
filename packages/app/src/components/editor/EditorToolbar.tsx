@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import {
   FloppyDiskIcon,
@@ -35,10 +36,10 @@ interface EditorToolbarProps {
   mediaAssistanceBanner?: ReactNode;
 }
 
-const SAVE_STATUS_MAP: Record<SaveStatus, { label: string; className: string }> = {
-  saved: { label: '已保存', className: 'text-green-600' },
-  saving: { label: '保存中...', className: 'text-gray-400' },
-  unsaved: { label: '未保存', className: 'text-orange-500' },
+const SAVE_STATUS_STYLE: Record<SaveStatus, string> = {
+  saved: 'text-green-600',
+  saving: 'text-gray-400',
+  unsaved: 'text-orange-500',
 };
 
 // 移动端图标按钮统一 ≥40px 触控目标，桌面端保持紧凑
@@ -60,6 +61,7 @@ export default function EditorToolbar({
   onToggleLeftSidebar,
   mediaAssistanceBanner,
 }: EditorToolbarProps) {
+  const t = useTranslations('editor.toolbar');
   const activeTab = useEditorStore((s) => s.activeTab);
   const setActiveTab = useEditorStore((s) => s.setActiveTab);
   const chatOpen = useEditorStore((s) => s.chatOpen);
@@ -71,7 +73,7 @@ export default function EditorToolbar({
         <Link
           href="/my/games"
           prefetch={false}
-          aria-label="返回作品列表"
+          aria-label={t('backToGames')}
           className={ICON_BUTTON_PLAIN_CLASS}>
           <ArrowLeftIcon size={18} />
         </Link>
@@ -85,24 +87,24 @@ export default function EditorToolbar({
           <TabsList className="h-auto bg-gray-100 p-0.5">
             <TabsTrigger
               value="settings"
-              aria-label="设置"
+              aria-label={t('settings')}
               className="h-auto flex-none gap-1.5 px-3 py-3 text-xs sm:px-2.5 sm:py-1.5">
               <GearIcon size={14} />
-              <span className="hidden sm:inline">设置</span>
+              <span className="hidden sm:inline">{t('settings')}</span>
             </TabsTrigger>
             <TabsTrigger
               value="story"
-              aria-label="故事"
+              aria-label={t('story')}
               className="h-auto flex-none gap-1.5 px-3 py-3 text-xs sm:px-2.5 sm:py-1.5">
               <BookOpenIcon size={14} />
-              <span className="hidden sm:inline">故事</span>
+              <span className="hidden sm:inline">{t('story')}</span>
             </TabsTrigger>
             <TabsTrigger
               value="flowchart"
-              aria-label="流程图"
+              aria-label={t('flowchart')}
               className="h-auto flex-none gap-1.5 px-3 py-3 text-xs sm:px-2.5 sm:py-1.5">
               <GitBranchIcon size={14} />
-              <span className="hidden sm:inline">流程图</span>
+              <span className="hidden sm:inline">{t('flowchart')}</span>
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -118,15 +120,15 @@ export default function EditorToolbar({
             <button
               onClick={onAddScene}
               className={ICON_BUTTON_CLASS}
-              aria-label="添加场景"
-              title="添加场景">
+              aria-label={t('addScene')}
+              title={t('addScene')}>
               <PlusCircleIcon size={16} />
             </button>
             <button
               onClick={onLayout}
               className={ICON_BUTTON_CLASS}
-              aria-label="自动布局"
-              title="自动布局">
+              aria-label={t('autoLayout')}
+              title={t('autoLayout')}>
               <LayoutIcon size={16} />
             </button>
             <div className="w-px h-5 bg-gray-200 mx-1" />
@@ -142,8 +144,8 @@ export default function EditorToolbar({
                 ? 'text-gray-900 bg-gray-100 border-gray-300'
                 : 'text-gray-500 hover:bg-gray-100 border-gray-200'
             }`}
-            aria-label="变量/角色面板"
-            title="变量/角色面板">
+            aria-label={t('sidebarPanel')}
+            title={t('sidebarPanel')}>
             <SidebarIcon size={16} />
           </button>
         )}
@@ -154,8 +156,8 @@ export default function EditorToolbar({
           target="_blank"
           rel="noopener noreferrer"
           className={ICON_BUTTON_CLASS}
-          aria-label="预览作品"
-          title="预览">
+          aria-label={t('previewAria')}
+          title={t('preview')}>
           <ArrowSquareOutIcon size={16} />
         </a>
 
@@ -168,10 +170,10 @@ export default function EditorToolbar({
                 ? 'bg-orange-500 text-white border-orange-500'
                 : 'text-gray-600 hover:bg-gray-100 border-gray-200'
             }`}
-            aria-label="AI 助手"
-            title="AI 助手">
+            aria-label={t('aiAssistant')}
+            title={t('aiAssistant')}>
             <RobotIcon size={14} />
-            <span className="hidden sm:inline">AI 助手</span>
+            <span className="hidden sm:inline">{t('aiAssistant')}</span>
           </button>
         )}
 
@@ -179,8 +181,8 @@ export default function EditorToolbar({
         {!saving && (
           <span
             aria-live="polite"
-            className={`text-xs hidden sm:inline ${SAVE_STATUS_MAP[saveStatus].className}`}>
-            {SAVE_STATUS_MAP[saveStatus].label}
+            className={`text-xs hidden sm:inline ${SAVE_STATUS_STYLE[saveStatus]}`}>
+            {t(saveStatus)}
           </span>
         )}
 
@@ -189,9 +191,9 @@ export default function EditorToolbar({
           onClick={onSave}
           disabled={saving}
           className="flex min-h-10 min-w-10 items-center gap-1.5 bg-orange-500 px-3 py-2.5 rounded text-white hover:bg-orange-600 active:bg-orange-700 disabled:opacity-50 text-xs font-medium sm:min-h-0 sm:min-w-0 sm:py-1.5"
-          aria-label={saving ? '保存中' : '保存'}>
+          aria-label={saving ? t('savingShort') : t('save')}>
           <FloppyDiskIcon size={14} />
-          <span className="hidden sm:inline">{saving ? '保存中...' : '保存'}</span>
+          <span className="hidden sm:inline">{saving ? t('saving') : t('save')}</span>
         </button>
       </div>
     </header>

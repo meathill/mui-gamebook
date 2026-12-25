@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useTranslations } from 'next-intl';
 import { parse, stringify } from '@roudanio/parser';
 import { gameToFlow, flowToGame, replaceEditorSceneAssetUrl, SceneNodeData } from '@/lib/editor/transformers';
 import { pendingOperationsManager, isPlaceholderUrl, extractOperationId } from '@/lib/pending-operations-manager';
@@ -51,8 +52,12 @@ interface UseEditorDataReturn {
 }
 
 export function useEditorData({ id, setNodes }: UseEditorDataProps): UseEditorDataReturn {
+  const t = useTranslations('editor.data');
   const dialog = useDialog();
-  const { revisionRef, persist } = useEditorPersistence(id);
+  const { revisionRef, persist } = useEditorPersistence(id, {
+    conflict: t('cloudConflict'),
+    saveFailed: t('saveFailed'),
+  });
   const conflictNotifiedRef = useRef(false);
 
   const [originalGame, setOriginalGame] = useState<EditorGame | null>(null);
@@ -95,12 +100,12 @@ export function useEditorData({ id, setNodes }: UseEditorDataProps): UseEditorDa
       });
 
       if (result.status === 'failed') {
-        dialog.error(`视频生成失败：${result.error || '未知错误'}`);
+        dialog.error(t('videoFailed', { error: result.error || t('unknownError') }));
       }
 
       registeredOperationsRef.current.delete(operationId);
     },
-    [setNodes, dialog],
+    [setNodes, dialog, t],
   );
 
   // 加载游戏数据 + 草稿恢复检测
@@ -129,10 +134,7 @@ export function useEditorData({ id, setNodes }: UseEditorDataProps): UseEditorDa
 
         if (draft && draft.content !== data.content && draft.savedAt > cloudUpdatedAt) {
           // 本地草稿比云端更新，提示用户
-          const useLocal = await dialog.confirm(
-            '检测到本地有未保存的草稿（比云端版本更新），是否恢复？选择"取消"将使用云端版本。',
-            '恢复本地草稿？',
-          );
+          const useLocal = await dialog.confirm(t('restoreDraftMessage'), t('restoreDraftTitle'));
           if (useLocal) {
             contentToUse = draft.content;
           } else {
@@ -240,7 +242,7 @@ export function useEditorData({ id, setNodes }: UseEditorDataProps): UseEditorDa
         trackPublishStory({ gameId: id, slug: saveResult.slug ?? slug });
       }
       wasPublishedRef.current = nowPublished;
-      await dialog.success('保存成功！');
+      await dialog.success(t('saveSuccess'));
       return true;
     } catch (err) {
       await dialog.error((err as Error).message);
@@ -260,7 +262,7 @@ export function useEditorData({ id, setNodes }: UseEditorDataProps): UseEditorDa
       bindGameIdToSession(id);
       return true;
     } catch (error) {
-      if (error instanceof Error && error.message.startsWith('云端作品已更新') && !conflictNotifiedRef.current) {
+      if (error instanceof Error && error.message === t('cloudConflict') && !conflictNotifiedRef.current) {
         conflictNotifiedRef.current = true;
         void dialog.error(error.message);
       }
@@ -269,20 +271,20 @@ export function useEditorData({ id, setNodes }: UseEditorDataProps): UseEditorDa
   }
 
   async function handleGenerateAssets(): Promise<void> {
-    const confirmed = await dialog.confirm('这将扫描所有节点并生成缺失的 AI 素材。可能需要一些时间，确定继续吗？');
+    const confirmed = await dialog.confirm(t('batchAssetsConfirm'));
     if (!confirmed) return;
 
     try {
       const res = await fetch(`/api/cms/games/${id}/batch-generate-assets`, { method: 'POST' });
       const data = (await res.json()) as { updatedCount?: number; error?: string };
       if (res.ok) {
-        await dialog.success(`成功生成 ${data.updatedCount} 个素材！页面即将刷新...`);
+        await dialog.success(t('batchAssetsSuccess', { count: data.updatedCount ?? 0 }));
         window.location.reload();
       } else {
         throw new Error(data.error);
       }
     } catch (e) {
-      await dialog.error(`素材生成失败：${(e as Error).message}`);
+      await dialog.error(t('batchAssetsFailed', { error: (e as Error).message }));
     }
   }
 
@@ -304,7 +306,7 @@ export function useEditorData({ id, setNodes }: UseEditorDataProps): UseEditorDa
         setViewMode('visual');
       }
     } else {
-      await dialog.error(`导入的脚本无效：${result.error}`);
+      await dialog.error(t('importInvalid', { error: result.error }));
     }
   }
 

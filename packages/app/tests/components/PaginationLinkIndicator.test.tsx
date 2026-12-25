@@ -1,5 +1,17 @@
 import { render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
+import zhMessages from '@/i18n/messages/zh.json';
+
+function renderWithIntl(ui: React.ReactElement) {
+  return render(
+    <NextIntlClientProvider
+      locale="zh"
+      messages={zhMessages}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
 
 const mockUseLinkStatus = vi.fn(() => ({ pending: false }));
 
@@ -13,7 +25,7 @@ describe('PaginationLinkIndicator', () => {
   it('未处于导航 pending 时正常渲染原内容', () => {
     mockUseLinkStatus.mockReturnValue({ pending: false });
 
-    render(
+    renderWithIntl(
       <PaginationLinkIndicator>
         <span>2</span>
       </PaginationLinkIndicator>,
@@ -26,7 +38,7 @@ describe('PaginationLinkIndicator', () => {
   it('导航 pending 时渲染旋转指示器与 data-pending/aria-busy 标记', () => {
     mockUseLinkStatus.mockReturnValue({ pending: true });
 
-    const { container } = render(
+    const { container } = renderWithIntl(
       <PaginationLinkIndicator>
         <span>2</span>
       </PaginationLinkIndicator>,

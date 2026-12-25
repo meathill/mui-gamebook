@@ -322,7 +322,7 @@ export default function GamePlayer({
             <div className="w-full sm:relative absolute inset-0 overflow-hidden bg-gray-100">
               <Image
                 src={sceneImgError ? PLACEHOLDER_COVER : resolveCoverSrc(currentImageUrl)}
-                alt={game.title ? `${game.title} 场景插画` : '场景插画'}
+                alt={game.title ? t('sceneIllustrationWithTitle', { title: game.title }) : t('sceneIllustration')}
                 width={1200}
                 height={675}
                 className={`w-full h-full object-cover sm:h-auto sm:object-contain transition-opacity duration-700 ease-in-out ${imageLoading ? 'opacity-50 blur-sm' : 'opacity-100 blur-0'}`}
@@ -343,7 +343,7 @@ export default function GamePlayer({
               {/* 移动端文本隐藏时的提示 */}
               {!textVisible && (
                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/70 text-sm sm:hidden">
-                  点击显示文字
+                  {t('tapToShowText')}
                 </div>
               )}
             </div>
@@ -375,7 +375,9 @@ export default function GamePlayer({
                 <button
                   className={`w-full text-left px-4 py-2 sm:py-4 border-2 rounded-xl transition-all group shadow-sm hover:shadow-md flex items-center gap-3 ${currentImageUrl ? 'bg-white/90 backdrop-blur-sm border-white/50 hover:bg-white hover:border-orange-400 sm:bg-transparent sm:backdrop-blur-none sm:border-amber-100' : 'border-amber-100'} hover:border-orange-400 hover:bg-orange-50`}
                   onClick={handleContinue}>
-                  <span className="font-medium text-amber-800 group-hover:text-orange-700 text-lg flex-1">继续</span>
+                  <span className="font-medium text-amber-800 group-hover:text-orange-700 text-lg flex-1">
+                    {t('continue')}
+                  </span>
                 </button>
               )}
 

@@ -8,6 +8,7 @@ import * as schema from '@/db/schema';
 import { isAdminUser } from '@/lib/admin';
 import { getSession } from '@/lib/auth-server';
 import { getGameBySlug } from '@/lib/games';
+import { loadStudioMessages, resolveStudioLocale } from '@/i18n/studio-locale';
 import { GamePlayerImmersive } from '@/components/game-player';
 import GamePlayer from '@/components/GamePlayer';
 
@@ -26,15 +27,23 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, locale] = await Promise.all([params, resolveStudioLocale()]);
+  const studio = await loadStudioMessages(locale);
+  const copy = studio.my.preview as { metaTitle: string };
   return {
-    title: `预览：${slug}`,
+    title: copy.metaTitle.replace('{slug}', slug),
     robots: { index: false, follow: false },
   };
 }
 
 export default async function PreviewPage({ params }: Props) {
-  const { slug } = await params;
+  const [{ slug }, locale] = await Promise.all([params, resolveStudioLocale()]);
+  const studio = await loadStudioMessages(locale);
+  const previewCopy = studio.my.preview as {
+    shadowBannedBanner: string;
+    unpublishedBanner: string;
+    backToMyGames: string;
+  };
 
   const session = await getSession();
   if (!session?.user?.email) {
@@ -61,9 +70,9 @@ export default async function PreviewPage({ params }: Props) {
   }
 
   const banner = gameRow.shadowBanned
-    ? { text: '此作品已被封禁，仅你和管理员可见。', tone: 'bg-red-50 text-red-700 border-red-200' }
+    ? { text: previewCopy.shadowBannedBanner, tone: 'bg-red-50 text-red-700 border-red-200' }
     : !gameRow.published
-      ? { text: '预览模式：此作品尚未发布，仅作者和管理员可见。', tone: 'bg-amber-50 text-amber-700 border-amber-200' }
+      ? { text: previewCopy.unpublishedBanner, tone: 'bg-amber-50 text-amber-700 border-amber-200' }
       : null;
 
   return (
@@ -74,7 +83,7 @@ export default async function PreviewPage({ params }: Props) {
           <Link
             href="/my/games"
             className="underline underline-offset-2">
-            返回我的作品
+            {previewCopy.backToMyGames}
           </Link>
         </div>
       )}

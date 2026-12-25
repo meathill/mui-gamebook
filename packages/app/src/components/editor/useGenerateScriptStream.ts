@@ -3,13 +3,6 @@ import { getGameSessionHeaders } from '@/lib/editor/game-session';
 
 export type GenerationPhase = 'idle' | 'thinking' | 'writing' | 'correcting';
 
-export const PHASE_LABELS: Record<GenerationPhase, string> = {
-  idle: '生成游戏脚本',
-  thinking: 'AI 思考中...',
-  writing: '正在编写剧本...',
-  correcting: '正在修正剧本...',
-};
-
 type SSEGenerateEvent =
   | { type: 'phase'; phase: 'thinking' | 'correcting' }
   | { type: 'reasoning'; delta: string }
@@ -76,11 +69,11 @@ export function useGenerateScriptStream() {
         const data = (await res.json()) as {
           error: string;
         };
-        throw new Error(data.error || '生成失败');
+        throw new Error(data.error || 'Generation failed');
       }
 
       const reader = res.body?.getReader();
-      if (!reader) throw new Error('无法读取响应流');
+      if (!reader) throw new Error('Unable to read response stream');
 
       const decoder = new TextDecoder();
       let buffer = '';
@@ -127,7 +120,7 @@ export function useGenerateScriptStream() {
         }
       }
 
-      if (!script) throw new Error('未能生成剧本');
+      if (!script) throw new Error('Failed to generate script');
 
       handlers.onDone(script);
     } catch (e: unknown) {

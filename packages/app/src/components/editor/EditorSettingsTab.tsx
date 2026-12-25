@@ -1,4 +1,5 @@
 import { XIcon } from '@phosphor-icons/react/dist/ssr';
+import { useLocale, useTranslations } from 'next-intl';
 import type { EditorGame } from '@/lib/editor/useEditorData';
 import MDEditor from '@uiw/react-md-editor';
 import QQGroupInvite from '@/components/QQGroupInvite';
@@ -22,6 +23,8 @@ interface Props {
 }
 
 export default function EditorSettingsTab({ game, id, onChange, onSlugChange, slug, content }: Props) {
+  const t = useTranslations('editor.settings');
+  const isZh = useLocale() === 'zh';
   function handleChange(field: string, value: string | number | boolean | Record<string, unknown>) {
     onChange({ ...game, [field]: value });
   }
@@ -45,14 +48,14 @@ export default function EditorSettingsTab({ game, id, onChange, onSlugChange, sl
 
   return (
     <div className="p-6 max-w-5xl mx-auto bg-white rounded-lg shadow-sm border border-gray-200">
-      <h2 className="text-xl font-bold text-gray-900 mb-8 pb-4 border-b">游戏配置</h2>
+      <h2 className="text-xl font-bold text-gray-900 mb-8 pb-4 border-b">{t('heading')}</h2>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column: Meta */}
         <div className="lg:col-span-2 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">标题</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t('title')}</label>
               <Input
                 type="text"
                 value={game.title}
@@ -61,15 +64,15 @@ export default function EditorSettingsTab({ game, id, onChange, onSlugChange, sl
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Slug</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t('slug')}</label>
               <Input
                 type="text"
                 value={slug}
                 onChange={(e) => onSlugChange(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}
                 className="block"
-                placeholder="game-url-slug"
+                placeholder={t('slugPlaceholder')}
               />
-              <p className="mt-1 text-xs text-gray-500">URL 路径标识，仅支持小写字母、数字和连字符</p>
+              <p className="mt-1 text-xs text-gray-500">{t('slugHint')}</p>
             </div>
           </div>
 
@@ -77,7 +80,7 @@ export default function EditorSettingsTab({ game, id, onChange, onSlugChange, sl
             <label
               htmlFor="game-language"
               className="block text-sm font-medium text-gray-700 mb-1">
-              作品语言
+              {t('language')}
             </label>
             <NativeSelect
               id="game-language"
@@ -88,11 +91,11 @@ export default function EditorSettingsTab({ game, id, onChange, onSlugChange, sl
               <option value="en">English</option>
               <option value="ja">日本語</option>
             </NativeSelect>
-            <p className="mt-1 text-xs text-gray-500">用于对应语言站点的优先展示和筛选</p>
+            <p className="mt-1 text-xs text-gray-500">{t('languageHint')}</p>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">描述</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t('description')}</label>
             <Textarea
               value={game.description || ''}
               onChange={(e) => handleChange('description', e.target.value)}
@@ -107,7 +110,7 @@ export default function EditorSettingsTab({ game, id, onChange, onSlugChange, sl
           />
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">标签</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t('tags')}</label>
             <div className="flex flex-wrap gap-2 p-2 border border-gray-300 rounded-md bg-white">
               {(game.tags || []).map((tag) => (
                 <span
@@ -123,7 +126,7 @@ export default function EditorSettingsTab({ game, id, onChange, onSlugChange, sl
               ))}
               <Input
                 type="text"
-                placeholder="输入后按回车..."
+                placeholder={t('tagsPlaceholder')}
                 onKeyDown={handleTagsChange}
                 className="h-auto flex-1 min-w-[80px] border-0 px-0 focus-visible:ring-0"
               />
@@ -131,7 +134,7 @@ export default function EditorSettingsTab({ game, id, onChange, onSlugChange, sl
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">背景故事</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">{t('backgroundStory')}</label>
             <div data-color-mode="light">
               <MDEditor
                 value={game.backgroundStory || ''}
@@ -171,7 +174,7 @@ export default function EditorSettingsTab({ game, id, onChange, onSlugChange, sl
           />
 
           <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-            <h3 className="text-sm font-medium text-gray-900 mb-3">发布状态</h3>
+            <h3 className="text-sm font-medium text-gray-900 mb-3">{t('publishStatus')}</h3>
             <label className="flex items-center gap-3 cursor-pointer">
               <div className="relative">
                 <input
@@ -183,11 +186,11 @@ export default function EditorSettingsTab({ game, id, onChange, onSlugChange, sl
                 <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-orange-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
               </div>
               <span className={`text-sm font-medium ${game.published ? 'text-green-700' : 'text-gray-500'}`}>
-                {game.published ? '已发布' : '草稿'}
+                {game.published ? t('published') : t('draft')}
               </span>
             </label>
-            <p className="text-xs text-gray-500 mt-2">已发布的游戏会在首页对所有人可见。</p>
-            {game.published && (
+            <p className="text-xs text-gray-500 mt-2">{t('publishHint')}</p>
+            {game.published && isZh && (
               <div className="mt-4 pt-4 border-t border-gray-200">
                 <p className="text-xs text-gray-500 mb-3">作品发布啦！欢迎进 QQ 群分享你的作品，听听玩家的反馈：</p>
                 <QQGroupInvite size="sm" />
@@ -197,22 +200,22 @@ export default function EditorSettingsTab({ game, id, onChange, onSlugChange, sl
 
           {/* AI Style Config */}
           <div className="p-4 bg-blue-50 rounded-lg border border-blue-100 space-y-3">
-            <h3 className="text-sm font-medium text-blue-900">AI 风格（作用于全篇故事）</h3>
+            <h3 className="text-sm font-medium text-blue-900">{t('aiStyleHeading')}</h3>
             <div>
-              <label className="block text-xs text-blue-700 mb-1">图片风格</label>
+              <label className="block text-xs text-blue-700 mb-1">{t('imageStyle')}</label>
               <Textarea
                 value={game.ai?.style?.image || ''}
                 onChange={(e) => handleChange('ai', { ...game.ai, style: { ...game.ai.style, image: e.target.value } })}
-                placeholder="全局艺术风格提示词（如：水彩画风，奇幻风格）..."
+                placeholder={t('imageStylePlaceholder')}
                 className="h-16 resize-none"
               />
             </div>
             <div>
-              <label className="block text-xs text-blue-700 mb-1">TTS 语言风格</label>
+              <label className="block text-xs text-blue-700 mb-1">{t('ttsStyle')}</label>
               <Textarea
                 value={game.ai?.style?.tts || ''}
                 onChange={(e) => handleChange('ai', { ...game.ai, style: { ...game.ai.style, tts: e.target.value } })}
-                placeholder="语音朗读风格（如：用讲童话故事的语气，语速适中，温柔亲切）..."
+                placeholder={t('ttsStylePlaceholder')}
                 className="h-16 resize-none"
               />
             </div>

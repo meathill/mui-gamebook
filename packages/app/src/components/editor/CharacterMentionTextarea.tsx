@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useMemo, KeyboardEvent, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import type { AICharacter } from '@roudanio/parser/src/types';
 import { isImeComposing } from '@/lib/keyboard';
 import { Textarea } from '@/components/ui/textarea';
@@ -29,6 +30,7 @@ export default function CharacterMentionTextarea({
   className,
   disabled,
 }: CharacterMentionTextareaProps) {
+  const t = useTranslations('editor.characters');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [showPopover, setShowPopover] = useState(false);
   const [popoverPosition, setPopoverPosition] = useState({ x: 0, y: 0 });
@@ -225,7 +227,7 @@ export default function CharacterMentionTextarea({
       {/* 可用角色提示 */}
       {characterList.length > 0 && (
         <div className="mt-1 text-xs text-gray-400 flex flex-wrap gap-1">
-          <span>可用角色：</span>
+          <span>{t('mentionAvailable')}</span>
           {characterList.slice(0, 5).map((char) => (
             <button
               key={char.id}
@@ -249,7 +251,9 @@ export default function CharacterMentionTextarea({
               @{char.id}
             </button>
           ))}
-          {characterList.length > 5 && <span className="text-gray-300">+{characterList.length - 5} 更多</span>}
+          {characterList.length > 5 && (
+            <span className="text-gray-300">{t('mentionMore', { count: characterList.length - 5 })}</span>
+          )}
         </div>
       )}
     </div>

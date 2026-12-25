@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { MusicNotesIcon, MusicNotesMinusIcon } from '@phosphor-icons/react';
 
 interface BgmToggleProps {
@@ -11,7 +12,8 @@ interface BgmToggleProps {
 
 /** 背景音乐开关 */
 export default function BgmToggle({ enabled, onToggle, variant = 'standard' }: BgmToggleProps) {
-  const label = enabled ? '背景音乐：开（点击关闭）' : '背景音乐：关（点击开启）';
+  const t = useTranslations('game');
+  const label = enabled ? t('bgmOn') : t('bgmOff');
   const className =
     variant === 'immersive'
       ? `p-1.5 rounded-full transition ${enabled ? 'text-white hover:bg-white/10' : 'text-white/40 hover:text-white/70 hover:bg-white/10'}`

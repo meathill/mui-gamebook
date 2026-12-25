@@ -79,7 +79,7 @@ function DialogContent({
             data-slot="dialog-close"
             className="absolute top-3 right-3 inline-flex min-h-10 min-w-10 items-center justify-center rounded opacity-70 transition-opacity hover:opacity-100 active:bg-gray-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
             <XIcon />
-            <span className="sr-only">关闭</span>
+            <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>

@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { parse } from '@roudanio/parser';
 import { useEditorData } from '@/lib/editor/useEditorData';
+import { StudioIntlProvider } from '../../helpers/studio-intl';
 
 const dialog = vi.hoisted(() => ({ confirm: vi.fn(), success: vi.fn(), error: vi.fn() }));
 vi.mock('@/components/Dialog', () => ({ useDialog: () => dialog }));
@@ -28,7 +29,7 @@ beforeEach(() => {
 describe('文本保存与快速表单兼容', () => {
   it('手动保存沿用最新文本，保留扩展字段和改名后的触发器', async () => {
     const setNodes = vi.fn();
-    const { result } = renderHook(() => useEditorData({ id: 'test', setNodes }));
+    const { result } = renderHook(() => useEditorData({ id: 'test', setNodes }), { wrapper: StudioIntlProvider });
     await waitFor(() => expect(result.current.loading).toBe(false));
     const latest = SOURCE.replaceAll('end', '终点').replace('[继续]', '[继续阅读]');
     act(() => result.current.setTextContent(latest));

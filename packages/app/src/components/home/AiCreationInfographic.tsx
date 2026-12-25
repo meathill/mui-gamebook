@@ -122,7 +122,7 @@ export default async function AiCreationInfographic() {
                   weight="fill"
                   className={`w-3.5 h-3.5 ${accent}`}
                 />
-                <span>开箱即用 · 极速响应</span>
+                <span>{t('aiStudio.readyFast')}</span>
               </div>
             </div>
           ))}
@@ -210,9 +210,9 @@ export default async function AiCreationInfographic() {
             <div>
               <div className="flex items-center gap-2 mb-1 flex-wrap">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-orange-400 bg-orange-500/20 px-2 py-0.5 rounded border border-orange-500/30">
-                  限时福利
+                  {t('aiStudio.promoTag')}
                 </span>
-                <h4 className="text-base sm:text-lg font-bold text-white">AI 辅助创作套件 · 免费开始，订阅扩容</h4>
+                <h4 className="text-base sm:text-lg font-bold text-white">{t('aiStudio.promoTitle')}</h4>
               </div>
               <p className="text-xs sm:text-sm text-stone-300 max-w-2xl">{t('aiStudio.freeBanner')}</p>
             </div>

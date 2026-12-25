@@ -54,6 +54,11 @@ export function buildTagJsonLd(options: {
   total: number;
   siteUrl?: string;
   locale?: Locale;
+  labels?: {
+    home: string;
+    games: string;
+    page: string;
+  };
 }) {
   const locale = options.locale ?? 'zh';
   const decodedTag = safeDecodeTag(options.tag);
@@ -66,10 +71,9 @@ export function buildTagJsonLd(options: {
   const localizedGames = `${baseUrl}${withLocalePrefix('/games', locale)}`;
   const tagFirstPageUrl = `${baseUrl}${withLocalePrefix(tagBasePath, locale)}`;
   const canonicalUrl = `${baseUrl}${withLocalePrefix(catalogPageHref(tagBasePath, currentPage), locale)}`;
-  const homeLabel = locale === 'en' ? 'Home' : locale === 'ja' ? 'ホーム' : '首页';
-  const gamesLabel = locale === 'en' ? 'Interactive Fiction' : locale === 'ja' ? 'インタラクティブ小説' : '互动小说';
-  const pageLabel =
-    locale === 'en' ? `Page ${currentPage}` : locale === 'ja' ? `${currentPage}ページ` : `第 ${currentPage} 页`;
+  const homeLabel = options.labels?.home ?? 'Home';
+  const gamesLabel = options.labels?.games ?? 'Interactive Fiction';
+  const pageLabel = options.labels?.page ?? `Page ${currentPage}`;
 
   const breadcrumbLd = {
     '@context': 'https://schema.org',
@@ -133,6 +137,11 @@ export async function TagCatalog({ tag, page, locale = 'zh' }: { tag: string; pa
     games,
     total,
     locale,
+    labels: {
+      home: t('breadcrumbHome'),
+      games: t('breadcrumbGames'),
+      page: t('breadcrumbPage', { page: currentPage }),
+    },
   });
 
   return (

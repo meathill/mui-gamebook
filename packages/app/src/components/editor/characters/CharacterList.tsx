@@ -1,4 +1,5 @@
 import { TrashIcon } from '@phosphor-icons/react/dist/ssr';
+import { useTranslations } from 'next-intl';
 import type { AICharacter } from '@roudanio/parser/src/types';
 
 interface Props {
@@ -10,11 +11,10 @@ interface Props {
 }
 
 export default function CharacterList({ characters, selectedId, onSelect, onDelete, searchQuery }: Props) {
+  const t = useTranslations('editor.characters');
   if (characters.length === 0) {
     return (
-      <div className="p-4 text-center text-gray-400 text-sm">
-        {searchQuery ? '未找到匹配的角色' : '暂无角色，点击 + 创建'}
-      </div>
+      <div className="p-4 text-center text-gray-400 text-sm">{searchQuery ? t('emptySearch') : t('emptyList')}</div>
     );
   }
 
@@ -53,7 +53,7 @@ export default function CharacterList({ characters, selectedId, onSelect, onDele
               onDelete(id);
             }}
             className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded opacity-0 group-hover:opacity-100 transition-opacity"
-            title="删除角色">
+            title={t('deleteTitle')}>
             <TrashIcon size={14} />
           </button>
         </div>

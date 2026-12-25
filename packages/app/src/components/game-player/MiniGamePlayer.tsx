@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useEffect, useCallback, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { SpinnerIcon } from '@phosphor-icons/react';
 import type { RuntimeState } from '@roudanio/parser/src/types';
 import { trackClientError } from '@mui-gamebook/site-common/utils';
@@ -19,6 +20,7 @@ interface MiniGamePlayerProps {
 }
 
 export default function MiniGamePlayer({ url, variables, runtimeState, onComplete }: MiniGamePlayerProps) {
+  const t = useTranslations('game');
   const containerRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<MiniGameAPI | null>(null);
   const [loading, setLoading] = useState(false);
@@ -41,7 +43,7 @@ export default function MiniGamePlayer({ url, variables, runtimeState, onComplet
   const loadGame = useCallback(
     async (container: HTMLDivElement) => {
       if (!url) {
-        setError('小游戏 URL 未配置');
+        setError(t('minigame.noUrl'));
         return;
       }
 
@@ -54,7 +56,7 @@ export default function MiniGamePlayer({ url, variables, runtimeState, onComplet
           mode: 'cors',
         });
         if (!response.ok) {
-          throw new Error(`加载失败: ${response.status}`);
+          throw new Error(t('minigame.loadStatusFailed', { status: response.status }));
         }
         const code = await response.text();
 
@@ -67,7 +69,7 @@ export default function MiniGamePlayer({ url, variables, runtimeState, onComplet
           const game: MiniGameAPI = gameModule.default || gameModule;
 
           if (!game.init || !game.onComplete || !game.destroy) {
-            throw new Error('小游戏模块缺少必要的接口（需要 init, onComplete, destroy）');
+            throw new Error(t('minigame.invalidInterface'));
           }
 
           gameRef.current = game;
@@ -90,15 +92,15 @@ export default function MiniGamePlayer({ url, variables, runtimeState, onComplet
         // 小游戏代码经 Blob 同源执行，失败信息可定位到具体作品/代码（issue #37）
         trackClientError({
           type: 'caught',
-          message: (e as Error).message || '加载小游戏失败',
+          message: (e as Error).message || t('minigame.genericError'),
           context: 'minigame-load',
         });
-        setError((e as Error).message || '加载小游戏失败');
+        setError((e as Error).message || t('minigame.genericError'));
       } finally {
         setLoading(false);
       }
     },
-    [url, getGameVariables, onComplete],
+    [url, getGameVariables, onComplete, t],
   );
 
   // 当容器出现且已开始时，加载游戏
@@ -118,14 +120,14 @@ export default function MiniGamePlayer({ url, variables, runtimeState, onComplet
           console.error('销毁小游戏失败:', e);
           trackClientError({
             type: 'caught',
-            message: (e as Error).message || '销毁小游戏失败',
+            message: (e as Error).message || t('minigame.destroyError'),
             context: 'minigame-destroy',
           });
         }
         gameRef.current = null;
       }
     };
-  }, []);
+  }, [t]);
 
   function handleStart() {
     setIsStarted(true);
@@ -141,12 +143,12 @@ export default function MiniGamePlayer({ url, variables, runtimeState, onComplet
   if (error) {
     return (
       <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-center">
-        <p className="text-red-600 text-sm mb-2">小游戏加载失败</p>
+        <p className="text-red-600 text-sm mb-2">{t('minigame.titleFailed')}</p>
         <p className="text-red-500 text-xs">{error}</p>
         <button
           onClick={handleRetry}
           className="mt-3 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-500 text-sm">
-          重试
+          {t('minigame.retry')}
         </button>
       </div>
     );
@@ -155,11 +157,11 @@ export default function MiniGamePlayer({ url, variables, runtimeState, onComplet
   if (!isStarted) {
     return (
       <div className="bg-purple-50 border border-purple-200 rounded-lg p-6 text-center">
-        <p className="text-purple-700 mb-4">准备好开始小游戏了吗？</p>
+        <p className="text-purple-700 mb-4">{t('minigame.readyPrompt')}</p>
         <button
           onClick={handleStart}
           className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-500 font-medium shadow-md hover:shadow-lg transition-all">
-          开始游戏
+          {t('minigame.start')}
         </button>
       </div>
     );
@@ -174,7 +176,7 @@ export default function MiniGamePlayer({ url, variables, runtimeState, onComplet
               size={32}
               className="mx-auto text-purple-600 animate-spin"
             />
-            <p className="text-gray-600 mt-2 text-sm">加载小游戏中...</p>
+            <p className="text-gray-600 mt-2 text-sm">{t('minigame.loading')}</p>
           </div>
         </div>
       )}

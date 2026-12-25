@@ -14,8 +14,18 @@
     "close": "Close",
     "previousPage": "Previous",
     "nextPage": "Next",
+    "pageLoading": "Loading page",
+    "pagination": "Pagination",
+    "morePages": "More pages",
     "allLanguages": "All",
     "storyLanguageNotice": "This story is written in {language}",
+    "dialog": {
+      "alertTitle": "Notice",
+      "confirmTitle": "Confirm",
+      "successTitle": "Success",
+      "errorTitle": "Error",
+      "ok": "OK"
+    },
     "languageNames": {
       "zh": "Chinese",
       "en": "English",
@@ -44,7 +54,11 @@
     "admin": "Dashboard",
     "signIn": "Sign In",
     "signOut": "Sign Out",
-    "skills": "Skills"
+    "skills": "Skills",
+    "dashboard": "Dashboard",
+    "myGames": "My Stories",
+    "createGame": "Create Story",
+    "adminPanel": "Admin Panel"
   },
   "footer": {
     "copyright": "© {year} <company>Meathill LLC</company>. All rights reserved.",
@@ -115,7 +129,26 @@
       "freeBadge": "Start free · Subscribe for more AI credits",
       "subtitle": "State-of-the-art AI models + always-ready AI Chatbot co-pilot. Start free; subscriptions unlock every capability plus more AI credits. Create interactive fiction with Markdown, generate art, music & voice, and publish everywhere.",
       "startCreating": "Start Creating",
-      "browseStories": "Browse Interactive Fiction"
+      "browseStories": "Browse Interactive Fiction",
+      "micro": {
+        "copilot": "AI Story Co-pilot",
+        "freeStart": "Free to start",
+        "media": "Art / Music / Voice",
+        "proUp": "From Pro",
+        "markdown": "Simple plain-text Markdown authoring",
+        "publish": "Instant Web Play · Steam Export"
+      },
+      "mock": {
+        "sceneText": "Snow blankets the quiet town at midnight. The priest's cross begins to glow faintly...",
+        "choice1": "[Raise the talisman and step forward]",
+        "choice2": "[Slip into the shadows and call backup]",
+        "copilotTitle": "AI Story Co-pilot · Always Ready",
+        "online": "Online",
+        "copilotReplyBefore": "“Generated snowy suspense scene art & BGM prompts, and verified branch variable ",
+        "copilotReplyAfter": " has valid logic.”",
+        "artReady": "Scene art ready",
+        "bgmReady": "Suspense BGM matched"
+      }
     },
     "aiStudio": {
       "badge": "Full Multimodal AI Studio · Free text + paid plans",
@@ -123,6 +156,9 @@
       "subtitle": "Fully connected to all high-value AI capabilities for interactive storytelling. Generous compute out of the box — empower every story with art, music, video, and voice.",
       "freeBanner": "The free tier includes the AI Story Co-pilot and script generation (text models). Scene Art, Music & SFX, and TTS require Pro or above; video generation requires Pro+. Subscriptions unlock higher monthly M Token allowances.",
       "freeCta": "Try AI Creation Tools for Free",
+      "readyFast": "Ready out of the box · Fast response",
+      "promoTag": "Launch Perk",
+      "promoTitle": "AI Creative Suite · Start free, scale as you grow",
       "chatbot": {
         "tag": "Live Chat Co-pilot",
         "title": "AI Story Co-pilot · Always Ready",
@@ -331,7 +367,10 @@
     "indexSubtitle": "Browse stories by tag",
     "backToGames": "Back to Stories",
     "gamesCount": "{count} stories",
-    "noGames": "No stories with this tag yet"
+    "noGames": "No stories with this tag yet",
+    "breadcrumbHome": "Home",
+    "breadcrumbGames": "Interactive Fiction",
+    "breadcrumbPage": "Page {page}"
   },
   "game": {
     "loading": "Loading...",
@@ -378,7 +417,42 @@
     "goToLogin": "Sign in",
     "variablesStatus": "Status ({count})",
     "expand": "Show",
-    "collapse": "Hide"
+    "collapse": "Hide",
+    "sceneIllustration": "Scene illustration",
+    "sceneIllustrationWithTitle": "{title} scene illustration",
+    "tapToShowText": "Tap to show text",
+    "continue": "Continue",
+    "tapToContinue": "Tap anywhere to continue ▼",
+    "variables": "Variables",
+    "expandVariables": "Expand variables panel",
+    "collapseVariables": "Collapse",
+    "viewVariables": "View variables",
+    "textBoxPosition": "Text box position",
+    "positionBottom": "Bottom",
+    "positionCenter": "Center",
+    "positionTop": "Top",
+    "audioPlay": "Play",
+    "audioPause": "Pause",
+    "audioResume": "Resume",
+    "audioReplay": "Replay",
+    "audioPlaying": "Playing...",
+    "audioPaused": "Paused",
+    "playVoice": "Play voice",
+    "bgmOn": "Background music: On (click to mute)",
+    "bgmOff": "Background music: Off (click to play)",
+    "ratingSubmitError": "Submission failed. Please try again later.",
+    "minigame": {
+      "noUrl": "Mini-game URL is not configured",
+      "loadStatusFailed": "Load failed: {status}",
+      "invalidInterface": "Mini-game module is missing required methods (init, onComplete, destroy)",
+      "genericError": "Failed to load mini-game",
+      "destroyError": "Failed to clean up mini-game",
+      "titleFailed": "Mini-game failed to load",
+      "retry": "Retry",
+      "readyPrompt": "Ready to start the mini-game?",
+      "start": "Start Game",
+      "loading": "Loading mini-game..."
+    }
   },
   "share": {
     "share": "Share",

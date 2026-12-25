@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { MagnifyingGlassIcon, PlusIcon, SpinnerIcon, GameControllerIcon } from '@phosphor-icons/react/dist/ssr';
 import { isImeComposing } from '@/lib/keyboard';
 import { Input } from '@/components/ui/input';
@@ -19,6 +20,7 @@ interface MiniGameSelectorProps {
 }
 
 export default function MiniGameSelector({ onSelect, onGenerate, isGenerating }: MiniGameSelectorProps) {
+  const t = useTranslations('editor.minigameSelector');
   const [minigames, setMinigames] = useState<MiniGame[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -38,7 +40,7 @@ export default function MiniGameSelector({ onSelect, onGenerate, isGenerating }:
       const res = await fetch(`/api/cms/minigames?${params.toString()}`);
       if (!res.ok) {
         const data = (await res.json()) as { error: string };
-        throw new Error(data.error || '加载失败');
+        throw new Error(data.error || t('loadFailed'));
       }
       const data = (await res.json()) as { minigames: MiniGame[] };
       setMinigames(data.minigames);
@@ -71,7 +73,7 @@ export default function MiniGameSelector({ onSelect, onGenerate, isGenerating }:
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="搜索小游戏..."
+            placeholder={t('searchPlaceholder')}
             className="w-full pl-7 pr-2 text-xs"
           />
           <MagnifyingGlassIcon
@@ -82,7 +84,7 @@ export default function MiniGameSelector({ onSelect, onGenerate, isGenerating }:
         <button
           onClick={handleSearch}
           className="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded">
-          搜索
+          {t('search')}
         </button>
         <button
           onClick={onGenerate}
@@ -96,7 +98,7 @@ export default function MiniGameSelector({ onSelect, onGenerate, isGenerating }:
           ) : (
             <PlusIcon size={12} />
           )}
-          新建
+          {t('create')}
         </button>
       </div>
 
@@ -112,7 +114,7 @@ export default function MiniGameSelector({ onSelect, onGenerate, isGenerating }:
         ) : error ? (
           <div className="text-xs text-red-500 p-2">{error}</div>
         ) : minigames.length === 0 ? (
-          <div className="text-xs text-gray-400 p-2 text-center">暂无小游戏，点击「新建」创建一个</div>
+          <div className="text-xs text-gray-400 p-2 text-center">{t('empty')}</div>
         ) : (
           <div className="divide-y divide-gray-100">
             {minigames.map((mg) => (
@@ -130,7 +132,7 @@ export default function MiniGameSelector({ onSelect, onGenerate, isGenerating }:
                 </div>
                 {mg.status !== 'completed' && (
                   <span className="text-xs text-yellow-600 bg-yellow-50 px-1 rounded">
-                    {mg.status === 'pending' ? '生成中' : '失败'}
+                    {mg.status === 'pending' ? t('pending') : t('failed')}
                   </span>
                 )}
               </button>

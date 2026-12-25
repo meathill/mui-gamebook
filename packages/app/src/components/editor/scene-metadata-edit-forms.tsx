@@ -1,6 +1,7 @@
 'use client';
 
 import { PencilIcon, SparkleIcon, SpinnerIcon } from '@phosphor-icons/react';
+import { useTranslations } from 'next-intl';
 import FileDropZone from './FileDropZone';
 import { FormActions, FormField, SelectField } from './SceneMetadataForm';
 
@@ -29,18 +30,14 @@ interface ImageEditFormProps extends EditFormProps {
   onImageClick: (url: string) => void;
 }
 
-const AUDIO_TYPE_OPTIONS = [
-  { value: 'background_music', label: '背景音乐' },
-  { value: 'sfx', label: '音效' },
-];
-
 export function EditButton({ section, onEdit }: EditButtonProps) {
+  const t = useTranslations('editor.sceneMeta');
   return (
     <button
       type="button"
       className="smc-edit-btn"
       onClick={() => onEdit(section)}
-      title="编辑">
+      title={t('edit')}>
       <PencilIcon size={12} />
     </button>
   );
@@ -58,6 +55,7 @@ export function ImageEditForm({
   onSave,
   onCancel,
 }: ImageEditFormProps) {
+  const t = useTranslations('editor.sceneMeta');
   const imageUrl = editForm.url;
 
   return (
@@ -66,26 +64,26 @@ export function ImageEditForm({
         <div className="scene-metadata-image-wrap">
           <img
             src={imageUrl}
-            alt="当前图片"
+            alt={t('currentImageAlt')}
             className="scene-metadata-thumb"
             onClick={() => onImageClick(imageUrl)}
           />
         </div>
       )}
       <FormField
-        label="图片描述"
+        label={t('imagePrompt')}
         value={editForm.prompt || ''}
         onChange={(value) => onFieldChange('prompt', value)}
         multiline
         autoFocus
       />
       <FormField
-        label="图片地址"
+        label={t('imageUrl')}
         value={editForm.url || ''}
         onChange={(value) => onFieldChange('url', value)}
       />
       <FormField
-        label="宽高比"
+        label={t('aspectRatio')}
         value={editForm.aspectRatio || ''}
         onChange={(value) => onFieldChange('aspectRatio', value)}
       />
@@ -95,7 +93,7 @@ export function ImageEditForm({
           assetType="scene"
           accept="image/*"
           onUploaded={onUploaded}
-          hint="点击或拖拽图片上传"
+          hint={t('imageDropHint')}
         />
       )}
       <div className="smc-form-actions">
@@ -113,7 +111,7 @@ export function ImageEditForm({
             ) : (
               <SparkleIcon size={12} />
             )}
-            {isGenerating ? '生成中...' : editForm.url ? '重新生成' : '生成图片'}
+            {isGenerating ? t('generating') : editForm.url ? t('regenerate') : t('generateImage')}
           </button>
         )}
         <FormActions
@@ -126,6 +124,11 @@ export function ImageEditForm({
 }
 
 export function AudioEditForm({ editForm, uploadUrl, onFieldChange, onUploaded, onSave, onCancel }: EditFormProps) {
+  const t = useTranslations('editor.sceneMeta');
+  const audioTypeOptions = [
+    { value: 'background_music', label: t('bgMusic') },
+    { value: 'sfx', label: t('sfx') },
+  ];
   return (
     <div className="smc-form">
       {editForm.url && (
@@ -137,20 +140,20 @@ export function AudioEditForm({ editForm, uploadUrl, onFieldChange, onUploaded, 
         />
       )}
       <SelectField
-        label="音频类型"
+        label={t('audioType')}
         value={editForm.type || 'background_music'}
         onChange={(value) => onFieldChange('type', value)}
-        options={AUDIO_TYPE_OPTIONS}
+        options={audioTypeOptions}
       />
       <FormField
-        label="音频描述"
+        label={t('audioPrompt')}
         value={editForm.prompt || ''}
         onChange={(value) => onFieldChange('prompt', value)}
         multiline
         autoFocus
       />
       <FormField
-        label="音频地址"
+        label={t('audioUrl')}
         value={editForm.url || ''}
         onChange={(value) => onFieldChange('url', value)}
       />
@@ -160,7 +163,7 @@ export function AudioEditForm({ editForm, uploadUrl, onFieldChange, onUploaded, 
           assetType="audio"
           accept="audio/*"
           onUploaded={onUploaded}
-          hint="点击或拖拽音频上传"
+          hint={t('audioDropHint')}
         />
       )}
       <FormActions
@@ -172,6 +175,7 @@ export function AudioEditForm({ editForm, uploadUrl, onFieldChange, onUploaded, 
 }
 
 export function VideoEditForm({ editForm, uploadUrl, onFieldChange, onUploaded, onSave, onCancel }: EditFormProps) {
+  const t = useTranslations('editor.sceneMeta');
   return (
     <div className="smc-form">
       {editForm.url && (
@@ -183,14 +187,14 @@ export function VideoEditForm({ editForm, uploadUrl, onFieldChange, onUploaded, 
         />
       )}
       <FormField
-        label="视频描述"
+        label={t('videoPrompt')}
         value={editForm.prompt || ''}
         onChange={(value) => onFieldChange('prompt', value)}
         multiline
         autoFocus
       />
       <FormField
-        label="视频地址"
+        label={t('videoUrl')}
         value={editForm.url || ''}
         onChange={(value) => onFieldChange('url', value)}
       />
@@ -200,7 +204,7 @@ export function VideoEditForm({ editForm, uploadUrl, onFieldChange, onUploaded, 
           assetType="video"
           accept="video/*"
           onUploaded={onUploaded}
-          hint="点击或拖拽视频上传"
+          hint={t('videoDropHint')}
         />
       )}
       <FormActions

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { BracketsCurlyIcon, UsersIcon, ListIcon, XIcon } from '@phosphor-icons/react';
 import { SidebarOutline, SidebarVariables, SidebarCharacters } from './sidebar';
 import { cn } from '@/lib';
@@ -29,6 +30,7 @@ export default function EditorLeftSidebar({
   onScrollToScene,
   onClose,
 }: EditorLeftSidebarProps) {
+  const t = useTranslations('editor.sidebar');
   const [tab, setTab] = useState<SidebarTab>('outline');
   const isMobile = useIsMobile();
 
@@ -50,7 +52,7 @@ export default function EditorLeftSidebar({
               tab === 'outline' ? 'text-gray-900 border-b-2 border-gray-900' : 'text-gray-500 hover:text-gray-700'
             }`}>
             <ListIcon size={14} />
-            大纲
+            {t('outline')}
           </button>
           <button
             onClick={() => setTab('variables')}
@@ -58,7 +60,7 @@ export default function EditorLeftSidebar({
               tab === 'variables' ? 'text-gray-900 border-b-2 border-gray-900' : 'text-gray-500 hover:text-gray-700'
             }`}>
             <BracketsCurlyIcon size={14} />
-            变量
+            {t('variables')}
           </button>
           <button
             onClick={() => setTab('characters')}
@@ -66,14 +68,14 @@ export default function EditorLeftSidebar({
               tab === 'characters' ? 'text-gray-900 border-b-2 border-gray-900' : 'text-gray-500 hover:text-gray-700'
             }`}>
             <UsersIcon size={14} />
-            角色
+            {t('characters')}
           </button>
         </div>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            aria-label="关闭侧栏"
+            aria-label={t('close')}
             className="md:hidden inline-flex min-h-10 min-w-10 items-center justify-center text-gray-500 active:bg-gray-100">
             <XIcon size={18} />
           </button>

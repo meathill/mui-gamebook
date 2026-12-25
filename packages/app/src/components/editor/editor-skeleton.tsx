@@ -2,7 +2,7 @@
  * 编辑器加载骨架：服务端首屏、鉴权/数据加载、过期 session 跳转期间共用。
  * 保持零重依赖，既能在 server component（loading.tsx）里渲染，也能被客户端组件复用。
  */
-export default function EditorSkeleton({ label = '正在加载编辑器…' }: { label?: string }) {
+export default function EditorSkeleton({ label = 'Loading editor…' }: { label?: string }) {
   return (
     <div
       className="grow bg-gray-50 flex flex-col"

@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
+import { isSupportedLocale, withLocalePrefix } from '@/i18n/config';
 import {
   ReactFlow,
   Controls,
@@ -43,7 +45,7 @@ import { splitFrontmatter } from '@/lib/editor/dsl-tools/markdown';
 // 非首屏重组件按需加载：设置 tab 的 @uiw/react-md-editor 是首屏包体积大头之一
 const EditorSettingsTab = dynamic(() => import('@/components/editor/EditorSettingsTab'), {
   ssr: false,
-  loading: () => <div className="p-6 text-center text-sm text-gray-500">正在加载设置…</div>,
+  loading: () => <div className="p-6 text-center text-sm text-gray-500">…</div>,
 });
 const StoryImporter = dynamic(() => import('@/components/editor/StoryImporter'), { ssr: false });
 const ChatPanel = dynamic(() => import('@/components/editor/ChatPanel'), { ssr: false });
@@ -51,6 +53,9 @@ const ChatPanel = dynamic(() => import('@/components/editor/ChatPanel'), { ssr: 
 const nodeTypes = { scene: SceneNode };
 
 export default function VisualEditor({ id, previewUrl }: { id: string; previewUrl?: string }) {
+  const t = useTranslations('editor');
+  const rawLocale = useLocale();
+  const locale = isSupportedLocale(rawLocale) ? rawLocale : 'zh';
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: session, isPending: isAuthPending } = authClient.useSession();
@@ -64,9 +69,11 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
   useEffect(() => {
     if (!isAuthPending && !session) {
       // 带上当前编辑器路径（含 query），登录后回到正在编辑的作品而不是首页
-      router.push(`/sign-in?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      router.push(
+        `${withLocalePrefix('/sign-in', locale)}?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`,
+      );
     }
-  }, [isAuthPending, session, router]);
+  }, [isAuthPending, session, router, locale]);
 
   // Store UI 状态
   const activeTab = useEditorStore((s) => s.activeTab);
@@ -269,9 +276,9 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
   });
 
   // 鉴权未知、数据加载、过期 session 跳转中：先给骨架，避免移动端看到空白/不可交互的文本
-  if (isAuthPending || loading) return <EditorSkeleton />;
+  if (isAuthPending || loading) return <EditorSkeleton label={t('skeleton.loading')} />;
   if (!session) {
-    return <EditorSkeleton label="登录状态已失效，正在前往登录页…" />;
+    return <EditorSkeleton label={t('skeleton.sessionExpired')} />;
   }
   if (error) return <div className="p-8 text-center text-red-600">{error}</div>;
 
@@ -357,7 +364,7 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
               <RichEditor
                 content={textContent}
                 onChange={handleStoryChange}
-                placeholder="开始写你的故事..."
+                placeholder={t('storyPlaceholder')}
                 gameId={id}
                 variableNames={originalGame ? Object.keys(originalGame.initialState) : []}
                 characters={originalGame?.ai.characters}

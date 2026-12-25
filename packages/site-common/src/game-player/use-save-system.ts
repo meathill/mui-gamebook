@@ -15,10 +15,10 @@ export interface UseSaveSystemReturn {
 }
 
 const DEFAULT_SLOTS: SaveSlot[] = [
-  { id: 'auto', label: '自动存档', data: null },
-  { id: 'slot1', label: '存档 1', data: null },
-  { id: 'slot2', label: '存档 2', data: null },
-  { id: 'slot3', label: '存档 3', data: null },
+  { id: 'auto', label: 'Auto Save', data: null },
+  { id: 'slot1', label: 'Save 1', data: null },
+  { id: 'slot2', label: 'Save 2', data: null },
+  { id: 'slot3', label: 'Save 3', data: null },
 ];
 
 /**

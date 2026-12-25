@@ -1,6 +1,7 @@
 'use client';
 
 import type { DisplayMode, Game, TextBoxPosition, TitleLayout } from '@roudanio/parser/src/types';
+import { useTranslations } from 'next-intl';
 import TypewriterSpeedField from './TypewriterSpeedField';
 
 type GameFieldChange = (field: string, value: string | number | boolean | Record<string, unknown>) => void;
@@ -14,19 +15,20 @@ interface PlaybackModeSectionProps {
  * 播放模式设置：展示方式（经典/沉浸）+ 标题页模版（传统/全屏）+ 沉浸模式专属的文字框位置与逐字速度
  */
 export function PlaybackModeSection({ game, onChange }: PlaybackModeSectionProps) {
+  const t = useTranslations('editor.settings.playback');
   const currentMode = game.display_mode || 'classic';
   const currentTitleLayout = game.title_layout || 'classic';
 
   return (
     <div className="p-4 bg-amber-50 rounded-lg border border-amber-100 space-y-3">
-      <h3 className="text-sm font-medium text-amber-900">播放模式</h3>
+      <h3 className="text-sm font-medium text-amber-900">{t('heading')}</h3>
       <div>
-        <label className="block text-xs text-amber-800 mb-1">展示方式</label>
+        <label className="block text-xs text-amber-800 mb-1">{t('displayMode')}</label>
         <div className="flex gap-2">
           {(
             [
-              { value: 'classic', label: '经典（图+文+选项）' },
-              { value: 'immersive', label: '沉浸（视觉小说）' },
+              { value: 'classic', label: t('modeClassic') },
+              { value: 'immersive', label: t('modeImmersive') },
             ] as { value: DisplayMode; label: string }[]
           ).map((opt) => (
             <button
@@ -44,12 +46,12 @@ export function PlaybackModeSection({ game, onChange }: PlaybackModeSectionProps
         </div>
       </div>
       <div>
-        <label className="block text-xs text-amber-800 mb-1">标题页模版</label>
+        <label className="block text-xs text-amber-800 mb-1">{t('titleLayout')}</label>
         <div className="flex gap-2">
           {(
             [
-              { value: 'classic', label: '传统（封面条 + 内容卡）' },
-              { value: 'fullscreen', label: '全屏（封面底 + 毛玻璃卡）' },
+              { value: 'classic', label: t('layoutClassic') },
+              { value: 'fullscreen', label: t('layoutFullscreen') },
             ] as { value: TitleLayout; label: string }[]
           ).map((opt) => (
             <button
@@ -69,13 +71,13 @@ export function PlaybackModeSection({ game, onChange }: PlaybackModeSectionProps
       {currentMode === 'immersive' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs text-amber-800 mb-1">文字框默认位置</label>
+            <label className="block text-xs text-amber-800 mb-1">{t('textBoxPosition')}</label>
             <div className="flex gap-1">
               {(
                 [
-                  { value: 'bottom', label: '底部' },
-                  { value: 'center', label: '居中' },
-                  { value: 'top', label: '顶部' },
+                  { value: 'bottom', label: t('posBottom') },
+                  { value: 'center', label: t('posCenter') },
+                  { value: 'top', label: t('posTop') },
                 ] as { value: TextBoxPosition; label: string }[]
               ).map((opt) => {
                 const current = game.text_box_position || 'bottom';
@@ -94,15 +96,15 @@ export function PlaybackModeSection({ game, onChange }: PlaybackModeSectionProps
                 );
               })}
             </div>
-            <p className="mt-1 text-[11px] text-amber-700/80">读者可在游戏内菜单临时覆盖。</p>
+            <p className="mt-1 text-[11px] text-amber-700/80">{t('posHint')}</p>
           </div>
           <div>
-            <label className="block text-xs text-amber-800 mb-1">逐字速度（毫秒/字）</label>
+            <label className="block text-xs text-amber-800 mb-1">{t('typewriterSpeed')}</label>
             <TypewriterSpeedField
               value={game.typewriter_speed ?? 40}
               onChange={(value) => onChange('typewriter_speed', value)}
             />
-            <p className="mt-1 text-[11px] text-amber-700/80">默认 40，数值越小越快。</p>
+            <p className="mt-1 text-[11px] text-amber-700/80">{t('typewriterSpeedHint')}</p>
           </div>
         </div>
       )}

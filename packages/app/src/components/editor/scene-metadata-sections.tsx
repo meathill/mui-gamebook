@@ -8,6 +8,7 @@ import {
   UsersIcon,
   MagnifyingGlassPlusIcon,
 } from '@phosphor-icons/react';
+import { useTranslations } from 'next-intl';
 import type { SceneMetadata } from '@/lib/editor/scene-metadata-yaml';
 import { FormActions, FormField } from './SceneMetadataForm';
 import {
@@ -19,11 +20,6 @@ import {
   type SceneMetadataFieldKey,
   type SceneMetadataSectionKey,
 } from './scene-metadata-edit-forms';
-
-const AUDIO_TYPE_LABELS: Record<string, string> = {
-  background_music: '背景音乐',
-  sfx: '音效',
-};
 
 interface SectionCommonProps {
   editingSection: SceneMetadataSectionKey | null;
@@ -59,12 +55,13 @@ export function ImageSection({
   onSave,
   onCancel,
 }: ImageSectionProps) {
+  const t = useTranslations('editor.sceneMeta');
   if (!image) return null;
   return (
     <div className="scene-metadata-section">
       <div className="scene-metadata-label">
         <ImageIcon size={13} />
-        场景图片
+        {t('sceneImage')}
         {editingSection !== 'image' && (
           <EditButton
             section="image"
@@ -91,7 +88,7 @@ export function ImageSection({
             <div className="scene-metadata-image-wrap">
               <img
                 src={image.url}
-                alt="场景图片"
+                alt={t('sceneImage')}
                 loading="lazy"
                 className="scene-metadata-thumb"
                 onClick={() => onImageClick(image.url!)}
@@ -126,12 +123,14 @@ export function AudioSection({
   onSave,
   onCancel,
 }: AudioSectionProps) {
+  const t = useTranslations('editor.sceneMeta');
   if (!audio) return null;
+  const audioLabel = audio.type === 'background_music' ? t('bgMusic') : audio.type === 'sfx' ? t('sfx') : t('audio');
   return (
     <div className="scene-metadata-section">
       <div className="scene-metadata-label">
         <MusicNoteIcon size={13} />
-        {AUDIO_TYPE_LABELS[audio.type || ''] || '音频'}
+        {audioLabel}
         {editingSection !== 'audio' && (
           <EditButton
             section="audio"
@@ -180,12 +179,13 @@ export function VideoSection({
   onSave,
   onCancel,
 }: VideoSectionProps) {
+  const t = useTranslations('editor.sceneMeta');
   if (!video) return null;
   return (
     <div className="scene-metadata-section">
       <div className="scene-metadata-label">
         <VideoIcon size={13} />
-        场景视频
+        {t('sceneVideo')}
         {editingSection !== 'video' && (
           <EditButton
             section="video"
@@ -238,12 +238,13 @@ export function MinigameSection({
   onSave,
   onCancel,
 }: MinigameSectionProps) {
+  const t = useTranslations('editor.sceneMeta');
   if (!minigame) return null;
   return (
     <div className="scene-metadata-section">
       <div className="scene-metadata-label">
         <GameControllerIcon size={13} />
-        小游戏
+        {t('minigame')}
         {editingSection !== 'minigame' && (
           <EditButton
             section="minigame"
@@ -254,14 +255,14 @@ export function MinigameSection({
       {editingSection === 'minigame' ? (
         <div className="smc-form">
           <FormField
-            label="游戏描述"
+            label={t('minigamePrompt')}
             value={editForm.prompt || ''}
             onChange={(v) => onFieldChange('prompt', v)}
             multiline
             autoFocus
           />
           <FormField
-            label="游戏地址"
+            label={t('minigameUrl')}
             value={editForm.url || ''}
             onChange={(v) => onFieldChange('url', v)}
           />
@@ -296,12 +297,13 @@ export function CharactersSection({
   onSave,
   onCancel,
 }: CharactersSectionProps) {
+  const t = useTranslations('editor.sceneMeta');
   if (!characters || characters.length === 0) return null;
   return (
     <div className="scene-metadata-section">
       <div className="scene-metadata-label">
         <UsersIcon size={13} />
-        出场角色
+        {t('characters')}
         {editingSection !== 'characters' && (
           <EditButton
             section="characters"
@@ -312,7 +314,7 @@ export function CharactersSection({
       {editingSection === 'characters' ? (
         <div className="smc-form">
           <FormField
-            label="角色 ID（逗号分隔）"
+            label={t('characterIds')}
             value={editForm.characters || ''}
             onChange={(v) => onFieldChange('characters', v)}
             autoFocus

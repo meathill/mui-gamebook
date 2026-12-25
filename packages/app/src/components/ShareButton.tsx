@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ShareNetworkIcon, CopyIcon, CheckIcon } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,6 +19,7 @@ interface ShareButtonProps {
 
 export default function ShareButton({ title, url, className = '' }: ShareButtonProps) {
   const [copied, setCopied] = useState(false);
+  const locale = useLocale();
   const t = useTranslations('share');
   const tHeader = useTranslations('header');
 
@@ -92,10 +93,12 @@ export default function ShareButton({ title, url, className = '' }: ShareButtonP
             {copied ? <CheckIcon className="w-4 h-4 text-green-500" /> : <CopyIcon className="w-4 h-4" />}
             {copied ? t('copied') : t('copyLink')}
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={shareToWeibo}>
-            <span className="flex h-4 w-4 items-center justify-center font-bold text-red-500">微</span>
-            Weibo
-          </DropdownMenuItem>
+          {locale === 'zh' && (
+            <DropdownMenuItem onClick={shareToWeibo}>
+              <span className="flex h-4 w-4 items-center justify-center font-bold text-red-500">微</span>
+              Weibo
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={shareToTwitter}>
             <span className="flex h-4 w-4 items-center justify-center">𝕏</span>X / Twitter
           </DropdownMenuItem>

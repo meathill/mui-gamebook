@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { authClient } from '@/lib/auth-client';
 import { useDialog } from '@/components/Dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { isSupportedLocale, LOCALE_BCP47, type Locale } from '@/i18n/config';
 import {
   buildAntigravityConfig,
   buildClaudeCodeCommand,
@@ -33,10 +35,10 @@ interface McpExample {
   code: string;
 }
 
-function formatDate(value: Date | string | null | undefined): string {
+function formatDate(value: Date | string | null | undefined, locale: Locale): string {
   if (!value) return '—';
   const date = typeof value === 'string' ? new Date(value) : value;
-  return date.toLocaleString('zh-CN');
+  return date.toLocaleString(LOCALE_BCP47[locale]);
 }
 
 function readTail(metadata: ApiKeyRow['metadata']): string | null {
@@ -64,13 +66,16 @@ function formatKeyLabel(item: ApiKeyRow): string {
 }
 
 const EXPIRY_OPTIONS = [
-  { value: '0', label: '不过期（推荐）', seconds: 0 },
-  { value: '30', label: '30 天', seconds: 60 * 60 * 24 * 30 },
-  { value: '90', label: '90 天', seconds: 60 * 60 * 24 * 90 },
-  { value: '365', label: '365 天', seconds: 60 * 60 * 24 * 365 },
+  { value: '0', key: 'never', seconds: 0 },
+  { value: '30', key: 'd30', seconds: 60 * 60 * 24 * 30 },
+  { value: '90', key: 'd90', seconds: 60 * 60 * 24 * 90 },
+  { value: '365', key: 'd365', seconds: 60 * 60 * 24 * 365 },
 ] as const;
 
 export default function ApiKeysPage() {
+  const t = useTranslations('my.apiKeys');
+  const rawLocale = useLocale();
+  const locale = isSupportedLocale(rawLocale) ? rawLocale : 'zh';
   const dialog = useDialog();
   const [keys, setKeys] = useState<ApiKeyRow[]>([]);
   const [name, setName] = useState('mui-gamebook-mcp');
@@ -88,36 +93,36 @@ export default function ApiKeysPage() {
     return [
       {
         id: 'generic',
-        label: '通用 mcpServers',
-        paths: 'Claude Code · Cursor · Windsurf · 多数支持 HTTP 的 MCP 客户端',
+        label: t('examples.generic.label'),
+        paths: t('examples.generic.paths'),
         code: buildGenericMcpConfig(key),
       },
       {
         id: 'claude',
-        label: 'Claude Code',
-        paths: '终端命令，或写入项目 .mcp.json 的 mcpServers',
+        label: t('examples.claude.label'),
+        paths: t('examples.claude.paths'),
         code: buildClaudeCodeCommand(key),
       },
       {
         id: 'mimo',
-        label: 'MiMoCode',
-        paths: '项目 .mimocode/mimocode.jsonc → mcp 节',
+        label: t('examples.mimo.label'),
+        paths: t('examples.mimo.paths'),
         code: buildGenericMcpConfig(key).replace('"url"', '"type": "remote", "url"'),
       },
       {
         id: 'opencode',
-        label: 'OpenCode',
-        paths: '项目 opencode.json 或 ~/.config/opencode/opencode.json',
+        label: t('examples.opencode.label'),
+        paths: t('examples.opencode.paths'),
         code: buildOpenCodeConfig(key),
       },
       {
         id: 'antigravity',
-        label: 'Antigravity',
-        paths: '~/.gemini/config/mcp_config.json 或工作区 .agents/mcp_config.json',
+        label: t('examples.antigravity.label'),
+        paths: t('examples.antigravity.paths'),
         code: buildAntigravityConfig(key),
       },
     ];
-  }, [newKey]);
+  }, [newKey, t]);
 
   const activeExample = examples.find((e) => e.id === exampleId) ?? examples[0];
 
@@ -125,13 +130,13 @@ export default function ApiKeysPage() {
     setLoading(true);
     const { data, error: listError } = await authClient.apiKey.list();
     if (listError) {
-      setError(listError.message || '加载失败');
+      setError(listError.message || t('loadError'));
     } else {
       setKeys((data?.apiKeys as ApiKeyRow[]) || []);
       setError(null);
     }
     setLoading(false);
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadKeys();
@@ -139,7 +144,7 @@ export default function ApiKeysPage() {
 
   async function handleCreate() {
     if (!name.trim()) {
-      setError('请填写密钥名称');
+      setError(t('nameRequired'));
       return;
     }
     setSubmitting(true);
@@ -161,7 +166,7 @@ export default function ApiKeysPage() {
     }
     setSubmitting(false);
     if (createError || !data?.key) {
-      setError(createError?.message || '创建失败');
+      setError(createError?.message || t('createError'));
       return;
     }
     setNewKey(data.key);
@@ -169,15 +174,15 @@ export default function ApiKeysPage() {
   }
 
   async function handleRevoke(id: string) {
-    const confirmed = await dialog.confirm('确定吊销这把密钥？正在使用它的 Agent 会立刻失效。', '吊销密钥', {
-      confirmText: '吊销',
-      cancelText: '取消',
+    const confirmed = await dialog.confirm(t('revokeConfirm'), t('revokeTitle'), {
+      confirmText: t('revoke'),
+      cancelText: t('cancel'),
     });
     if (!confirmed) return;
     setError(null);
     const { error: deleteError } = await authClient.apiKey.delete({ keyId: id });
     if (deleteError) {
-      setError(deleteError.message || '删除失败');
+      setError(deleteError.message || t('deleteError'));
       return;
     }
     await loadKeys();
@@ -199,10 +204,11 @@ export default function ApiKeysPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-gray-900">API 密钥</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
         <p className="mt-1 text-sm text-gray-500">
-          供本地 AI Agent / MCP 客户端调用 <code className="bg-gray-100 px-1 rounded">{MCP_ENDPOINT}</code>
-          。密钥绑定你的账号，只能管理你的游戏（不含站方素材协助），可随时吊销。
+          {t('descBefore')}
+          <code className="bg-gray-100 px-1 rounded">{MCP_ENDPOINT}</code>
+          {t('descAfter')}
         </p>
       </header>
 
@@ -210,26 +216,26 @@ export default function ApiKeysPage() {
 
       {newKey ? (
         <div className="rounded-xl border border-green-200 bg-green-50 p-4 space-y-3">
-          <p className="text-sm font-medium text-green-800">密钥已创建，请立即复制（只显示这一次）：</p>
+          <p className="text-sm font-medium text-green-800">{t('newKeyNotice')}</p>
           <code className="block break-all bg-white border border-green-200 rounded px-3 py-2 text-sm">{newKey}</code>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={handleCopy}>{copied ? '已复制 Bearer' : '复制 Bearer 头'}</Button>
+            <Button onClick={handleCopy}>{copied ? t('copiedBearer') : t('copyBearer')}</Button>
             <Button
               variant="secondary"
               onClick={() => setNewKey(null)}>
-              我已保存
+              {t('saved')}
             </Button>
           </div>
         </div>
       ) : null}
 
       <section className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
-        <h2 className="font-semibold text-gray-900">创建密钥</h2>
+        <h2 className="font-semibold text-gray-900">{t('createHeading')}</h2>
         <div className="flex flex-wrap items-stretch gap-2">
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="密钥名称，如 mui-gamebook-mcp"
+            placeholder={t('namePlaceholder')}
             className="h-10 min-w-[200px] flex-1"
           />
           <NativeSelect
@@ -241,7 +247,7 @@ export default function ApiKeysPage() {
               <option
                 key={opt.value}
                 value={opt.value}>
-                {opt.label}
+                {t(`expiry.${opt.key}`)}
               </option>
             ))}
           </NativeSelect>
@@ -249,23 +255,23 @@ export default function ApiKeysPage() {
             size="lg"
             onClick={handleCreate}
             disabled={submitting}>
-            {submitting ? '创建中…' : '创建'}
+            {submitting ? t('creating') : t('create')}
           </Button>
         </div>
-        <p className="text-xs text-gray-500">默认不过期。创建后请立即保存完整密钥，列表只会显示前缀与末尾 6 位。</p>
+        <p className="text-xs text-gray-500">{t('expiryHint')}</p>
       </section>
 
       <section className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-semibold text-gray-900">MCP 接入范例</h2>
-            <p className="text-xs text-gray-500">把 &lt;YOUR_API_KEY&gt; 换成你的密钥（新密钥会自动填入）</p>
+            <h2 className="font-semibold text-gray-900">{t('mcpHeading')}</h2>
+            <p className="text-xs text-gray-500">{t('mcpSubtitle')}</p>
           </div>
           <Button
             size="sm"
             variant="secondary"
             onClick={handleCopyExample}>
-            {copiedExample ? '已复制' : '复制配置'}
+            {copiedExample ? t('copied') : t('copyConfig')}
           </Button>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -291,12 +297,12 @@ export default function ApiKeysPage() {
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-left text-gray-500">
             <tr>
-              <th className="px-4 py-3">名称</th>
-              <th className="px-4 py-3">密钥</th>
-              <th className="px-4 py-3">创建时间</th>
-              <th className="px-4 py-3">最近使用</th>
-              <th className="px-4 py-3">过期</th>
-              <th className="px-4 py-3">状态</th>
+              <th className="px-4 py-3">{t('table.name')}</th>
+              <th className="px-4 py-3">{t('table.key')}</th>
+              <th className="px-4 py-3">{t('table.createdAt')}</th>
+              <th className="px-4 py-3">{t('table.lastUsed')}</th>
+              <th className="px-4 py-3">{t('table.expires')}</th>
+              <th className="px-4 py-3">{t('table.status')}</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
@@ -306,7 +312,7 @@ export default function ApiKeysPage() {
                 <td
                   colSpan={7}
                   className="px-4 py-8 text-center text-gray-400">
-                  加载中…
+                  {t('table.loading')}
                 </td>
               </tr>
             ) : keys.length === 0 ? (
@@ -314,7 +320,7 @@ export default function ApiKeysPage() {
                 <td
                   colSpan={7}
                   className="px-4 py-8 text-center text-gray-400">
-                  暂无密钥
+                  {t('table.empty')}
                 </td>
               </tr>
             ) : (
@@ -322,17 +328,19 @@ export default function ApiKeysPage() {
                 <tr
                   key={item.id}
                   className="border-t border-gray-100">
-                  <td className="px-4 py-3 font-medium text-gray-900">{item.name || '未命名'}</td>
+                  <td className="px-4 py-3 font-medium text-gray-900">{item.name || t('table.unnamed')}</td>
                   <td className="px-4 py-3 font-mono text-xs text-gray-600">{formatKeyLabel(item)}</td>
-                  <td className="px-4 py-3 text-gray-600">{formatDate(item.createdAt)}</td>
-                  <td className="px-4 py-3 text-gray-600">{formatDate(item.lastRequest)}</td>
-                  <td className="px-4 py-3 text-gray-600">{item.expiresAt ? formatDate(item.expiresAt) : '不过期'}</td>
+                  <td className="px-4 py-3 text-gray-600">{formatDate(item.createdAt, locale)}</td>
+                  <td className="px-4 py-3 text-gray-600">{formatDate(item.lastRequest, locale)}</td>
+                  <td className="px-4 py-3 text-gray-600">
+                    {item.expiresAt ? formatDate(item.expiresAt, locale) : t('table.neverExpires')}
+                  </td>
                   <td className="px-4 py-3">
                     <span
                       className={`inline-flex rounded-full px-2 py-0.5 text-xs ${
                         item.enabled ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
                       }`}>
-                      {item.enabled ? '启用' : '停用'}
+                      {item.enabled ? t('table.enabled') : t('table.disabled')}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -340,7 +348,7 @@ export default function ApiKeysPage() {
                       size="sm"
                       variant="destructive"
                       onClick={() => handleRevoke(item.id)}>
-                      吊销
+                      {t('revoke')}
                     </Button>
                   </td>
                 </tr>

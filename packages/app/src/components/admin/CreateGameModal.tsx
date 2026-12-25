@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import { PlusIcon } from '@phosphor-icons/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 export default function CreateGameModal() {
+  const t = useTranslations('my.createGameModal');
   const router = useRouter();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -58,25 +60,25 @@ export default function CreateGameModal() {
           size="sm"
           variant="violet">
           <PlusIcon size={12} />
-          创建新游戏
+          {t('trigger')}
         </Button>
       </DialogTrigger>
 
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>创建新游戏</DialogTitle>
-          <DialogDescription>创建后会进入编辑器，可以导入现有故事或从零开始。</DialogDescription>
+          <DialogTitle>{t('title')}</DialogTitle>
+          <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit}>
           <div className="grid gap-2 pb-4">
-            <Label htmlFor="game-title">游戏标题</Label>
+            <Label htmlFor="game-title">{t('label')}</Label>
             <Input
               id="game-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="如：迷失之城"
+              placeholder={t('placeholder')}
               autoFocus
               required
             />
@@ -87,13 +89,13 @@ export default function CreateGameModal() {
               <Button
                 type="button"
                 variant="outline">
-                取消
+                {t('cancel')}
               </Button>
             </DialogPrimitive.Close>
             <Button
               type="submit"
               disabled={createMutation.isPending || !title.trim()}>
-              {createMutation.isPending ? '创建中...' : '创建'}
+              {createMutation.isPending ? t('creating') : t('create')}
             </Button>
           </DialogFooter>
         </form>

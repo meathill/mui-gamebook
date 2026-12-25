@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import type { RuntimeState, VariableMeta } from '@roudanio/parser/src/types';
 import { CaretLeftIcon, CaretRightIcon, GaugeIcon } from '@phosphor-icons/react';
 
@@ -60,6 +61,8 @@ function renderRow(key: string, meta: VariableMeta, value: RuntimeState[string])
  * - 面板内的进度条只读展示，不要加点击交互（issue #31）
  */
 export default function FloatingVariablePanel({ variables, runtimeState }: FloatingVariablePanelProps) {
+  const t = useTranslations('game');
+  const tCommon = useTranslations('common');
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -81,7 +84,7 @@ export default function FloatingVariablePanel({ variables, runtimeState }: Float
           <button
             onClick={() => setCollapsed(false)}
             className="w-10 h-10 rounded-full bg-black/50 backdrop-blur-md text-white/90 flex items-center justify-center ring-1 ring-white/10 hover:bg-black/70 transition"
-            aria-label="展开变量面板">
+            aria-label={t('expandVariables')}>
             <CaretRightIcon size={18} />
           </button>
         ) : (
@@ -89,12 +92,12 @@ export default function FloatingVariablePanel({ variables, runtimeState }: Float
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-white/60">
                 <GaugeIcon size={14} />
-                变量
+                {t('variables')}
               </div>
               <button
                 onClick={() => setCollapsed(true)}
                 className="text-white/60 hover:text-white/90"
-                aria-label="折叠">
+                aria-label={t('collapseVariables')}>
                 <CaretLeftIcon size={16} />
               </button>
             </div>
@@ -107,7 +110,7 @@ export default function FloatingVariablePanel({ variables, runtimeState }: Float
       <button
         onClick={() => setMobileOpen(true)}
         className="md:hidden fixed left-2 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-black/60 backdrop-blur-md text-white flex items-center justify-center ring-1 ring-white/10"
-        aria-label="查看变量">
+        aria-label={t('viewVariables')}>
         <GaugeIcon size={16} />
       </button>
 
@@ -121,12 +124,12 @@ export default function FloatingVariablePanel({ variables, runtimeState }: Float
             onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <div className="text-sm uppercase tracking-wider text-white/70 flex items-center gap-2">
-                <GaugeIcon size={14} /> 变量
+                <GaugeIcon size={14} /> {t('variables')}
               </div>
               <button
                 onClick={() => setMobileOpen(false)}
                 className="text-white/60 hover:text-white"
-                aria-label="关闭">
+                aria-label={tCommon('close')}>
                 ×
               </button>
             </div>
