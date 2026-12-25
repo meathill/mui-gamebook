@@ -3,6 +3,7 @@ import type { EditorGame } from '@/lib/editor/useEditorData';
 import MDEditor from '@uiw/react-md-editor';
 import QQGroupInvite from '@/components/QQGroupInvite';
 import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { isImeComposing } from '@/lib/keyboard';
 import AudiobookGenerationCard from './AudiobookGenerationCard';
@@ -70,6 +71,24 @@ export default function EditorSettingsTab({ game, id, onChange, onSlugChange, sl
               />
               <p className="mt-1 text-xs text-gray-500">URL 路径标识，仅支持小写字母、数字和连字符</p>
             </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="game-language"
+              className="block text-sm font-medium text-gray-700 mb-1">
+              作品语言
+            </label>
+            <NativeSelect
+              id="game-language"
+              value={game.language || 'zh'}
+              onChange={(e) => handleChange('language', e.target.value)}
+              wrapperClassName="max-w-xs">
+              <option value="zh">中文</option>
+              <option value="en">English</option>
+              <option value="ja">日本語</option>
+            </NativeSelect>
+            <p className="mt-1 text-xs text-gray-500">用于对应语言站点的优先展示和筛选</p>
           </div>
 
           <div>

@@ -11,7 +11,27 @@
     "search": "搜索",
     "create": "创建",
     "edit": "编辑",
-    "close": "关闭"
+    "close": "关闭",
+    "previousPage": "上一页",
+    "nextPage": "下一页",
+    "allLanguages": "全部",
+    "storyLanguageNotice": "本作品正文为{language}",
+    "languageNames": {
+      "zh": "中文",
+      "en": "English",
+      "ja": "日本語"
+    },
+    "languageShortLabels": {
+      "zh": "中文",
+      "en": "EN",
+      "ja": "日本語"
+    }
+  },
+  "meta": {
+    "defaultTitle": "姆伊游戏书 — 在线互动小说 · 文字冒险创作 · Markdown 游戏书平台",
+    "defaultDescription": "用 Markdown 写互动小说，顶尖 AI 灵感副驾随时协助，一键生成配图、视频、音乐与配音。姆伊游戏书是免费的在线互动小说制作与文字冒险创作工具，每个人都能轻松创作好故事。",
+    "homeTitle": "姆伊游戏书 — 在线互动小说 · 文字冒险创作 · Markdown 游戏书平台",
+    "homeDescription": "姆伊游戏书是免费的在线互动小说与文字冒险制作平台。接入顶尖大模型与全模态 AI 辅助创作工具（生图/视频/音乐/配音/声音克隆），内置随时恭候的 AI Chatbot 灵感副驾。免费开始创作，订阅可解锁全部能力与更高算力。用 Markdown 轻松创作文字冒险与互动小说，一键发布分享，海量作品即开即玩。"
   },
   "header": {
     "title": "姆伊游戏书",
@@ -283,7 +303,13 @@
     "title": "互动小说游戏",
     "subtitle": "发现精彩的互动故事，开启你的冒险之旅",
     "noGames": "暂无已发布的游戏",
-    "whatIs": "什么是互动小说？"
+    "whatIs": "什么是互动小说？",
+    "allLanguages": "全部",
+    "filteredTitle": "{language}互动小说游戏",
+    "filteredSubtitle": "当前仅展示正文为{language}的已发布作品",
+    "filteredPageTitle": "{language}互动小说 - 在线免费玩精选作品",
+    "filteredPageDescription": "浏览姆伊游戏书上所有正文为{language}的已发布互动小说与文字冒险作品，打开浏览器即可免费开始阅读与选择。",
+    "emptyFiltered": "暂无该语言的已发布作品"
   },
   "minigames": {
     "pageTitle": "小游戏",
@@ -549,7 +575,147 @@
     "unauthorized": "未授权",
     "serverError": "服务器错误",
     "networkError": "网络错误",
-    "tryAgain": "请重试"
+    "tryAgain": "请重试",
+    "notFoundDescription": "你要找的页面不存在或已被移动。",
+    "backHome": "回首页",
+    "unexpectedTitle": "出了点问题",
+    "unexpectedDescription": "页面加载时遇到了意外错误，请稍后重试。",
+    "retry": "重试"
+  },
+  "blog": {
+    "pageTitle": "博客",
+    "pageDescription": "产品更新、创作教程、创作者故事和行业观察",
+    "backToBlog": "返回博客",
+    "empty": "暂无文章，敬请期待。",
+    "loading": "文章内容加载中...",
+    "notFound": "文章未找到",
+    "prevPage": "上一页",
+    "nextPage": "下一页",
+    "breadcrumbHome": "首页",
+    "breadcrumbBlog": "博客",
+    "coverAlt": "{title} 封面"
+  },
+  "pricing": {
+    "pageTitle": "订阅套餐与定价 — Pro / Pro+",
+    "pageDescription": "姆伊游戏书定价：免费开始创作，Pro $9.98/月（1M M Token），Pro+ $19.98/月（2M M Token）；年付约 17% 优惠。支持能力对比与常见问题，按 M Token 计量 AI 创作算力。",
+    "keywords": "互动小说定价,AI 创作订阅,姆伊游戏书 套餐,Pro Pro+,M Token,文字冒险 创作工具 价格",
+    "breadcrumbHome": "首页",
+    "breadcrumbPricing": "订阅定价",
+    "productName": "姆伊游戏书 AI 创作订阅",
+    "brandName": "姆伊游戏书",
+    "title": "订阅套餐",
+    "subtitle": "用 M Token 计量 AI 创作算力（$1 成本 = 1M Token）。免费档即可开始创作，订阅解锁更高月度额度。",
+    "intervalMonth": "月付",
+    "intervalYear": "年付 · 省 17%",
+    "popular": "热门",
+    "recommendedYearly": "推荐年付",
+    "perForever": "/ 永久",
+    "perYear": "/ 年",
+    "perMonth": "/ 月",
+    "freeQuota": "每日体验额度，适合试玩与轻量创作",
+    "paidQuota": "每月 {tokens} M Token，按账单周期重置",
+    "yearlyNote": "年付约 17% 优惠，额度与月付相同",
+    "ctaFree": "免费开始",
+    "ctaRedirecting": "跳转支付中…",
+    "ctaSubscribe": "立即订阅",
+    "checkoutError": "创建支付会话失败",
+    "howItWorksTitle": "额度怎么算？",
+    "howItWorksBody": "1M M Token 约等于 $1 模型成本：大约可生成 33 张场景图，或约 140 万字级别的 DeepSeek 文本调用（综合费率估算）。订阅按月重置；年付与月付同档额度相同，只是更便宜。",
+    "plans": {
+      "free": {
+        "name": "免费",
+        "offerDescription": "核心创作永久免费，每日 AI 体验额度",
+        "f1": "核心创作与发布永久免费",
+        "f2": "文本 AI 与每日体验额度",
+        "f3": "社区作品无限畅玩",
+        "f4": "未来可接个人 API Key"
+      },
+      "basic": {
+        "name": "Pro",
+        "offerMonthlyName": "Pro 月付",
+        "offerMonthlyDescription": "每月 1,000,000 M Token",
+        "offerYearlyName": "Pro 年付",
+        "offerYearlyDescription": "每月 1,000,000 M Token，约 17% 优惠",
+        "f1": "每月 1,000,000 M Token",
+        "f2": "AI 剧情副驾 / 剧本生成",
+        "f3": "场景生图、配音与音乐音效",
+        "f4": "按账单周期自动重置"
+      },
+      "pro": {
+        "name": "Pro+",
+        "offerMonthlyName": "Pro+ 月付",
+        "offerMonthlyDescription": "每月 2,000,000 M Token",
+        "offerYearlyName": "Pro+ 年付",
+        "offerYearlyDescription": "每月 2,000,000 M Token，约 17% 优惠",
+        "f1": "每月 2,000,000 M Token",
+        "f2": "Pro 全部能力",
+        "f3": "视频生成（Veo / Sora）",
+        "f4": "适合连载 / 工作室高频产出"
+      }
+    },
+    "compare": {
+      "title": "能力对比",
+      "subtitle": "看清免费 / Pro / Pro+ 的差异，按创作频次选档。",
+      "colFeature": "能力",
+      "colFree": "免费",
+      "colBasic": "Pro",
+      "colPro": "Pro+",
+      "included": "包含",
+      "excluded": "不包含",
+      "none": "无",
+      "groups": {
+        "compute": "算力",
+        "creation": "创作能力",
+        "publish": "协作与发布",
+        "support": "支持"
+      },
+      "rows": {
+        "tokens": "M Token / 月",
+        "reset": "额度重置",
+        "yearlyDiscount": "年付优惠",
+        "markdown": "Markdown 剧本与分支变量",
+        "textAi": "AI 剧情副驾 / 剧本生成（文本模型）",
+        "image": "场景生图",
+        "tts": "TTS 配音 / 音色",
+        "audio": "音乐与音效",
+        "video": "视频生成（Veo / Sora）",
+        "batch": "批量 / 高频创作算力",
+        "webPublish": "一键发布 Web / PWA",
+        "ogShare": "作品 OG 卡片与分享",
+        "apiKey": "用户级 API Key / MCP",
+        "community": "社区支持",
+        "priority": "优先反馈通道"
+      },
+      "values": {
+        "dailyQuota": "每日体验额度",
+        "daily": "每日",
+        "monthlyCycle": "每月账单周期",
+        "yearly17": "约 17%",
+        "limited": "有限",
+        "ample": "充足",
+        "mostAmple": "最充足"
+      }
+    },
+    "faq": {
+      "title": "常见问题",
+      "subtitle": "关于订阅、M Token 与付款方式。",
+      "q1": "姆伊游戏书怎么收费？",
+      "a1": "核心创作与发布永久免费。全模态 AI 辅助创作提供免费体验额度；订阅 Pro（$9.98/月 · $99.98/年）或 Pro+（$19.98/月 · $199.98/年）可获得每月 1M / 2M M Token，年付约 17% 优惠。",
+      "q2": "M Token 是什么？怎么计算？",
+      "a2": "M Token 是标准计费 Token：$1 模型成本 = 1,000,000 M Token。文本、生图、TTS 等按真实模型费率折算后扣减，用多少扣多少，避免不同模型成本不公。",
+      "q3": "年付和月付额度一样吗？",
+      "a3": "一样。年付只是按年扣费更便宜（约 17% 优惠），月度额度仍是 Pro 1M / Pro+ 2M，按账单周期重置，推荐默认选年付。",
+      "q4": "免费档能做什么？",
+      "a4": "免费档可使用 Markdown 创作、发布、游玩社区作品，并使用文本 AI（剧本生成、剧情副驾）与每日体验额度。场景生图、配音、音乐音效属于 Pro 及以上能力，视频生成属于 Pro+。额度用完可等次日重置，或订阅升级。",
+      "q5": "可以取消订阅或升级吗？",
+      "a5": "可以。在「订阅账单」打开 Stripe 客户门户，自助取消续订、更换支付方式；取消后当期额度用到周期结束，再回落免费档。",
+      "q6": "支持哪些付款方式？",
+      "a6": "通过 Stripe Checkout 支付，支持信用卡及 Stripe 启用的本地支付方式，按你所在地区动态展示。",
+      "q7": "Token 会过期吗？能叠加吗？",
+      "a7": "订阅额度按账单周期重置，周期内未用完不结转。免费档为每日额度，同样不结转。",
+      "q8": "适合工作室或连载作者吗？",
+      "a8": "适合。Pro+ 提供每月 2M M Token 与视频生成能力，覆盖高频剧本生成、批量生图、配音与视频素材；年付更划算，可在「订阅账单」统一管理。"
+    }
   },
   "interactiveFiction": {
     "pageTitle": "互动小说 - 在线互动小说网站与创作平台",

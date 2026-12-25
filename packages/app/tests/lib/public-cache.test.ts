@@ -52,12 +52,18 @@ describe('revalidatePublicCatalog', () => {
     else process.env.NEXT_PUBLIC_HEADLESS_MODE = originalHeadless;
   });
 
-  it('始终刷新首页、目录和 sitemap', () => {
+  it('始终刷新三语首页、目录和 sitemap', () => {
     revalidatePublicCatalog();
 
     expect(revalidatePath).toHaveBeenCalledWith('/');
+    expect(revalidatePath).toHaveBeenCalledWith('/en');
+    expect(revalidatePath).toHaveBeenCalledWith('/ja');
     expect(revalidatePath).toHaveBeenCalledWith('/games', 'layout');
+    expect(revalidatePath).toHaveBeenCalledWith('/en/games', 'layout');
+    expect(revalidatePath).toHaveBeenCalledWith('/ja/games', 'layout');
     expect(revalidatePath).toHaveBeenCalledWith('/blog', 'layout');
+    expect(revalidatePath).toHaveBeenCalledWith('/en/blog', 'layout');
+    expect(revalidatePath).toHaveBeenCalledWith('/ja/blog', 'layout');
     expect(revalidatePath).toHaveBeenCalledWith('/sitemap.xml');
   });
 
@@ -80,7 +86,7 @@ describe('revalidatePublicCatalog', () => {
 
   it('非法 tags 不会抛错', () => {
     expect(() => revalidatePublicCatalog({ tags: '{not-json' })).not.toThrow();
-    expect(revalidatePath).toHaveBeenCalledTimes(4);
+    expect(revalidatePath).toHaveBeenCalledTimes(10);
   });
 
   it('notifyIndexNow: true 且生产域名时，先 purge 边缘缓存再异步提交 IndexNow', async () => {
@@ -118,8 +124,16 @@ describe('revalidatePublicCatalog', () => {
       [
         'https://muistory.com/',
         'https://muistory.com/games',
+        'https://muistory.com/en',
+        'https://muistory.com/en/games',
+        'https://muistory.com/ja',
+        'https://muistory.com/ja/games',
         'https://muistory.com/play/demo-game',
+        'https://muistory.com/en/play/demo-game',
+        'https://muistory.com/ja/play/demo-game',
         `https://muistory.com/tags/${encodeURIComponent('悬疑')}`,
+        `https://muistory.com/en/tags/${encodeURIComponent('悬疑')}`,
+        `https://muistory.com/ja/tags/${encodeURIComponent('悬疑')}`,
       ],
       { siteUrl: 'https://muistory.com' },
     );

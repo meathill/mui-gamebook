@@ -1,15 +1,30 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('next-intl/server', () => ({
+  getTranslations: vi.fn(async () => (key: string) => (key === 'previousPage' ? '上一页' : '下一页')),
+}));
+
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
+    <a
+      href={href}
+      {...props}>
+      {children}
+    </a>
+  ),
+}));
+
 import Pagination from '@/components/Pagination';
 
 describe('Pagination', () => {
-  it('第 1 页链到基路径，第 2 页链到 /p/2', () => {
+  it('第 1 页链到基路径，第 2 页链到 /p/2', async () => {
     render(
-      <Pagination
-        currentPage={2}
-        totalPages={3}
-        basePath="/games"
-      />,
+      await Pagination({
+        currentPage: 2,
+        totalPages: 3,
+        basePath: '/games',
+      }),
     );
 
     expect(screen.getByRole('link', { name: '1' })).toHaveAttribute('href', '/games');
@@ -19,26 +34,26 @@ describe('Pagination', () => {
     expect(screen.getByLabelText('下一页')).toHaveAttribute('href', '/games/p/3');
   });
 
-  it('第 1 页时上一页禁用，最后一页时下一页禁用', () => {
+  it('第 1 页时上一页禁用，最后一页时下一页禁用', async () => {
     render(
-      <Pagination
-        currentPage={1}
-        totalPages={2}
-        basePath="/games"
-      />,
+      await Pagination({
+        currentPage: 1,
+        totalPages: 2,
+        basePath: '/games',
+      }),
     );
 
     expect(screen.getByText('上一页').closest('a')).toHaveClass('pointer-events-none');
     expect(screen.getByText('下一页').closest('a')).toHaveAttribute('href', '/games/p/2');
   });
 
-  it('分页链接具备按压反馈与 pending 防连点样式', () => {
+  it('分页链接具备按压反馈与 pending 防连点样式', async () => {
     render(
-      <Pagination
-        currentPage={1}
-        totalPages={3}
-        basePath="/games"
-      />,
+      await Pagination({
+        currentPage: 1,
+        totalPages: 3,
+        basePath: '/games',
+      }),
     );
 
     const nextLink = screen.getByLabelText('下一页');

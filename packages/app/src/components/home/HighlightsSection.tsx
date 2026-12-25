@@ -1,5 +1,5 @@
 import { HandHeartIcon, ImageIcon, LayoutIcon, LockIcon, PackageIcon, PenIcon } from '@phosphor-icons/react/dist/ssr';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { QQ_GROUP_NUMBER } from '@/components/QQGroupInvite';
 

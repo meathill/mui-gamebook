@@ -38,6 +38,7 @@ function buildFrontMatter(game: Game): Record<string, unknown> {
   if (game.cover_prompt) frontMatter.cover_prompt = game.cover_prompt;
   if (game.cover_aspect_ratio) frontMatter.cover_aspect_ratio = game.cover_aspect_ratio;
   if (game.tags && game.tags.length > 0) frontMatter.tags = game.tags;
+  if (game.language) frontMatter.language = game.language;
   if (game.published) frontMatter.published = true;
   if (game.display_mode) frontMatter.display_mode = game.display_mode;
   if (game.title_layout) frontMatter.title_layout = game.title_layout;

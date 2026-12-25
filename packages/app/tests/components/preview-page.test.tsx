@@ -55,7 +55,7 @@ vi.mock('@/components/game-player', () => ({ GamePlayerImmersive: TestPlayer }))
 vi.mock('@/components/GamePlayer', () => ({ default: TestPlayer }));
 vi.mock('next/link', () => ({ default: () => null }));
 
-import PreviewPage from '@/app/preview/[slug]/page';
+import PreviewPage from '@/app/(studio)/preview/[slug]/page';
 import { getSession } from '@/lib/auth-server';
 
 function makeParams(slug: string) {

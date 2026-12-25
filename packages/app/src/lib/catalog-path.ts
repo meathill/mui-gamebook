@@ -9,28 +9,34 @@ export function blogCatalogHref(category: string | undefined, page: number): str
   return catalogPageHref(base, page);
 }
 
+const LOCALE_PREFIX_RE = /^\/(en|ja)(?=\/|$)/;
+
 /**
- * 把历史 ?page= / ?category= 收成路径。返回 null 表示不用跳。
+ * 把历史 ?page= / ?category= 收成路径，支持可选的 /en、/ja 前缀。返回 null 表示不用跳。
  */
 export function legacyCatalogRedirect(
   pathname: string,
   query: { page?: string | null; category?: string | null },
 ): string | null {
+  const prefixMatch = pathname.match(LOCALE_PREFIX_RE);
+  const localePrefix = prefixMatch ? prefixMatch[0] : '';
+  const strippedPath = localePrefix ? pathname.slice(localePrefix.length) || '/' : pathname;
+
   const pageRaw = query.page ?? undefined;
   const page = pageRaw ? Number(pageRaw) : undefined;
   const hasPage = pageRaw !== undefined && pageRaw !== '';
   const category = query.category || undefined;
 
-  if (pathname === '/blog') {
+  if (strippedPath === '/blog') {
     if (!hasPage && !category) return null;
     const nextPage = hasPage && page && page > 1 ? page : 1;
-    return blogCatalogHref(category, nextPage);
+    return `${localePrefix}${blogCatalogHref(category, nextPage)}`;
   }
 
-  if (pathname === '/games' || pathname.startsWith('/tags/')) {
+  if (strippedPath === '/games' || strippedPath.startsWith('/games/l/') || strippedPath.startsWith('/tags/')) {
     if (!hasPage) return null;
-    if (!page || page <= 1) return pathname;
-    return catalogPageHref(pathname, page);
+    if (!page || page <= 1) return `${localePrefix}${strippedPath}`;
+    return `${localePrefix}${catalogPageHref(strippedPath, page)}`;
   }
 
   return null;

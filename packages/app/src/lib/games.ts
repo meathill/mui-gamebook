@@ -1,14 +1,15 @@
-import { parse } from '@roudanio/parser';
+import { parse, type GameLanguage } from '@roudanio/parser';
 import { toPlayableGame } from '@roudanio/parser/src/utils';
 import type { PlayableGame } from '@roudanio/parser/src/types';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { cache } from 'react';
 import type { GameRow, ParsedGameRow } from '@/types';
 import {
-  applyGamesPaging,
   countTags,
+  filterAndSortGames,
   filterGamesByTag,
   gameListColumns,
+  normalizeGameLanguage,
   normalizeTagList,
   parseGameRow,
   playableContentExists,
@@ -26,12 +27,33 @@ import {
   pickFeatured,
 } from './games-live-fallback';
 
-export async function getPublishedGames(options?: { limit?: number; offset?: number }) {
+export type GetPublishedGamesOptions = {
+  limit?: number;
+  offset?: number;
+  language?: GameLanguage;
+  preferLanguage?: GameLanguage;
+};
+
+export async function getPublishedGames(options?: GetPublishedGamesOptions) {
   return withD1Fallback(
     'Failed to fetch from D1:',
-    async () => applyGamesPaging(await fetchLiveGamesSnapshot(), options),
+    async () => filterAndSortGames(await fetchLiveGamesSnapshot(), options),
     async (DB) => {
-      let query = `SELECT ${gameListColumns('Games')}, ${ratingColumns('Games')} FROM Games WHERE published = 1 AND shadow_banned = 0 AND ${playableContentExists('Games')} ORDER BY updated_at DESC`;
+      const conditions = ['published = 1', 'shadow_banned = 0', playableContentExists('Games')];
+      const bindings: unknown[] = [];
+
+      if (options?.language) {
+        conditions.push('language = ?');
+        bindings.push(options.language);
+      }
+
+      let orderBy = 'updated_at DESC';
+      if (!options?.language && options?.preferLanguage) {
+        orderBy = 'CASE WHEN language = ? THEN 0 ELSE 1 END, updated_at DESC';
+        bindings.push(options.preferLanguage);
+      }
+
+      let query = `SELECT ${gameListColumns('Games')}, ${ratingColumns('Games')} FROM Games WHERE ${conditions.join(' AND ')} ORDER BY ${orderBy}`;
 
       if (options?.limit) {
         query += ` LIMIT ${options.limit}`;
@@ -40,22 +62,41 @@ export async function getPublishedGames(options?: { limit?: number; offset?: num
         }
       }
 
-      const { results } = (await DB.prepare(query).all()) as { results: GameRow[] };
+      const stmt = DB.prepare(query);
+      const { results } = (await (bindings.length > 0 ? stmt.bind(...bindings) : stmt).all()) as {
+        results: GameRow[];
+      };
       return results.map(parseGameRow);
     },
   );
 }
 
 /**
- * 首页精选：置顶 slug 优先（按给定顺序），其余按 updated_at 补足到 limit
+ * 首页精选：
+ * - 中文/未指定：置顶 slug 优先（按给定顺序），其余按 updated_at 补足到 limit
+ * - 非中文（ja/en）：优先取同语言最新作品，不足再依次用置顶 slug 与其余最新作品补足
  */
-export async function getFeaturedGames(options: { pinnedSlugs: string[]; limit: number }): Promise<ParsedGameRow[]> {
-  const { pinnedSlugs, limit } = options;
+export async function getFeaturedGames(options: {
+  pinnedSlugs: string[];
+  limit: number;
+  preferLanguage?: GameLanguage;
+}): Promise<ParsedGameRow[]> {
+  const { pinnedSlugs, limit, preferLanguage } = options;
   return withD1Fallback(
     'Failed to fetch featured games:',
-    async () => pickFeatured(await fetchLiveGamesSnapshot(), pinnedSlugs, limit),
+    async () => pickFeatured(await fetchLiveGamesSnapshot(), pinnedSlugs, limit, preferLanguage),
     async (DB) => {
       const columns = `${gameListColumns('Games')}, ${ratingColumns('Games')}`;
+      let preferredRows: GameRow[] = [];
+      if (preferLanguage && preferLanguage !== 'zh') {
+        const { results } = (await DB.prepare(
+          `SELECT ${columns} FROM Games WHERE published = 1 AND shadow_banned = 0 AND ${playableContentExists('Games')} AND language = ? ORDER BY updated_at DESC LIMIT ?`,
+        )
+          .bind(preferLanguage, limit)
+          .all()) as { results: GameRow[] };
+        preferredRows = results;
+      }
+
       let pinned: GameRow[] = [];
       if (pinnedSlugs.length > 0) {
         const placeholders = pinnedSlugs.map(() => '?').join(', ');
@@ -74,29 +115,37 @@ export async function getFeaturedGames(options: { pinnedSlugs: string[]; limit: 
         .bind(limit)
         .all()) as { results: GameRow[] };
 
-      const seen = new Set(pinned.map((row) => row.slug));
-      const merged = [...pinned];
-      for (const row of recent) {
-        if (merged.length >= limit) break;
-        if (!seen.has(row.slug)) {
-          seen.add(row.slug);
-          merged.push(row);
-        }
+      const seen = new Set<string>();
+      const merged: GameRow[] = [];
+      function pushUnique(row: GameRow) {
+        if (merged.length >= limit || seen.has(row.slug)) return;
+        seen.add(row.slug);
+        merged.push(row);
       }
+      for (const row of preferredRows) pushUnique(row);
+      for (const row of pinned) pushUnique(row);
+      for (const row of recent) pushUnique(row);
 
       return merged.map(parseGameRow);
     },
   );
 }
 
-export async function getPublishedGamesCount(): Promise<number> {
+export async function getPublishedGamesCount(options?: { language?: GameLanguage }): Promise<number> {
   return withD1Fallback(
     'Failed to get games count:',
-    async () => (await fetchLiveGamesSnapshot()).length,
+    async () => {
+      const snapshot = await fetchLiveGamesSnapshot();
+      if (!options?.language) return snapshot.length;
+      return snapshot.filter((row) => normalizeGameLanguage(row.language) === options.language).length;
+    },
     async (DB) => {
-      const result = await DB.prepare(
-        `SELECT COUNT(*) as count FROM Games WHERE published = 1 AND shadow_banned = 0 AND ${playableContentExists('Games')}`,
-      ).first<{
+      const baseWhere = `published = 1 AND shadow_banned = 0 AND ${playableContentExists('Games')}`;
+      const query = options?.language
+        ? `SELECT COUNT(*) as count FROM Games WHERE ${baseWhere} AND language = ?`
+        : `SELECT COUNT(*) as count FROM Games WHERE ${baseWhere}`;
+      const stmt = DB.prepare(query);
+      const result = await (options?.language ? stmt.bind(options.language) : stmt).first<{
         count: number;
       }>();
       return result?.count ?? 0;
@@ -176,7 +225,7 @@ export async function getGameBySlug(
 
   try {
     let gameRecord = await DB.prepare(
-      `SELECT g.id, g.owner_id, g.published, g.shadow_banned, g.updated_at, c.content, u.name AS author_name, u.image AS author_image
+      `SELECT g.id, g.owner_id, g.published, g.shadow_banned, g.language, g.updated_at, c.content, u.name AS author_name, u.image AS author_image
 FROM Games g
 LEFT JOIN GameContent c ON c.game_id = g.id
 LEFT JOIN user u ON u.id = g.owner_id
@@ -188,6 +237,7 @@ WHERE g.slug = ?`,
         owner_id: string | null;
         published: number;
         shadow_banned: number;
+        language: string | null;
         updated_at: number;
         content: string;
         author_name: string | null;
@@ -196,7 +246,7 @@ WHERE g.slug = ?`,
 
     if (!gameRecord && /^-?\d+$/.test(slug)) {
       gameRecord = await DB.prepare(
-        `SELECT g.id, g.owner_id, g.published, g.shadow_banned, g.updated_at, c.content, u.name AS author_name, u.image AS author_image
+        `SELECT g.id, g.owner_id, g.published, g.shadow_banned, g.language, g.updated_at, c.content, u.name AS author_name, u.image AS author_image
 FROM Games g
 LEFT JOIN GameContent c ON c.game_id = g.id
 LEFT JOIN user u ON u.id = g.owner_id
@@ -208,6 +258,7 @@ WHERE g.id = ?`,
           owner_id: string | null;
           published: number;
           shadow_banned: number;
+          language: string | null;
           updated_at: number;
           content: string;
           author_name: string | null;
@@ -254,6 +305,7 @@ WHERE g.id = ?`,
     }
     return {
       ...toPlayableGame(result.data),
+      language: normalizeGameLanguage(gameRecord.language ?? result.data.language),
       id: gameRecord.id,
       authorName: gameRecord.author_name ?? undefined,
       authorImage: gameRecord.author_image ?? undefined,

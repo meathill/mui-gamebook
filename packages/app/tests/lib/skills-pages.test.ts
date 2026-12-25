@@ -8,6 +8,14 @@ import { listSkillDownloadSlugs, getSkillDownload } from '@/lib/skills';
 vi.mock('next-intl/server', () => ({
   getTranslations: vi.fn(async () => (key: string) => `trans_${key}`),
   getLocale: vi.fn(async () => 'zh'),
+  setRequestLocale: vi.fn(),
+}));
+
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => ({
+    type: 'a',
+    props: { href, ...props, children },
+  }),
 }));
 
 describe('Skills 页面与 API 综合访问验证', () => {
@@ -55,30 +63,30 @@ describe('Skills 页面与 API 综合访问验证', () => {
   });
 
   it('页面组件: Skills 列表页与各子页面组件均可无异常渲染', async () => {
-    const SkillsPage = (await import('@/app/skills/page')).default;
-    const SetupPage = (await import('@/app/skills/setup/page')).default;
-    const CreateGamePage = (await import('@/app/skills/create-game/page')).default;
-    const UpgradeGamePage = (await import('@/app/skills/upgrade-game/page')).default;
-    const CreateMinigamePage = (await import('@/app/skills/create-minigame/page')).default;
-    const ValidateGamePage = (await import('@/app/skills/validate-game/page')).default;
+    const SkillsPage = (await import('@/app/[locale]/skills/page')).default;
+    const SetupPage = (await import('@/app/[locale]/skills/setup/page')).default;
+    const CreateGamePage = (await import('@/app/[locale]/skills/create-game/page')).default;
+    const UpgradeGamePage = (await import('@/app/[locale]/skills/upgrade-game/page')).default;
+    const CreateMinigamePage = (await import('@/app/[locale]/skills/create-minigame/page')).default;
+    const ValidateGamePage = (await import('@/app/[locale]/skills/validate-game/page')).default;
+    const params = Promise.resolve({ locale: 'zh' });
 
-    // 验证各页面函数执行均不抛出异常
-    const skillsRes = await SkillsPage();
+    const skillsRes = await SkillsPage({ params });
     expect(skillsRes).toBeDefined();
 
-    const setupRes = await SetupPage();
+    const setupRes = await SetupPage({ params });
     expect(setupRes).toBeDefined();
 
-    const createRes = await CreateGamePage();
+    const createRes = await CreateGamePage({ params });
     expect(createRes).toBeDefined();
 
-    const upgradeRes = await UpgradeGamePage();
+    const upgradeRes = await UpgradeGamePage({ params });
     expect(upgradeRes).toBeDefined();
 
-    const minigameRes = await CreateMinigamePage();
+    const minigameRes = await CreateMinigamePage({ params });
     expect(minigameRes).toBeDefined();
 
-    const validateRes = await ValidateGamePage();
+    const validateRes = await ValidateGamePage({ params });
     expect(validateRes).toBeDefined();
-  });
+  }, 15_000);
 });

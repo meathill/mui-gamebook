@@ -98,6 +98,13 @@ body {
   font-family: var(--font-sans);
 }
 
+/* 日文页面优先使用日文字体栈，避免落到中文字体导致汉字字形失真 */
+html:lang(ja) {
+  --font-sans:
+    "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
+}
+
 /* 沉浸式（视觉小说）播放模式 —— 隐藏全站 header/footer */
 html[data-immersive="true"] header,
 html[data-immersive="true"] footer {

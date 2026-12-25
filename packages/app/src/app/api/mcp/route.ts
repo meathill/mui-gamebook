@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import * as schema from '@/db/schema';
 import { canManageGame } from '@/lib/game-access';
+import { normalizeGameLanguage } from '@/lib/games-shared';
 import { executeMcpAgentTool, getDb, resolveMcpActorUser } from '@/lib/mcp-agent';
 import { MCP_AGENT_TOOLS } from '@/lib/mcp-agent-tools';
 import { resolveMcpAuth } from '@/lib/mcp-auth';
@@ -173,7 +174,7 @@ async function handleToolsCall(
     }
   }
 
-  const { title, description, backgroundStory, cover_image, tags, published } = revalidate.data;
+  const { title, description, backgroundStory, cover_image, tags, language, published } = revalidate.data;
   // NSFW 发布审查：发布跃迁或已发布作品正文变更时触发
   const guardResult = await moderatePublishGuard(
     db,
@@ -197,6 +198,7 @@ async function handleToolsCall(
       backgroundStory,
       coverImage: cover_image,
       tags: JSON.stringify(tags),
+      language: normalizeGameLanguage(language),
       published,
       updatedAt: new Date(),
     })

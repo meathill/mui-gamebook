@@ -1,16 +1,19 @@
+import type { GameLanguage } from '@roudanio/parser';
 import { toPlayableGame } from '@roudanio/parser/src/utils';
 import type { GameRow, ParsedGameRow } from '@/types';
 import {
   applyGamesPaging,
   countTags,
+  filterAndSortGames,
   filterGamesByTag,
+  normalizeGameLanguage,
   normalizeTagList,
   rankRelatedGames,
   safeParseTags,
 } from './games-shared';
 import type { GameDetail } from './games';
 
-export { applyGamesPaging };
+export { applyGamesPaging, filterAndSortGames };
 
 /** 构建期抓线上公开 API 的分页大小（与 /api/games 上限对齐） */
 const LIVE_SNAPSHOT_PAGE_SIZE = 100;
@@ -47,7 +50,13 @@ export async function fetchLiveGamesSnapshot(): Promise<ParsedGameRow[]> {
       if (!res.ok) return [];
       const page = (await res.json()) as Array<Omit<GameRow, 'tags'> & { tags: string | string[] }>;
       if (!Array.isArray(page) || page.length === 0) break;
-      snapshot.push(...page.map((row) => ({ ...row, tags: normalizeTags(row.tags) })));
+      snapshot.push(
+        ...page.map((row) => ({
+          ...row,
+          tags: normalizeTags(row.tags),
+          language: normalizeGameLanguage(row.language),
+        })),
+      );
       if (page.length < LIVE_SNAPSHOT_PAGE_SIZE) break;
     }
     return snapshot;
@@ -77,19 +86,35 @@ export async function fetchLiveGameBySlug(slug: string): Promise<GameDetail | nu
   }
 }
 
-/** 线上快照已按 updated_at 倒序：置顶优先（保序），其余补足到 limit */
-export function pickFeatured(snapshot: ParsedGameRow[], pinnedSlugs: string[], limit: number): ParsedGameRow[] {
+/**
+ * 线上快照已按 updated_at 倒序：
+ * - 中文/未指定：置顶优先（保序），其余补足到 limit
+ * - 非中文（ja/en）：优先取同语言最新作品，不足再依次用置顶与其余作品去重补足到 limit
+ */
+export function pickFeatured(
+  snapshot: ParsedGameRow[],
+  pinnedSlugs: string[],
+  limit: number,
+  preferLanguage?: GameLanguage,
+): ParsedGameRow[] {
   const bySlug = new Map(snapshot.map((row) => [row.slug, row]));
   const pinned = pinnedSlugs.map((slug) => bySlug.get(slug)).filter((row): row is ParsedGameRow => !!row);
-  const seen = new Set(pinned.map((row) => row.slug));
-  const merged = [...pinned];
-  for (const row of snapshot) {
-    if (merged.length >= limit) break;
-    if (!seen.has(row.slug)) {
-      seen.add(row.slug);
-      merged.push(row);
+  const seen = new Set<string>();
+  const merged: ParsedGameRow[] = [];
+
+  function pushUnique(row: ParsedGameRow) {
+    if (merged.length >= limit || seen.has(row.slug)) return;
+    seen.add(row.slug);
+    merged.push(row);
+  }
+
+  if (preferLanguage && preferLanguage !== 'zh') {
+    for (const row of snapshot) {
+      if (normalizeGameLanguage(row.language) === preferLanguage) pushUnique(row);
     }
   }
+  for (const row of pinned) pushUnique(row);
+  for (const row of snapshot) pushUnique(row);
   return merged;
 }
 

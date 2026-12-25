@@ -1,6 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import type { ParsedGameRow } from '@/types';
+import zhMessages from '../../src/i18n/messages/zh.json';
+
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
+    <a
+      href={href}
+      {...props}>
+      {children}
+    </a>
+  ),
+}));
 
 vi.mock('next/image', () => ({
   default: ({
@@ -34,13 +46,27 @@ const sampleGame: ParsedGameRow = {
   description: '一段测试简介',
   cover_image: 'https://i.muistory.com/covers/demo.webp',
   tags: ['悬疑'],
+  language: 'zh',
   created_at: '2026-10-01T00:00:00Z',
   updated_at: '2026-10-01T00:00:00Z',
 };
 
+function renderCard(game: ParsedGameRow, options?: { priority?: boolean; locale?: 'zh' | 'en' | 'ja' }) {
+  return render(
+    <NextIntlClientProvider
+      locale={options?.locale ?? 'zh'}
+      messages={zhMessages}>
+      <GameCard
+        game={game}
+        priority={options?.priority}
+      />
+    </NextIntlClientProvider>,
+  );
+}
+
 describe('GameCard', () => {
   it('默认卡片不启用 preload 与高优先级加载', () => {
-    render(<GameCard game={sampleGame} />);
+    renderCard(sampleGame);
 
     const img = screen.getByRole('img', { name: '演示互动小说' });
     expect(img).toHaveAttribute('data-preload', 'false');
@@ -49,12 +75,7 @@ describe('GameCard', () => {
   });
 
   it('priority 为 true 时启用 preload、eager 与 fetchPriority=high', () => {
-    render(
-      <GameCard
-        game={sampleGame}
-        priority
-      />,
-    );
+    renderCard(sampleGame, { priority: true });
 
     const img = screen.getByRole('img', { name: '演示互动小说' });
     expect(img).toHaveAttribute('data-preload', 'true');
@@ -62,8 +83,17 @@ describe('GameCard', () => {
     expect(img).toHaveAttribute('data-fetch-priority', 'high');
   });
 
+  it('作品语言与当前页面不同时显示语言徽标', () => {
+    const { unmount } = renderCard({ ...sampleGame, language: 'ja' }, { locale: 'zh' });
+    expect(screen.getByText('日本語')).toBeInTheDocument();
+    unmount();
+
+    renderCard({ ...sampleGame, language: 'zh' }, { locale: 'zh' });
+    expect(screen.queryByText('中文')).not.toBeInTheDocument();
+  });
+
   it('整卡使用单一 stretched-link 覆盖，标签独立置顶且无嵌套链接', () => {
-    const { container } = render(<GameCard game={sampleGame} />);
+    const { container } = renderCard(sampleGame);
 
     const playLinks = screen.getAllByRole('link', { name: '演示互动小说' });
     expect(playLinks).toHaveLength(1);

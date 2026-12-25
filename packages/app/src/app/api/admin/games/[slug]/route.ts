@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server';
 import * as schema from '@/db/schema';
 import { isAdminUser } from '@/lib/admin';
 import { getSession } from '@/lib/auth-server';
+import { normalizeGameLanguage } from '@/lib/games-shared';
 import { revalidatePublicCatalog } from '@/lib/public-cache';
 
 type Props = {
@@ -83,7 +84,7 @@ export async function PUT(req: Request, { params }: Props) {
   }
 
   const db = drizzle(env.DB);
-  const { title, description, backgroundStory, cover_image, tags, published } = parseResult.data;
+  const { title, description, backgroundStory, cover_image, tags, language, published } = parseResult.data;
   const now = new Date();
 
   const game = await db.select().from(schema.games).where(eq(schema.games.slug, slug)).get();
@@ -107,6 +108,7 @@ export async function PUT(req: Request, { params }: Props) {
       backgroundStory,
       coverImage: cover_image,
       tags: JSON.stringify(tags),
+      language: normalizeGameLanguage(language),
       published,
       updatedAt: now,
     })

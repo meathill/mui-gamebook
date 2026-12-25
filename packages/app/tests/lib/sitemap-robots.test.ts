@@ -17,6 +17,7 @@ import sitemap from '@/app/sitemap';
 import robots from '@/app/robots';
 import zhMessages from '@/i18n/messages/zh.json';
 import enMessages from '@/i18n/messages/en.json';
+import jaMessages from '@/i18n/messages/ja.json';
 
 describe('sitemap / robots URL 规范化', () => {
   const originalSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -114,14 +115,36 @@ describe('sitemap / robots URL 规范化', () => {
     expect(game?.lastModified).toEqual(new Date(1_700_000_000_000));
   });
 
-  it('robots sitemap 地址强制 https 且去掉尾斜杠', () => {
+  it('robots sitemap 地址强制 https 且去掉尾斜杠，并屏蔽多语言登录页', () => {
     process.env.NEXT_PUBLIC_SITE_URL = 'http://muistory.com/';
 
-    expect(robots().sitemap).toBe('https://muistory.com/sitemap.xml');
+    const config = robots();
+    expect(config.sitemap).toBe('https://muistory.com/sitemap.xml');
+    const rule = Array.isArray(config.rules) ? config.rules[0] : config.rules;
+    expect(rule?.disallow).toEqual(expect.arrayContaining(['/sign-in', '/en/sign-in', '/ja/sign-in', '/preview/']));
   });
 
-  it('页脚文案含 /open 入口（中英），孤儿页不再复发', () => {
+  it('sitemap 输出三语条目与 alternates.languages hreflang', async () => {
+    process.env.NEXT_PUBLIC_SITE_URL = 'https://muistory.com';
+
+    const entries = await sitemap();
+    const home = entries.find((entry) => entry.url === 'https://muistory.com');
+    const jaHome = entries.find((entry) => entry.url === 'https://muistory.com/ja');
+    const enHome = entries.find((entry) => entry.url === 'https://muistory.com/en');
+
+    expect(home?.alternates?.languages).toEqual({
+      'zh-CN': 'https://muistory.com',
+      en: 'https://muistory.com/en',
+      ja: 'https://muistory.com/ja',
+      'x-default': 'https://muistory.com',
+    });
+    expect(jaHome).toBeDefined();
+    expect(enHome).toBeDefined();
+  });
+
+  it('页脚文案含 /open 入口（中英日），孤儿页不再复发', () => {
     expect(zhMessages.footer.open).toBeTruthy();
     expect(enMessages.footer.open).toBeTruthy();
+    expect(jaMessages.footer.open).toBeTruthy();
   });
 });

@@ -1,10 +1,27 @@
+import { GAME_LANGUAGES, type GameLanguage } from '@roudanio/parser';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import type { GameRow, ParsedGameRow } from '@/types';
+
+/** 归一化作品语言，非法或空值回退为 zh */
+export function normalizeGameLanguage(raw: unknown): GameLanguage {
+  if (typeof raw === 'string' && (GAME_LANGUAGES as readonly string[]).includes(raw)) {
+    return raw as GameLanguage;
+  }
+  return 'zh';
+}
+
+/** 仅当值为合法作品语言时返回，否则返回 undefined（用于可选筛选参数） */
+export function parseOptionalGameLanguage(raw: unknown): GameLanguage | undefined {
+  if (typeof raw === 'string' && (GAME_LANGUAGES as readonly string[]).includes(raw)) {
+    return raw as GameLanguage;
+  }
+  return undefined;
+}
 
 /** 公开列表的标准列清单（可选别名前缀，配合 ratingColumns 使用） */
 export function gameListColumns(alias?: string) {
   const p = alias ? `${alias}.` : '';
-  return `${p}slug, ${p}title, ${p}description, ${p}cover_image, ${p}tags, ${p}created_at, ${p}updated_at`;
+  return `${p}slug, ${p}title, ${p}description, ${p}cover_image, ${p}tags, ${p}language, ${p}created_at, ${p}updated_at`;
 }
 
 /**
@@ -32,9 +49,14 @@ export function pickRating(row: { avg_rating?: number | null; rating_count?: num
   };
 }
 
-/** D1 行 → 公开行：解析 tags JSON、带出评分聚合 */
+/** D1 行 → 公开行：解析 tags JSON、归一化语言、带出评分聚合 */
 export function parseGameRow(row: GameRow): ParsedGameRow {
-  return { ...row, tags: safeParseTags(row.tags), ...pickRating(row) };
+  return {
+    ...row,
+    tags: safeParseTags(row.tags),
+    language: normalizeGameLanguage(row.language),
+    ...pickRating(row),
+  };
 }
 
 /** 归一化标签数组：仅保留非空字符串、去除首尾空白并按单部作品去重 */
@@ -84,6 +106,25 @@ export function applyGamesPaging(
   if (!options?.limit) return rows;
   const offset = options.offset ?? 0;
   return rows.slice(offset, offset + options.limit);
+}
+
+/** 按语言精确筛选、按偏好语言稳定置前排序并分页（D1 回退内存分支共用） */
+export function filterAndSortGames(
+  rows: ParsedGameRow[],
+  options?: { limit?: number; offset?: number; language?: GameLanguage; preferLanguage?: GameLanguage },
+): ParsedGameRow[] {
+  let result = rows;
+  if (options?.language) {
+    result = result.filter((row) => normalizeGameLanguage(row.language) === options.language);
+  } else if (options?.preferLanguage) {
+    const preferred = options.preferLanguage;
+    result = [...result].sort((a, b) => {
+      const aMatch = normalizeGameLanguage(a.language) === preferred ? 0 : 1;
+      const bMatch = normalizeGameLanguage(b.language) === preferred ? 0 : 1;
+      return aMatch - bMatch;
+    });
+  }
+  return applyGamesPaging(result, options);
 }
 
 /** 按标签筛选已解析的游戏列表并分页（D1 分支与线上快照分支共用） */

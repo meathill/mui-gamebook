@@ -40,4 +40,11 @@ describe('legacyCatalogRedirect', () => {
     expect(legacyCatalogRedirect('/blog', { category: 'update' })).toBe('/blog/c/update');
     expect(legacyCatalogRedirect('/blog', { category: 'update', page: '2' })).toBe('/blog/c/update/p/2');
   });
+
+  it('带 /en 或 /ja 前缀时保留前缀归一化', () => {
+    expect(legacyCatalogRedirect('/ja/games', { page: '2' })).toBe('/ja/games/p/2');
+    expect(legacyCatalogRedirect('/ja/games/l/ja', { page: '2' })).toBe('/ja/games/l/ja/p/2');
+    expect(legacyCatalogRedirect('/en/blog', { category: 'update' })).toBe('/en/blog/c/update');
+    expect(legacyCatalogRedirect('/en/blog', { category: 'update', page: '3' })).toBe('/en/blog/c/update/p/3');
+  });
 });

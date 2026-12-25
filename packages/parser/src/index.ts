@@ -5,7 +5,15 @@ import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
 import { toString } from 'mdast-util-to-string';
 import type { Root, RootContent } from 'mdast';
-import type { Diagnostic, Game, ParseResult, Scene, SceneNode } from './types';
+import {
+  GAME_LANGUAGES,
+  type Diagnostic,
+  type Game,
+  type GameLanguage,
+  type ParseResult,
+  type Scene,
+  type SceneNode,
+} from './types';
 import { buildAssetNodes, parseSceneNodes } from './parse-scene';
 import { isReferenceableSceneId } from './utils';
 import slugify from 'slugify';
@@ -172,6 +180,7 @@ export function parse(source: string): ParseResult {
     cover_prompt,
     cover_aspect_ratio,
     tags,
+    language,
     published,
     backgroundStory,
     background_story,
@@ -200,6 +209,19 @@ export function parse(source: string): ParseResult {
     });
   }
 
+  let normalizedLanguage: GameLanguage | undefined;
+  if (language !== undefined) {
+    if (typeof language === 'string' && (GAME_LANGUAGES as readonly string[]).includes(language)) {
+      normalizedLanguage = language as GameLanguage;
+    } else {
+      report({
+        severity: 'warning',
+        code: 'invalid-language',
+        message: `language must be one of ${GAME_LANGUAGES.join(', ')}, got: ${JSON.stringify(language)}. Field ignored.`,
+      });
+    }
+  }
+
   const game: Game = {
     dsl_version: typeof dsl_version === 'number' ? dsl_version : undefined,
     slug: slugify(title),
@@ -210,6 +232,7 @@ export function parse(source: string): ParseResult {
     cover_prompt,
     cover_aspect_ratio,
     tags: tags || [],
+    language: normalizedLanguage,
     published: !!published,
     display_mode,
     title_layout,

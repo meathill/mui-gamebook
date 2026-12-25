@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getPublishedGames } from '@/lib/games';
+import { parseOptionalGameLanguage } from '@/lib/games-shared';
 
 /** 单页上限：构建期快照抓取按此分页，避免一次拉全表 */
 const GAMES_API_MAX_LIMIT = 100;
@@ -23,6 +24,7 @@ export async function GET(request: NextRequest) {
   const games = await getPublishedGames({
     limit: parseLimit(params.get('limit')),
     offset: parseOffset(params.get('offset')),
+    language: parseOptionalGameLanguage(params.get('lang')),
   });
   return NextResponse.json(games);
 }

@@ -2,7 +2,17 @@ import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import SignInPage from '@/app/sign-in/page';
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
+    <a
+      href={href}
+      {...props}>
+      {children}
+    </a>
+  ),
+}));
+
+import SignInPage from '@/app/[locale]/sign-in/page';
 import messages from '../../src/i18n/messages/en.json';
 
 const { pushSpy, refreshSpy } = vi.hoisted(() => ({ pushSpy: vi.fn(), refreshSpy: vi.fn() }));

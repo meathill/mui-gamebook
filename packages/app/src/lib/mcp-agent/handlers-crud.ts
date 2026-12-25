@@ -5,6 +5,7 @@ import { parse, stringify } from '@roudanio/parser';
 import { desc, eq } from 'drizzle-orm';
 import slugify from 'slugify';
 import * as schema from '@/db/schema';
+import { normalizeGameLanguage, parseOptionalGameLanguage } from '@/lib/games-shared';
 import { revalidatePublicCatalog } from '@/lib/public-cache';
 import {
   type McpGameContext,
@@ -73,6 +74,7 @@ export async function handleCreateGame(
       : `---\ntitle: "${title.replace(/"/g, '\\"')}"\ndescription: "${String(args.description || 'New game description').replace(/"/g, '\\"')}"\npublished: false\n---\n\n# start\n欢迎来到新游戏！\n`;
   const parsed = parse(content);
   if (!parsed.success) return fail(`初始 DSL 非法: ${parsed.error}`);
+  const language = parseOptionalGameLanguage(args.language) ?? parsed.data.language ?? 'zh';
   const now = new Date();
   const result = await db
     .insert(schema.games)
@@ -81,6 +83,7 @@ export async function handleCreateGame(
       title,
       description: typeof args.description === 'string' ? args.description : parsed.data.description,
       ...(parsed.data.tags ? { tags: JSON.stringify(parsed.data.tags) } : {}),
+      language,
       ownerId,
       createdAt: now,
       updatedAt: now,
@@ -89,7 +92,7 @@ export async function handleCreateGame(
     .returning();
   const id = result[0].id;
   await db.insert(schema.gameContent).values({ gameId: id, content });
-  return ok(`已创建游戏 ${title}`, { id, slug, title });
+  return ok(`已创建游戏 ${title}`, { id, slug, title, language });
 }
 
 export async function handleGetGameInfo({ db, gameId, game }: McpGameContext): Promise<McpToolOutcome> {
@@ -104,6 +107,7 @@ export async function handleGetGameInfo({ db, gameId, game }: McpGameContext): P
     backgroundStory: game.backgroundStory,
     coverImage: game.coverImage,
     tags: game.tags ? (JSON.parse(game.tags) as string[]) : [],
+    language: normalizeGameLanguage(game.language),
     published: Boolean(game.published),
     ownerId: game.ownerId,
     sceneIds: Object.keys(parsed.data.scenes),
@@ -138,6 +142,7 @@ export async function handleUpdateGameMeta(
     backgroundStory: typeof args.backgroundStory === 'string' ? args.backgroundStory : game.backgroundStory,
   });
   if (guardResult) return guardResult;
+  const nextLanguage = parseOptionalGameLanguage(args.language);
   await db
     .update(schema.games)
     .set({
@@ -147,6 +152,7 @@ export async function handleUpdateGameMeta(
       ...(typeof args.backgroundStory === 'string' ? { backgroundStory: args.backgroundStory } : {}),
       ...(typeof args.coverImage === 'string' ? { coverImage: args.coverImage } : {}),
       ...(tags ? { tags: JSON.stringify(tags) } : {}),
+      ...(nextLanguage ? { language: nextLanguage } : {}),
       ...(typeof args.published === 'boolean' ? { published: args.published } : {}),
       updatedAt: new Date(),
     })

@@ -4,8 +4,10 @@ import type { GameRow } from '@/types';
 import {
   applyGamesPaging,
   countTags,
+  filterAndSortGames,
   filterGamesByTag,
   gameListColumns,
+  normalizeGameLanguage,
   normalizeTagList,
   parseGameRow,
   pickRating,
@@ -150,9 +152,75 @@ describe('pickRating / parseGameRow', () => {
 
 describe('gameListColumns', () => {
   it('无别名时输出裸列名，有别名时全部带前缀', () => {
-    expect(gameListColumns()).toBe('slug, title, description, cover_image, tags, created_at, updated_at');
+    expect(gameListColumns()).toBe('slug, title, description, cover_image, tags, language, created_at, updated_at');
     expect(gameListColumns('g')).toContain('g.slug, g.title');
     expect(gameListColumns('g')).not.toMatch(/(^| )slug/);
+  });
+});
+
+describe('language 归一化与筛选排序', () => {
+  it('normalizeGameLanguage 仅放行 zh/en/ja，其余回退 zh', () => {
+    expect(normalizeGameLanguage('ja')).toBe('ja');
+    expect(normalizeGameLanguage('en')).toBe('en');
+    expect(normalizeGameLanguage('zh')).toBe('zh');
+    expect(normalizeGameLanguage('fr')).toBe('zh');
+    expect(normalizeGameLanguage(null)).toBe('zh');
+  });
+
+  it('filterAndSortGames 支持精确筛选和偏好语言稳定置前', () => {
+    const rows = [
+      {
+        slug: 'zh-1',
+        title: 'zh1',
+        description: '',
+        cover_image: '',
+        tags: [],
+        language: 'zh' as const,
+        created_at: '',
+        updated_at: '',
+      },
+      {
+        slug: 'ja-1',
+        title: 'ja1',
+        description: '',
+        cover_image: '',
+        tags: [],
+        language: 'ja' as const,
+        created_at: '',
+        updated_at: '',
+      },
+      {
+        slug: 'en-1',
+        title: 'en1',
+        description: '',
+        cover_image: '',
+        tags: [],
+        language: 'en' as const,
+        created_at: '',
+        updated_at: '',
+      },
+      {
+        slug: 'ja-2',
+        title: 'ja2',
+        description: '',
+        cover_image: '',
+        tags: [],
+        language: 'ja' as const,
+        created_at: '',
+        updated_at: '',
+      },
+    ];
+    expect(filterAndSortGames(rows, { language: 'ja' }).map((r) => r.slug)).toEqual(['ja-1', 'ja-2']);
+    expect(filterAndSortGames(rows, { preferLanguage: 'ja' }).map((r) => r.slug)).toEqual([
+      'ja-1',
+      'ja-2',
+      'zh-1',
+      'en-1',
+    ]);
+    expect(filterAndSortGames(rows, { preferLanguage: 'ja', limit: 2, offset: 1 }).map((r) => r.slug)).toEqual([
+      'ja-2',
+      'zh-1',
+    ]);
   });
 });
 

@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { LOCALE_BCP47, type Locale } from '@/i18n/config';
 import { ArrowClockwiseIcon, SpinnerIcon } from '@phosphor-icons/react';
 import { trackClientError } from '@mui-gamebook/site-common/utils';
 import { Button } from '@/components/ui/button';
@@ -54,6 +55,7 @@ async function ensureCommentStyles(attempt: number): Promise<void> {
 
 export default function Comment({ postId }: Props) {
   const t = useTranslations('game');
+  const currentLocale = useLocale() as Locale;
   const [status, setStatus] = useState<LoadStatus>('idle');
   const wrapperRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -87,7 +89,7 @@ export default function Comment({ postId }: Props) {
         apiUrl: 'https://awesomecomment.org',
         awesomeAuth: auth,
         turnstileSiteKey: TURNSTILE_SITE_KEY,
-        locale: navigator.language,
+        locale: LOCALE_BCP47[currentLocale],
       });
 
       setStatus('ready');

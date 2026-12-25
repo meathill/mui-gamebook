@@ -182,11 +182,11 @@ function normalizeCmsArticle(doc: RawCmsArticle): BlogPost {
   };
 }
 
-const categoryLabels: Record<string, { zh: string; en: string }> = {
-  update: { zh: '产品更新', en: 'Updates' },
-  tutorial: { zh: '教程', en: 'Tutorials' },
-  story: { zh: '创作者故事', en: 'Creator Stories' },
-  insight: { zh: '行业观察', en: 'Insights' },
+const categoryLabels: Record<string, { zh: string; en: string; ja: string }> = {
+  update: { zh: '产品更新', en: 'Updates', ja: 'アップデート' },
+  tutorial: { zh: '教程', en: 'Tutorials', ja: 'チュートリアル' },
+  story: { zh: '创作者故事', en: 'Creator Stories', ja: 'クリエイター事例' },
+  insight: { zh: '行业观察', en: 'Insights', ja: 'インサイト' },
 };
 
 export async function getPublishedPosts(options?: {
@@ -219,7 +219,8 @@ export async function getPublishedPosts(options?: {
   });
 
   if (category) {
-    const label = categoryLabels[category]?.zh || category;
+    const labelKey = locale === 'en' ? 'en' : locale === 'ja' ? 'ja' : 'zh';
+    const label = categoryLabels[category]?.[labelKey] || categoryLabels[category]?.zh || category;
     params.set('where[tags.value][equals]', label);
   }
 
@@ -295,5 +296,5 @@ export async function getPostBySlug(
 }
 
 export function getCategoryLabel(category: string, locale = 'zh'): string {
-  return categoryLabels[category]?.[locale as 'zh' | 'en'] || category;
+  return categoryLabels[category]?.[locale as 'zh' | 'en' | 'ja'] || category;
 }

@@ -178,6 +178,17 @@
 - issue #5 先改成该场景回落 `defaultLocale`（zh）
 - issue #15：`request.ts` 不再读 cookie / Accept-Language，服务端始终中文。根布局读 `cookies()` 会把整站钉成 `private, no-cache`，公开目录无法 ISR。语言切换改纯客户端（写 cookie + 换 messages，不再 `router.refresh()`）。英文用户公开页会先闪一帧中文 chrome。
 
+**三语（zh / en / ja）URL 前缀多语言架构与 Games.language（2026-12）**
+- 公开页升级为 `next-intl` v4 URL 前缀路由：`zh` 无前缀 `/`（`/zh/*` 307 回 `/*`），新增 `/en/...` 与 `/ja/...`，彻底告别「服务端中文 + 客户端局部替换」和首屏闪烁。
+- **保留边缘缓存的关键配置**：`i18n/routing.ts` 显式设置 `localePrefix: 'as-needed'`、`localeDetection: false`、`localeCookie: false`、`alternateLinks: false`（`next-intl` v4 仅关 `localeDetection` 仍会下发 `Set-Cookie: NEXT_LOCALE=...`，必须同时设 `localeCookie: false` 才不会击穿 `workers-cache.ts` 的边缘 HTML 缓存）。`NEXT_LOCALE` 仅由页脚切换语言时在客户端写入，供 `(studio)/layout.tsx` 读取；URL 是公开页唯一语言事实来源。
+- **多根布局隔离**：拆为 `app/[locale]/layout.tsx`（公开页与 `/sign-in`，`setRequestLocale` 静态/ISR，`<html lang="zh-CN|en|ja">`）和 `app/(studio)/layout.tsx`（`/my/*`、`/admin/*`、`/preview/*`，保持 `force-dynamic` 与无前缀 URL，从 `NEXT_LOCALE` cookie 读取壳语言）。公共 HTML 壳抽在 `components/AppShell.tsx`。
+- **链接约定**：公开页站内链接用 `@/i18n/navigation` 的 `Link`；指向 `/my/*`、`/admin/*`、`/preview/*` 的链接必须继续用 `next/link`，以免误拼语言前缀。
+- **客户端包体保护**：`client-messages.ts` 维持原有 6 个轻量 namespace（`< 25%` 体积约束，三语均通过单测）；`PricingClient` 文案由服务端 `pricing/page.tsx` 通过 props 下发。
+- **作品语言 `Games.language`**：新增 `0019_game_language.sql`（`language TEXT NOT NULL DEFAULT 'zh'` + `games_language_idx`），打通 `@roudanio/parser` 四件套、编辑器 `EditorSettingsTab`（`NativeSelect`）、CMS/Admin/Agent/MCP 全部写入路径。公开目录默认按当前语言稳定置前排序（`CASE WHEN language = ? THEN 0 ELSE 1 END, updated_at DESC`），`/games` 顶部提供独立 ISR 筛选路径 `/games/l/[lang]`（及 `/p/[page]`），跨语言作品在卡片和播放页展示轻提示。
+- **上线顺序**：生产发布前**必须先执行** `pnpm --filter @mui-gamebook/app run db:migrate:remote` 应用 `0019_game_language.sql`，再部署新 Worker 代码。
+- **博客 CMS locale 映射**：`zh → 'zh-CN'`、`en → 'en'`、`ja → 'ja'`。
+- **日文字体栈**：`globals.css` 对 `html:lang(ja)` 指定日文优先系统无衬线字体，避免汉字落到中文字体。
+
 **多站点 ISR / 缓存（2026-08-15，issue #15；2026-09-05 issue #20 关闭 cache interception）**
 - 配方：`createRevalidatingOpenNextConfig()` = R2 incremental cache + `withRegionalCache({ mode: 'long-lived' })`，`enableCacheInterception: false`。主站 / 55 共用，headless 部署跟主站同一份 `open-next.config.ts`。
 - #20 背景：Next 16.3 + OpenNext 出现可见 `<Link>` 目标循环发 `_rsc` 预取、两天烧掉 ~10M Worker 请求的线上事故（freeaiapi），只关 `optimisticRouting` 拦不住，关掉 cache interception 才停。上游：opennextjs-cloudflare#1348、opennextjs-aws#1212。本仓库当时在 Next `~16.2.9`，趁升级 16.3.4 前先关，避免多站复现。

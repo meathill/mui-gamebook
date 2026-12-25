@@ -2,8 +2,6 @@ import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 
-// 数据层容错契约：D1/CMS 故障时 lib 返回空值而非 reject，
-// 目录页据此渲染空态（可接受的缓存降级），绝不能让路由 500。
 vi.mock('@opennextjs/cloudflare', () => ({
   getCloudflareContext: vi.fn(),
 }));
@@ -11,6 +9,16 @@ vi.mock('@opennextjs/cloudflare', () => ({
 vi.mock('@/lib/blog', () => ({
   getPublishedPosts: vi.fn().mockResolvedValue({ docs: [] }),
   getCategoryLabel: vi.fn().mockReturnValue('分类'),
+}));
+
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
+    <a
+      href={href}
+      {...props}>
+      {children}
+    </a>
+  ),
 }));
 
 vi.mock('next-intl/server', () => ({
@@ -23,8 +31,8 @@ vi.mock('@mui-gamebook/site-common/utils', async (importOriginal) => ({
   getPublicSiteUrl: vi.fn().mockReturnValue('https://muistory.com'),
 }));
 
-import { GamesCatalog } from '@/app/games/games-catalog';
-import { BlogCatalog } from '@/app/blog/blog-catalog';
+import { GamesCatalog } from '@/app/[locale]/games/games-catalog';
+import { BlogCatalog } from '@/app/[locale]/blog/blog-catalog';
 
 describe('目录页数据层故障降级', () => {
   const mockDB = { prepare: vi.fn() };
@@ -40,14 +48,14 @@ describe('目录页数据层故障降级', () => {
   });
 
   it('D1 故障时 /games 渲染空态而非抛错', async () => {
-    const ui = await GamesCatalog({ page: 1 });
+    const ui = await GamesCatalog({ locale: 'zh', page: 1 });
     render(ui);
 
     expect(screen.getByText('noGames')).toBeTruthy();
   });
 
   it('CMS 无数据时 /blog 渲染空列表而非抛错', async () => {
-    const ui = await BlogCatalog({ page: 1 });
+    const ui = await BlogCatalog({ locale: 'zh', page: 1 });
     render(ui);
 
     expect(screen.getByText('blog.title')).toBeTruthy();

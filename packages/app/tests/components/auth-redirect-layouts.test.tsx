@@ -2,8 +2,8 @@ import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
 import { type ReactNode, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import AdminLayout from '@/app/(admin)/admin/layout';
-import MyLayout from '@/app/(my)/my/layout';
+import AdminLayout from '@/app/(studio)/(admin)/admin/layout';
+import MyLayout from '@/app/(studio)/(my)/my/layout';
 
 interface SessionState {
   data: { user: { id: string; email: string; isAdmin?: boolean } } | null;

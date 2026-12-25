@@ -1,5 +1,6 @@
-import Link from 'next/link';
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react/dist/ssr';
+import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/navigation';
 import { catalogPageHref } from '@/lib/catalog-path';
 import PaginationLinkIndicator from '@/components/PaginationLinkIndicator';
 import {
@@ -16,10 +17,12 @@ interface PaginationProps {
   basePath: string;
 }
 
-export default function Pagination({ currentPage, totalPages, basePath }: PaginationProps) {
+export default async function Pagination({ currentPage, totalPages, basePath }: PaginationProps) {
   if (totalPages <= 1) return null;
+  const t = await getTranslations('common');
+  const prevLabel = t('previousPage');
+  const nextLabel = t('nextPage');
 
-  // 生成页码数组，最多显示 5 个页码
   function getPageNumbers(): (number | 'ellipsis')[] {
     const pages: (number | 'ellipsis')[] = [];
     const maxVisible = 5;
@@ -29,26 +32,18 @@ export default function Pagination({ currentPage, totalPages, basePath }: Pagina
         pages.push(i);
       }
     } else {
-      // 始终显示第一页
       pages.push(1);
-
       if (currentPage > 3) {
         pages.push('ellipsis');
       }
-
-      // 显示当前页附近的页码
       const start = Math.max(2, currentPage - 1);
       const end = Math.min(totalPages - 1, currentPage + 1);
-
       for (let i = start; i <= end; i++) {
         pages.push(i);
       }
-
       if (currentPage < totalPages - 2) {
         pages.push('ellipsis');
       }
-
-      // 始终显示最后一页
       pages.push(totalPages);
     }
 
@@ -56,7 +51,6 @@ export default function Pagination({ currentPage, totalPages, basePath }: Pagina
   }
 
   const pageNumbers = getPageNumbers();
-  // 上一页/下一页的公共样式，与 PaginationPrevious/Next 保持一致
   const arrowClass = 'gap-1 px-2.5 sm:px-2.5';
 
   return (
@@ -68,7 +62,7 @@ export default function Pagination({ currentPage, totalPages, basePath }: Pagina
               asChild
               size="default"
               className={arrowClass}
-              aria-label="上一页">
+              aria-label={prevLabel}>
               {/* 低意向翻页：关闭预取，避免 _rsc 预取放大 Worker 请求 */}
               <Link
                 href={catalogPageHref(basePath, currentPage - 1)}
@@ -76,7 +70,7 @@ export default function Pagination({ currentPage, totalPages, basePath }: Pagina
                 <PaginationLinkIndicator>
                   <CaretLeftIcon />
                 </PaginationLinkIndicator>
-                <span className="hidden sm:block">上一页</span>
+                <span className="hidden sm:block">{prevLabel}</span>
               </Link>
             </PaginationLink>
           ) : (
@@ -85,12 +79,11 @@ export default function Pagination({ currentPage, totalPages, basePath }: Pagina
               aria-disabled
               className={`${arrowClass} pointer-events-none opacity-50`}>
               <CaretLeftIcon />
-              <span className="hidden sm:block">上一页</span>
+              <span className="hidden sm:block">{prevLabel}</span>
             </PaginationLink>
           )}
         </PaginationItem>
 
-        {/* 页码 */}
         {pageNumbers.map((page, index) =>
           page === 'ellipsis' ? (
             <PaginationItem key={`ellipsis-${index}`}>
@@ -118,11 +111,11 @@ export default function Pagination({ currentPage, totalPages, basePath }: Pagina
               asChild
               size="default"
               className={arrowClass}
-              aria-label="下一页">
+              aria-label={nextLabel}>
               <Link
                 href={catalogPageHref(basePath, currentPage + 1)}
                 prefetch={false}>
-                <span className="hidden sm:block">下一页</span>
+                <span className="hidden sm:block">{nextLabel}</span>
                 <PaginationLinkIndicator>
                   <CaretRightIcon />
                 </PaginationLinkIndicator>
@@ -133,7 +126,7 @@ export default function Pagination({ currentPage, totalPages, basePath }: Pagina
               size="default"
               aria-disabled
               className={`${arrowClass} pointer-events-none opacity-50`}>
-              <span className="hidden sm:block">下一页</span>
+              <span className="hidden sm:block">{nextLabel}</span>
               <CaretRightIcon />
             </PaginationLink>
           )}

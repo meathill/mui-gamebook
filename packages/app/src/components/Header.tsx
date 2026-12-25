@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { authClient, isAdminSession } from '@/lib/auth-client';
 import UserDropdown from '@/components/admin/UserDropdown';
 

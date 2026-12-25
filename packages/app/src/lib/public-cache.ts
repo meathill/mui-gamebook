@@ -84,17 +84,13 @@ function schedulePostRevalidateTasks(options: { slugs: string[]; tags: string[];
   }
 }
 
+import { locales, withLocalePrefix } from '@/i18n/config';
+
 /**
- * 作品发布 / 下架 / 删除后，清掉目录、sitemap 和该作播放页的 ISR 缓存，
+ * 作品发布 / 下架 / 删除后，清掉三语目录、sitemap 和该作播放页的 ISR 缓存，
  * 并延迟 purge Workers Cache 边缘 HTML（issue #22），按需异步推送 IndexNow（issue #42）。
  */
 export function revalidatePublicCatalog(options?: RevalidatePublicCatalogOptions) {
-  // 用 page 级失效首页，避免 `layout` 把整站 `_N_T_/layout` 打成失效（#22）
-  revalidatePath('/');
-  revalidatePath('/games', 'layout');
-  revalidatePath('/blog', 'layout');
-  revalidatePath('/sitemap.xml');
-
   const slugs = collectUniqueStrings([options?.slug, options?.previousSlug, ...(options?.extraSlugs ?? [])]);
   const tags = collectUniqueStrings([
     ...parseTagList(options?.tags),
@@ -102,13 +98,22 @@ export function revalidatePublicCatalog(options?: RevalidatePublicCatalogOptions
     ...(options?.extraTags ?? []).flatMap((item) => parseTagList(item)),
   ]);
 
-  for (const slug of slugs) {
-    revalidatePath(`/play/${slug}`);
+  for (const locale of locales) {
+    // 用 page 级失效首页，避免 `layout` 把整站 `_N_T_/layout` 打成失效（#22）
+    revalidatePath(withLocalePrefix('/', locale));
+    revalidatePath(withLocalePrefix('/games', locale), 'layout');
+    revalidatePath(withLocalePrefix('/blog', locale), 'layout');
+
+    for (const slug of slugs) {
+      revalidatePath(withLocalePrefix(`/play/${slug}`, locale));
+    }
+
+    for (const tag of tags) {
+      revalidatePath(withLocalePrefix(`/tags/${encodeURIComponent(tag)}`, locale), 'layout');
+    }
   }
 
-  for (const tag of tags) {
-    revalidatePath(`/tags/${encodeURIComponent(tag)}`, 'layout');
-  }
+  revalidatePath('/sitemap.xml');
 
   schedulePostRevalidateTasks({
     slugs,

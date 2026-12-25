@@ -3,6 +3,7 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { drizzle } from 'drizzle-orm/d1';
 import { parse } from '@roudanio/parser';
 import * as schema from '@/db/schema';
+import { normalizeGameLanguage, parseOptionalGameLanguage } from '@/lib/games-shared';
 import slugify from 'slugify';
 
 /**
@@ -34,6 +35,7 @@ export async function POST(req: Request) {
     backgroundStory,
     coverImage,
     tags,
+    language: rawLanguage,
   } = (await req.json()) as {
     title: string;
     slug?: string;
@@ -43,6 +45,7 @@ export async function POST(req: Request) {
     backgroundStory?: string;
     coverImage?: string;
     tags?: string[];
+    language?: string;
   };
 
   if (!title) {
@@ -89,6 +92,8 @@ published: false
 
     const parsedContent = content ? parse(content) : null;
     const resolvedTags = tags ?? (parsedContent?.success ? parsedContent.data.tags : undefined);
+    const resolvedLanguage =
+      parseOptionalGameLanguage(rawLanguage) ?? (parsedContent?.success ? parsedContent.data.language : undefined);
 
     const commonFields = {
       title,
@@ -96,6 +101,7 @@ published: false
       backgroundStory,
       coverImage,
       tags: resolvedTags ? JSON.stringify(resolvedTags) : undefined,
+      ...(resolvedLanguage ? { language: resolvedLanguage } : {}),
     };
 
     if (existingGame) {
@@ -135,6 +141,7 @@ published: false
         .values({
           slug,
           ...commonFields,
+          language: normalizeGameLanguage(resolvedLanguage),
           ownerId: finalOwnerId,
           createdAt: now,
           updatedAt: now,

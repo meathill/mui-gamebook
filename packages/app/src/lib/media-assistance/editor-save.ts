@@ -1,5 +1,6 @@
 import type { Game } from '@roudanio/parser';
 import { moderatePublishIfNeeded } from '@/lib/content-moderation';
+import { normalizeGameLanguage } from '@/lib/games-shared';
 import { createContentWrite } from './content-write';
 import { hasDeclaredMedia } from './targets';
 import { AssistanceError } from './types';
@@ -75,7 +76,7 @@ export async function saveEditorContent(
   const statements = [
     db
       .prepare(`UPDATE Games SET slug = ?, title = ?, description = ?, background_story = ?,
-    cover_image = ?, tags = ?, published = ?, updated_at = unixepoch(), media_assistance_enabled = ?,
+    cover_image = ?, tags = ?, language = ?, published = ?, updated_at = unixepoch(), media_assistance_enabled = ?,
     media_planning_confirmed = ?,
     media_assistance_enrolled_by = CASE WHEN ? THEN 'author' ELSE media_assistance_enrolled_by END,
     media_assistance_enrolled_at = CASE WHEN ? THEN unixepoch() ELSE media_assistance_enrolled_at END,
@@ -88,6 +89,7 @@ export async function saveEditorContent(
         game.backgroundStory ?? null,
         game.cover_image ?? null,
         JSON.stringify(game.tags ?? []),
+        normalizeGameLanguage(game.language),
         game.published ? 1 : 0,
         enabled ? 1 : 0,
         enabling ? 1 : current.media_planning_confirmed,

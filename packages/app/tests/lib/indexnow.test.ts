@@ -36,7 +36,7 @@ describe('indexnow 共用模块（issue #42）', () => {
     expect(isIndexNowEligibleSiteUrl('https://mui-gamebook.meathill.workers.dev')).toBe(false);
   });
 
-  it('buildCatalogIndexNowUrls 构造去重且含编码标签的目录 URL 列表', () => {
+  it('buildCatalogIndexNowUrls 构造三语去重且含编码标签的目录 URL 列表', () => {
     const urls = buildCatalogIndexNowUrls('https://muistory.com/', {
       slugs: ['demo-1', 'demo-1', ' '],
       tags: ['冒险', '魔法', '冒险'],
@@ -45,9 +45,19 @@ describe('indexnow 共用模块（issue #42）', () => {
     expect(urls).toEqual([
       'https://muistory.com/',
       'https://muistory.com/games',
+      'https://muistory.com/en',
+      'https://muistory.com/en/games',
+      'https://muistory.com/ja',
+      'https://muistory.com/ja/games',
       'https://muistory.com/play/demo-1',
+      'https://muistory.com/en/play/demo-1',
+      'https://muistory.com/ja/play/demo-1',
       'https://muistory.com/tags/%E5%86%92%E9%99%A9',
+      'https://muistory.com/en/tags/%E5%86%92%E9%99%A9',
+      'https://muistory.com/ja/tags/%E5%86%92%E9%99%A9',
       'https://muistory.com/tags/%E9%AD%94%E6%B3%95',
+      'https://muistory.com/en/tags/%E9%AD%94%E6%B3%95',
+      'https://muistory.com/ja/tags/%E9%AD%94%E6%B3%95',
     ]);
   });
 

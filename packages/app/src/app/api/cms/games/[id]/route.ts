@@ -7,6 +7,7 @@ import * as schema from '@/db/schema';
 import { getSession } from '@/lib/auth-server';
 import { isModerationError, moderatePublishIfNeeded } from '@/lib/content-moderation';
 import { getManagedGame } from '@/lib/game-access';
+import { normalizeGameLanguage } from '@/lib/games-shared';
 import { revalidatePublicCatalog } from '@/lib/public-cache';
 import { saveEditorContent } from '@/lib/media-assistance/editor-save';
 import { AssistanceError } from '@/lib/media-assistance/types';
@@ -70,7 +71,7 @@ export async function PUT(req: Request, { params }: Props) {
     return NextResponse.json({ error: `Invalid Markdown: ${parseResult.error}` }, { status: 400 });
   }
 
-  const { title, description, backgroundStory, cover_image, tags, published } = parseResult.data;
+  const { title, description, backgroundStory, cover_image, tags, language, published } = parseResult.data;
   const now = new Date();
 
   const { env } = getCloudflareContext();
@@ -169,6 +170,7 @@ export async function PUT(req: Request, { params }: Props) {
       backgroundStory,
       coverImage: cover_image,
       tags: JSON.stringify(tags),
+      language: normalizeGameLanguage(language),
       published: published,
       updatedAt: now,
       ...(storyPrompt !== undefined && { storyPrompt }),

@@ -11,7 +11,27 @@
     "search": "Search",
     "create": "Create",
     "edit": "Edit",
-    "close": "Close"
+    "close": "Close",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "allLanguages": "All",
+    "storyLanguageNotice": "This story is written in {language}",
+    "languageNames": {
+      "zh": "Chinese",
+      "en": "English",
+      "ja": "Japanese"
+    },
+    "languageShortLabels": {
+      "zh": "中文",
+      "en": "EN",
+      "ja": "日本語"
+    }
+  },
+  "meta": {
+    "defaultTitle": "MuiStory — Online Interactive Fiction · Text Adventure & Markdown Gamebook Platform",
+    "defaultDescription": "Write interactive fiction in Markdown with a 24/7 AI story co-pilot. Generate art, video, music, and voiceovers in one click. MuiStory is a free online platform for creating and playing interactive stories.",
+    "homeTitle": "MuiStory — Online Interactive Fiction · Text Adventure & Markdown Gamebook Platform",
+    "homeDescription": "MuiStory is a free online interactive fiction and text adventure platform powered by top AI models and multimodal creative tools (art, video, music, TTS, voice cloning) with an always-ready AI Chatbot co-pilot. Write in Markdown, publish instantly, and play branching stories right in your browser."
   },
   "header": {
     "title": "MuiStory",
@@ -283,7 +303,13 @@
     "title": "Interactive Fiction Games",
     "subtitle": "Discover amazing interactive stories and start your adventure",
     "noGames": "No published games yet",
-    "whatIs": "What is interactive fiction?"
+    "whatIs": "What is interactive fiction?",
+    "allLanguages": "All",
+    "filteredTitle": "{language} Interactive Fiction",
+    "filteredSubtitle": "Showing published stories written in {language}",
+    "filteredPageTitle": "{language} Interactive Fiction Games - Play Online",
+    "filteredPageDescription": "Browse published interactive fiction and text adventure stories written in {language} on MuiStory. Open your browser and play free.",
+    "emptyFiltered": "No published stories in this language yet"
   },
   "minigames": {
     "pageTitle": "Mini Games - MuiStory",
@@ -549,7 +575,147 @@
     "unauthorized": "Unauthorized",
     "serverError": "Server error",
     "networkError": "Network error",
-    "tryAgain": "Please try again"
+    "tryAgain": "Please try again",
+    "notFoundDescription": "The page you are looking for does not exist or has been moved.",
+    "backHome": "Back to Home",
+    "unexpectedTitle": "Something went wrong",
+    "unexpectedDescription": "An unexpected error occurred while loading this page. Please try again later.",
+    "retry": "Retry"
+  },
+  "blog": {
+    "pageTitle": "Blog",
+    "pageDescription": "Product updates, tutorials, creator stories, and industry insights",
+    "backToBlog": "Back to Blog",
+    "empty": "No posts yet. Stay tuned.",
+    "loading": "Loading article...",
+    "notFound": "Article not found",
+    "prevPage": "Previous",
+    "nextPage": "Next",
+    "breadcrumbHome": "Home",
+    "breadcrumbBlog": "Blog",
+    "coverAlt": "{title} cover"
+  },
+  "pricing": {
+    "pageTitle": "Pricing & Plans — Pro / Pro+",
+    "pageDescription": "MuiStory pricing: start creating free, Pro $9.98/mo (1M M Tokens), Pro+ $19.98/mo (2M M Tokens); save ~17% annually. Compare features and read the FAQ.",
+    "keywords": "interactive fiction pricing,AI story subscription,MuiStory plans,Pro Pro+,M Token,text adventure tool pricing",
+    "breadcrumbHome": "Home",
+    "breadcrumbPricing": "Pricing",
+    "productName": "MuiStory AI Creation Subscription",
+    "brandName": "MuiStory",
+    "title": "Pricing Plans",
+    "subtitle": "AI creation compute is metered in M Tokens ($1 model cost = 1M Tokens). Start free and subscribe for higher monthly allowances.",
+    "intervalMonth": "Monthly",
+    "intervalYear": "Yearly · Save 17%",
+    "popular": "Popular",
+    "recommendedYearly": "Best value",
+    "perForever": "/ forever",
+    "perYear": "/ year",
+    "perMonth": "/ month",
+    "freeQuota": "Daily trial allowance for playing and light creating",
+    "paidQuota": "{tokens} M Tokens per month, reset each billing cycle",
+    "yearlyNote": "Save ~17% annually with the same monthly allowance",
+    "ctaFree": "Start Free",
+    "ctaRedirecting": "Redirecting to checkout…",
+    "ctaSubscribe": "Subscribe",
+    "checkoutError": "Failed to create checkout session",
+    "howItWorksTitle": "How are M Tokens calculated?",
+    "howItWorksBody": "1M M Tokens equals roughly $1 in model cost — enough for about 33 scene images or ~1.4M words of DeepSeek text calls (blended estimate). Subscriptions reset monthly; yearly billing offers the same allowance at a lower price.",
+    "plans": {
+      "free": {
+        "name": "Free",
+        "offerDescription": "Core creation free forever, daily AI trial allowance",
+        "f1": "Core creation and publishing free forever",
+        "f2": "Text AI with daily trial allowance",
+        "f3": "Unlimited community story play",
+        "f4": "Bring your own API Key (coming soon)"
+      },
+      "basic": {
+        "name": "Pro",
+        "offerMonthlyName": "Pro Monthly",
+        "offerMonthlyDescription": "1,000,000 M Tokens per month",
+        "offerYearlyName": "Pro Yearly",
+        "offerYearlyDescription": "1,000,000 M Tokens per month, ~17% off",
+        "f1": "1,000,000 M Tokens per month",
+        "f2": "AI story co-pilot & script generation",
+        "f3": "Scene art, TTS voiceovers, music & SFX",
+        "f4": "Resets automatically each billing cycle"
+      },
+      "pro": {
+        "name": "Pro+",
+        "offerMonthlyName": "Pro+ Monthly",
+        "offerMonthlyDescription": "2,000,000 M Tokens per month",
+        "offerYearlyName": "Pro+ Yearly",
+        "offerYearlyDescription": "2,000,000 M Tokens per month, ~17% off",
+        "f1": "2,000,000 M Tokens per month",
+        "f2": "Everything in Pro",
+        "f3": "Video generation (Veo / Sora)",
+        "f4": "Built for serial authors & studios"
+      }
+    },
+    "compare": {
+      "title": "Feature Comparison",
+      "subtitle": "Compare Free, Pro, and Pro+ to pick the right fit for your pace.",
+      "colFeature": "Feature",
+      "colFree": "Free",
+      "colBasic": "Pro",
+      "colPro": "Pro+",
+      "included": "Included",
+      "excluded": "Not included",
+      "none": "None",
+      "groups": {
+        "compute": "Compute",
+        "creation": "Creation",
+        "publish": "Publishing",
+        "support": "Support"
+      },
+      "rows": {
+        "tokens": "M Tokens / month",
+        "reset": "Allowance reset",
+        "yearlyDiscount": "Yearly discount",
+        "markdown": "Markdown script & branching variables",
+        "textAi": "AI co-pilot / script generation (text models)",
+        "image": "Scene art generation",
+        "tts": "TTS voiceovers / voices",
+        "audio": "Music & sound effects",
+        "video": "Video generation (Veo / Sora)",
+        "batch": "High-volume compute",
+        "webPublish": "One-click Web / PWA publish",
+        "ogShare": "OG cards & sharing",
+        "apiKey": "User API Key / MCP",
+        "community": "Community support",
+        "priority": "Priority feedback channel"
+      },
+      "values": {
+        "dailyQuota": "Daily trial",
+        "daily": "Daily",
+        "monthlyCycle": "Monthly cycle",
+        "yearly17": "~17%",
+        "limited": "Limited",
+        "ample": "Ample",
+        "mostAmple": "Maximum"
+      }
+    },
+    "faq": {
+      "title": "Frequently Asked Questions",
+      "subtitle": "About subscriptions, M Tokens, and billing.",
+      "q1": "How does MuiStory pricing work?",
+      "a1": "Core creation and publishing are free forever. Multimodal AI tools include a free trial allowance; Pro ($9.98/mo · $99.98/yr) and Pro+ ($19.98/mo · $199.98/yr) include 1M / 2M M Tokens per month, with ~17% off annual plans.",
+      "q2": "What is an M Token and how is it metered?",
+      "a2": "M Tokens are a unified billing unit: $1 in model cost = 1,000,000 M Tokens. Text, image, and TTS calls are deducted at actual model rates so every modality is billed fairly.",
+      "q3": "Is the allowance the same for yearly and monthly billing?",
+      "a3": "Yes. Yearly billing simply costs ~17% less while keeping the same monthly allowance (Pro 1M / Pro+ 2M), reset each billing cycle.",
+      "q4": "What is included in the Free plan?",
+      "a4": "You can write in Markdown, publish, play community stories, and use text AI (script generation and story co-pilot) with a daily allowance. Scene art, TTS, and music require Pro or above; video generation requires Pro+.",
+      "q5": "Can I cancel or upgrade anytime?",
+      "a5": "Yes. Open the Stripe Customer Portal from your Billing page to cancel renewal or update payment methods. Your allowance stays active until the end of the current period.",
+      "q6": "Which payment methods are supported?",
+      "a6": "Payments go through Stripe Checkout, supporting credit/debit cards and local payment methods enabled for your region.",
+      "q7": "Do tokens expire or roll over?",
+      "a7": "Subscription allowances reset each billing cycle without rollover. Daily free allowances also reset each day without rollover.",
+      "q8": "Is it suitable for studios or serial authors?",
+      "a8": "Yes. Pro+ provides 2M M Tokens per month plus video generation, covering frequent script iteration, batch art, voiceovers, and motion clips."
+    }
   },
   "interactiveFiction": {
     "pageTitle": "Interactive Fiction - Online Interactive Story Platform",

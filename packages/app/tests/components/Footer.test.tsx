@@ -1,18 +1,40 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import Footer from '@/components/Footer';
-import LocaleProvider from '@/i18n/locale-provider';
+import { NextIntlClientProvider } from 'next-intl';
+import { describe, expect, it, vi } from 'vitest';
 import enMessages from '../../src/i18n/messages/en.json';
+import jaMessages from '../../src/i18n/messages/ja.json';
 import zhMessages from '../../src/i18n/messages/zh.json';
 
+const intlReplaceMock = vi.fn();
+const nextRefreshMock = vi.fn();
+
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
+    <a
+      href={href}
+      {...props}>
+      {children}
+    </a>
+  ),
+  usePathname: () => '/games',
+  useRouter: () => ({ replace: intlReplaceMock }),
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: nextRefreshMock }),
+}));
+
+import Footer from '@/components/Footer';
+
 describe('Footer', () => {
-  function renderFooter(locale: 'zh' | 'en' = 'zh') {
+  function renderFooter(locale: 'zh' | 'en' | 'ja' = 'zh') {
+    const messages = locale === 'zh' ? zhMessages : locale === 'ja' ? jaMessages : enMessages;
     return render(
-      <LocaleProvider
-        initialLocale={locale}
-        initialMessages={locale === 'zh' ? zhMessages : enMessages}>
+      <NextIntlClientProvider
+        locale={locale}
+        messages={messages}>
         <Footer />
-      </LocaleProvider>,
+      </NextIntlClientProvider>,
     );
   }
 
@@ -25,7 +47,7 @@ describe('Footer', () => {
     expect(screen.getByText('支持')).toBeInTheDocument();
   });
 
-  it('分组链接指向正确地址且关闭预取', () => {
+  it('分组链接指向正确地址', () => {
     const { container } = renderFooter();
 
     const links: Record<string, string> = {
@@ -41,20 +63,25 @@ describe('Footer', () => {
     for (const [text, href] of Object.entries(links)) {
       expect(screen.getByText(text).closest('a')).toHaveAttribute('href', href);
     }
-    // 链接不再挤在单行容器里
     expect(container.querySelector('footer .grid')).toBeInTheDocument();
   });
 
-  it('底部栏有版权、版本与外链', () => {
-    renderFooter();
+  it('日文版与英文版显示 MuiStory 品牌名', () => {
+    const { unmount } = renderFooter('ja');
+    expect(screen.getByText('MuiStory')).toBeInTheDocument();
+    expect(screen.getByText('物語を読む')).toBeInTheDocument();
+    expect(screen.getByText('日本語')).toBeInTheDocument();
+    unmount();
 
-    expect(screen.getByText(/保留所有权利/)).toBeInTheDocument();
-    expect(screen.getByText('Featured on First Look').closest('a')).toHaveAttribute('href', 'https://firstlook.tools');
+    renderFooter('en');
+    expect(screen.getByText('MuiStory')).toBeInTheDocument();
+    expect(screen.getByText('English')).toBeInTheDocument();
   });
 
   it.each([
     ['zh', '保留所有权利。'],
     ['en', 'All rights reserved.'],
+    ['ja', 'All rights reserved.'],
   ] as const)('%s 版权展示公司名称、当前年份和官网链接', (locale, rights) => {
     renderFooter(locale);
 

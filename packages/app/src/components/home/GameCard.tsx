@@ -1,8 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import ImageIcon from 'next/image';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { Link } from '@/i18n/navigation';
 import type { ParsedGameRow } from '@/types';
 import { PLACEHOLDER_COVER, resolveCoverSrc } from '../../../image-loader';
 import RatingSummary from '@/components/game-player/RatingSummary';
@@ -15,7 +16,10 @@ interface GameCardProps {
 
 export default function GameCard({ game, priority = false }: GameCardProps) {
   const [imgError, setImgError] = useState(false);
+  const currentLocale = useLocale();
+  const tCommon = useTranslations('common');
   const coverSrc = imgError ? PLACEHOLDER_COVER : resolveCoverSrc(game.cover_image);
+  const showLanguageBadge = Boolean(game.language && game.language !== currentLocale);
 
   return (
     <article className="group relative bg-white rounded-xl shadow-md overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl active:scale-[0.99] h-full flex flex-col border border-gray-100">
@@ -31,6 +35,11 @@ export default function GameCard({ game, priority = false }: GameCardProps) {
           className="object-cover transition-transform duration-300 group-hover:scale-105"
           onError={() => setImgError(true)}
         />
+        {showLanguageBadge && game.language && (
+          <span className="absolute top-2 right-2 z-10 px-2 py-0.5 rounded bg-black/65 text-white text-[11px] font-medium backdrop-blur-xs">
+            {tCommon(`languageShortLabels.${game.language}`)}
+          </span>
+        )}
       </div>
       <div className="p-4 flex-1 flex flex-col">
         <h3 className="text-lg font-semibold text-gray-900 mb-2 group-hover:text-orange-600 transition-colors line-clamp-1">

@@ -8,7 +8,7 @@ import { authClient } from '@/lib/auth-client';
 type BillingInterval = 'month' | 'year';
 type PlanCode = 'free' | 'basic' | 'pro';
 
-interface PlanCard {
+export interface PricingPlanCopy {
   code: PlanCode;
   name: string;
   monthlyPriceUsd: number;
@@ -18,33 +18,28 @@ interface PlanCard {
   highlight?: boolean;
 }
 
-const PLANS: PlanCard[] = [
-  {
-    code: 'free',
-    name: '免费',
-    monthlyPriceUsd: 0,
-    yearlyPriceUsd: 0,
-    monthlyTokenLimit: 0,
-    features: ['核心创作与发布永久免费', '文本 AI 与每日体验额度', '社区作品无限畅玩', '未来可接个人 API Key'],
-  },
-  {
-    code: 'basic',
-    name: 'Pro',
-    monthlyPriceUsd: 9.98,
-    yearlyPriceUsd: 99.98,
-    monthlyTokenLimit: 1_000_000,
-    features: ['每月 1,000,000 M Token', 'AI 剧情副驾 / 剧本生成', '场景生图、配音与音乐音效', '按账单周期自动重置'],
-  },
-  {
-    code: 'pro',
-    name: 'Pro+',
-    monthlyPriceUsd: 19.98,
-    yearlyPriceUsd: 199.98,
-    monthlyTokenLimit: 2_000_000,
-    highlight: true,
-    features: ['每月 2,000,000 M Token', 'Pro 全部能力', '视频生成（Veo / Sora）', '适合连载 / 工作室高频产出'],
-  },
-];
+export interface PricingClientCopy {
+  title: string;
+  subtitle: string;
+  intervalMonth: string;
+  intervalYear: string;
+  popular: string;
+  recommendedYearly: string;
+  perForever: string;
+  perYear: string;
+  perMonth: string;
+  freeQuota: string;
+  paidQuotaTemplate: string;
+  yearlyNote: string;
+  ctaFree: string;
+  ctaRedirecting: string;
+  ctaSubscribe: string;
+  checkoutError: string;
+  howItWorksTitle: string;
+  howItWorksBody: string;
+  signInRedirectPath: string;
+  plans: PricingPlanCopy[];
+}
 
 function formatTokens(value: number): string {
   if (value >= 1_000_000) return `${value / 1_000_000}M`;
@@ -52,14 +47,20 @@ function formatTokens(value: number): string {
   return String(value);
 }
 
-export default function PricingClient({ isAuthenticated }: { isAuthenticated?: boolean }) {
+export default function PricingClient({
+  isAuthenticated,
+  copy,
+}: {
+  isAuthenticated?: boolean;
+  copy: PricingClientCopy;
+}) {
   const router = useRouter();
   const [interval, setInterval] = useState<BillingInterval>('year');
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const priceLabel = useMemo(() => {
-    return (plan: PlanCard) => {
+    return (plan: PricingPlanCopy) => {
       if (plan.code === 'free') return '$0';
       const amount = interval === 'year' ? plan.yearlyPriceUsd : plan.monthlyPriceUsd;
       return `$${amount.toFixed(2)}`;
@@ -79,11 +80,11 @@ export default function PricingClient({ isAuthenticated }: { isAuthenticated?: b
   async function handleSubscribe(planCode: PlanCode) {
     const authed = await resolveAuthenticated();
     if (planCode === 'free') {
-      router.push(authed ? '/my/dashboard' : '/sign-in');
+      router.push(authed ? '/my/dashboard' : copy.signInRedirectPath);
       return;
     }
     if (!authed) {
-      router.push(`/sign-in?redirect=/pricing`);
+      router.push(`${copy.signInRedirectPath}?redirect=${encodeURIComponent('/pricing')}`);
       return;
     }
 
@@ -101,12 +102,12 @@ export default function PricingClient({ isAuthenticated }: { isAuthenticated?: b
         return;
       }
       if (!response.ok || !data.url) {
-        setError(data.error || '创建支付会话失败');
+        setError(data.error || copy.checkoutError);
         return;
       }
       window.location.href = data.url;
     } catch (e) {
-      setError((e as Error).message || '创建支付会话失败');
+      setError((e as Error).message || copy.checkoutError);
     } finally {
       setLoadingPlan(null);
     }
@@ -115,18 +116,16 @@ export default function PricingClient({ isAuthenticated }: { isAuthenticated?: b
   return (
     <div className="max-w-6xl mx-auto px-4 py-16">
       <div className="text-center mb-10">
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-stone-900 mb-4">订阅套餐</h1>
-        <p className="text-stone-600 max-w-2xl mx-auto">
-          用 M Token 计量 AI 创作算力（$1 成本 = 1M Token）。免费档即可开始创作，订阅解锁更高月度额度。
-        </p>
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-stone-900 mb-4">{copy.title}</h1>
+        <p className="text-stone-600 max-w-2xl mx-auto">{copy.subtitle}</p>
       </div>
 
       <div className="flex justify-center mb-10">
         <div className="inline-flex rounded-full bg-stone-100 p-1">
           {(
             [
-              { key: 'month', label: '月付' },
-              { key: 'year', label: '年付 · 省 17%' },
+              { key: 'month', label: copy.intervalMonth },
+              { key: 'year', label: copy.intervalYear },
             ] as const
           ).map((item) => (
             <button
@@ -149,7 +148,7 @@ export default function PricingClient({ isAuthenticated }: { isAuthenticated?: b
       ) : null}
 
       <div className="grid gap-6 md:grid-cols-3">
-        {PLANS.map((plan) => {
+        {copy.plans.map((plan) => {
           const isYearDeal = interval === 'year' && plan.code !== 'free';
           return (
             <div
@@ -160,13 +159,13 @@ export default function PricingClient({ isAuthenticated }: { isAuthenticated?: b
               {plan.highlight ? (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-orange-500 px-3 py-1 text-xs font-semibold text-white">
                   <StarIcon className="w-3.5 h-3.5" />
-                  热门
+                  {copy.popular}
                 </div>
               ) : null}
               {interval === 'year' && plan.code !== 'free' ? (
                 <div
                   className={`absolute -top-3 ${plan.highlight ? 'right-4' : 'left-4'} rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white`}>
-                  推荐年付
+                  {copy.recommendedYearly}
                 </div>
               ) : null}
 
@@ -178,15 +177,15 @@ export default function PricingClient({ isAuthenticated }: { isAuthenticated?: b
               <div className="mb-1">
                 <span className="text-4xl font-extrabold text-stone-900">{priceLabel(plan)}</span>
                 <span className="text-stone-500 text-sm ml-1">
-                  {plan.code === 'free' ? '/ 永久' : interval === 'year' ? '/ 年' : '/ 月'}
+                  {plan.code === 'free' ? copy.perForever : interval === 'year' ? copy.perYear : copy.perMonth}
                 </span>
               </div>
               <p className="text-sm text-stone-500 mb-5">
                 {plan.code === 'free'
-                  ? '每日体验额度，适合试玩与轻量创作'
-                  : `每月 ${formatTokens(plan.monthlyTokenLimit)} M Token，按账单周期重置`}
+                  ? copy.freeQuota
+                  : copy.paidQuotaTemplate.replace('{tokens}', formatTokens(plan.monthlyTokenLimit))}
               </p>
-              {isYearDeal ? <p className="text-xs text-emerald-700 mb-4">年付约 17% 优惠，额度与月付相同</p> : null}
+              {isYearDeal ? <p className="text-xs text-emerald-700 mb-4">{copy.yearlyNote}</p> : null}
 
               <ul className="space-y-2 mb-6">
                 {plan.features.map((feature) => (
@@ -208,7 +207,11 @@ export default function PricingClient({ isAuthenticated }: { isAuthenticated?: b
                     ? 'bg-orange-500 text-white hover:bg-orange-600'
                     : 'bg-stone-900 text-white hover:bg-stone-800'
                 }`}>
-                {plan.code === 'free' ? '免费开始' : loadingPlan === plan.code ? '跳转支付中…' : '立即订阅'}
+                {plan.code === 'free'
+                  ? copy.ctaFree
+                  : loadingPlan === plan.code
+                    ? copy.ctaRedirecting
+                    : copy.ctaSubscribe}
               </button>
             </div>
           );
@@ -216,11 +219,8 @@ export default function PricingClient({ isAuthenticated }: { isAuthenticated?: b
       </div>
 
       <div className="mt-12 rounded-2xl bg-stone-50 border border-stone-200 p-6 text-sm text-stone-600 leading-relaxed">
-        <p className="font-medium text-stone-900 mb-2">额度怎么算？</p>
-        <p>
-          1M M Token 约等于 $1 模型成本：大约可生成 33 张场景图，或约 140 万字级别的 DeepSeek
-          文本调用（综合费率估算）。订阅按月重置；年付与月付同档额度相同，只是更便宜。
-        </p>
+        <p className="font-medium text-stone-900 mb-2">{copy.howItWorksTitle}</p>
+        <p>{copy.howItWorksBody}</p>
       </div>
     </div>
   );

@@ -117,4 +117,22 @@ describe('buildGameMetaDescription', () => {
     expect(fallback.includes('《平安符》')).toBe(true);
     expect(meetsBingDescription(fallback)).toBe(true);
   });
+
+  it('日文与英文版使用 MuiStory 后缀与对应语言补齐句', () => {
+    const ja = buildGameSearchMetadata(
+      { title: '霧の館', description: '古い館の謎。', tags: ['ホラー'], sceneCount: 6 },
+      'ja',
+    );
+    expect(ja.socialTitle).toContain(' | MuiStory');
+    expect(ja.description).toContain('ジャンル：ホラー。');
+    expect(ja.description).toContain('MuiStoryで今すぐブラウザから無料プレイできます');
+
+    const en = buildGameSearchMetadata(
+      { title: 'Fog Manor', description: 'A quiet mystery.', tags: ['Horror'], sceneCount: 6 },
+      'en',
+    );
+    expect(en.socialTitle).toContain(' | MuiStory');
+    expect(en.description).toContain('Genres: Horror.');
+    expect(en.description).toContain('MuiStory');
+  });
 });

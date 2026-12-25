@@ -186,4 +186,20 @@ describe('blog client library (CMS articles)', () => {
     // content 中已剥离重复的首图
     expect(post?.content).toBe('正文开始叙述...');
   });
+
+  it('支持 ja 分类标签映射与 locale=ja 查询参数', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ docs: [], totalDocs: 0, totalPages: 0, page: 1 }),
+    });
+    globalThis.fetch = fetchMock;
+
+    expect(getCategoryLabel('update', 'ja')).toBe('アップデート');
+    expect(getCategoryLabel('tutorial', 'ja')).toBe('チュートリアル');
+
+    await getPublishedPosts({ category: 'update', locale: 'ja' });
+    const calledUrl = String(fetchMock.mock.calls[0][0]);
+    expect(calledUrl).toContain('where%5Blocale%5D%5Bequals%5D=ja');
+    expect(calledUrl).toContain(encodeURIComponent('アップデート'));
+  });
 });

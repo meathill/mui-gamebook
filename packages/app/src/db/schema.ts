@@ -140,6 +140,7 @@ export const games = sqliteTable(
     backgroundStory: text('background_story'),
     coverImage: text('cover_image'),
     tags: text('tags'), // JSON string
+    language: text('language').notNull().default('zh'),
     published: integer('published', { mode: 'boolean' }).default(false),
     mediaAssistanceEnabled: integer('media_assistance_enabled', { mode: 'boolean' }).notNull().default(false),
     mediaPlanningConfirmed: integer('media_planning_confirmed', { mode: 'boolean' }).notNull().default(false),
@@ -163,6 +164,7 @@ export const games = sqliteTable(
   (table) => ({
     ownerIdIdx: index('games_owner_id_idx').on(table.ownerId),
     slugIdx: index('games_slug_idx').on(table.slug),
+    languageIdx: index('games_language_idx').on(table.language),
   }),
 );
 

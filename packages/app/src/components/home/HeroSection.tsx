@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { Link as LocaleLink } from '@/i18n/navigation';
 import {
   ArrowRightIcon,
   PenIcon,
@@ -41,12 +42,12 @@ export default async function HeroSection() {
                 <PenIcon className="w-4 h-4" />
                 {t('hero.startCreating')}
               </Link>
-              <Link
+              <LocaleLink
                 href="/games"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 active:bg-gray-100 transition-colors">
                 {t('hero.browseStories')}
                 <ArrowRightIcon className="w-4 h-4" />
-              </Link>
+              </LocaleLink>
             </div>
 
             {/* Micro Feature List */}

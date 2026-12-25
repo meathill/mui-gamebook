@@ -10,6 +10,7 @@ import { drizzle } from 'drizzle-orm/d1';
 import * as schema from '@/db/schema';
 import { isModerationError, moderatePublishIfNeeded } from '@/lib/content-moderation';
 import { canManageGame } from '@/lib/game-access';
+import { normalizeGameLanguage } from '@/lib/games-shared';
 import { revalidatePublicCatalog } from '@/lib/public-cache';
 import { saveEditorContent } from '@/lib/media-assistance/editor-save';
 import { AssistanceError } from '@/lib/media-assistance/types';
@@ -171,7 +172,7 @@ export async function writeGameContent(
       throw error;
     }
   }
-  const { title, description, backgroundStory, cover_image, tags, published } = revalidate.data;
+  const { title, description, backgroundStory, cover_image, tags, language, published } = revalidate.data;
   // NSFW 发布审查：发布跃迁或已发布作品正文变更时触发
   const guardResult = await moderatePublishGuard(
     db,
@@ -193,6 +194,7 @@ export async function writeGameContent(
       backgroundStory,
       coverImage: cover_image,
       tags: JSON.stringify(tags),
+      language: normalizeGameLanguage(language),
       published,
       updatedAt: new Date(),
     })

@@ -1,0 +1,871 @@
+{
+  "common": {
+    "loading": "読み込み中...",
+    "save": "保存",
+    "cancel": "キャンセル",
+    "delete": "削除",
+    "confirm": "確認",
+    "back": "戻る",
+    "next": "次へ",
+    "submit": "送信",
+    "search": "検索",
+    "create": "作成",
+    "edit": "編集",
+    "close": "閉じる",
+    "previousPage": "前へ",
+    "nextPage": "次へ",
+    "allLanguages": "すべて",
+    "storyLanguageNotice": "この作品の本文は{language}です",
+    "languageNames": {
+      "zh": "中国語",
+      "en": "英語",
+      "ja": "日本語"
+    },
+    "languageShortLabels": {
+      "zh": "中文",
+      "en": "EN",
+      "ja": "日本語"
+    }
+  },
+  "meta": {
+    "defaultTitle": "MuiStory — オンライン・インタラクティブ小説 · テキストアドベンチャー＆Markdownゲームブック",
+    "defaultDescription": "Markdownでインタラクティブ小説を執筆し、24時間対応のAI創作アシスタントと一緒にイラスト・動画・音楽・音声をワンクリック生成。MuiStoryは誰でも無料で遊んで書けるオンライン・インタラクティブ小説プラットフォームです。",
+    "homeTitle": "MuiStory — オンライン・インタラクティブ小説 · テキストアドベンチャー＆Markdownゲームブック",
+    "homeDescription": "MuiStoryは最新AIモデルとマルチモーダル創作ツール（画像・動画・音楽・音声・ボイス）を備えた無料のインタラクティブ小説プラットフォームです。Markdownで分岐ストーリーを作成し、ワンクリックで公開・共有。ブラウザからすぐ遊べます。"
+  },
+  "header": {
+    "title": "MuiStory",
+    "home": "ホーム",
+    "games": "作品一覧",
+    "pricing": "料金",
+    "minigames": "ミニゲーム",
+    "about": "概要",
+    "blog": "ブログ",
+    "admin": "管理画面",
+    "signIn": "ログイン",
+    "signOut": "ログアウト",
+    "skills": "AIスキル"
+  },
+  "footer": {
+    "copyright": "© {year} <company>Meathill LLC</company>. All rights reserved.",
+    "tagline": "誰もが読めて、誰もが書けるインタラクティブ小説。",
+    "groups": {
+      "read": "物語を読む",
+      "create": "創作を始める",
+      "support": "サポート"
+    },
+    "privacy": "プライバシーポリシー",
+    "terms": "利用規約",
+    "contact": "お問い合わせ",
+    "interactiveFiction": "インタラクティブ小説とは",
+    "howToPlay": "遊び方ガイド",
+    "create": "創作ガイド",
+    "open": "オープンソース",
+    "skills": "AIスキル"
+  },
+  "open": {
+    "pageTitle": "オープンソース＆セルフホスティング",
+    "pageDescription": "MuiStoryは完全オープンソースです。独自のAIプロバイダーでプライベート環境を構築し、データとコードを完全に自分の管理下に置けます。",
+    "hero": {
+      "title": "オープンソースで、自由な創作環境を",
+      "subtitle": "MuiStoryは完全オープンソースで公開されています。オープンな力を信じ、インタラクティブな物語の未来を一緒につくっていきます。",
+      "cta": "ソースコードを見る"
+    },
+    "advantages": {
+      "title": "オープンソース版を選ぶ理由",
+      "items": {
+        "control": {
+          "title": "完全なコントロール",
+          "description": "コードもデータもあなたの手元に。ブラックボックスやロックインはありません。"
+        },
+        "customize": {
+          "title": "自由なカスタマイズ",
+          "description": "欲しい機能があれば自分で実装できます。リクエストをいただければ一緒に開発します。"
+        },
+        "community": {
+          "title": "コミュニティ主導",
+          "description": "開発者・クリエイターコミュニティに参加して、知見を共有し高め合いましょう。"
+        },
+        "cost": {
+          "title": "透明なコスト",
+          "description": "AIサービスと直接接続できるため、中間マージンは一切かかりません。"
+        }
+      }
+    },
+    "deployment": {
+      "title": "独自インスタンスをすばやく構築",
+      "description": "Cloudflare Workers と Next.js ベースで、数分で世界中のエッジネットワーク上に起動できます。",
+      "steps": {
+        "1": "リポジトリをローカルにクローンする",
+        "2": "Cloudflare D1 データベースと AI API キーを設定する",
+        "3": "Cloudflare Workers へワンクリックでデプロイする"
+      },
+      "cta": "詳細なデプロイガイドを見る"
+    },
+    "support": {
+      "title": "導入も全力でサポートします",
+      "content": "AIプロバイダーの接続や環境構築に不安があっても大丈夫です。セルフホスティングを試したい方を丁寧にサポートします。",
+      "emailUs": "メールで相談する",
+      "emailDescription": "開発者へ直接連絡：meathill@gmail.com"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "オンラインで読む・書く、新しいインタラクティブ小説",
+      "freeBadge": "無料で創作開始 · サブスクでさらに高速＆大容量",
+      "subtitle": "最新AIモデルと常駐AIチャット副操縦士を搭載。Markdownでテキストアドベンチャーや分岐ノベルを書き、イラスト・BGM・音声をワンクリック生成してWebへ即公開できます。",
+      "startCreating": "創作を始める",
+      "browseStories": "作品を探す"
+    },
+    "aiStudio": {
+      "badge": "マルチモーダルAI創作スイート · テキスト無料＆有料プラン対応",
+      "title": "最新AIモデル × 24時間対応の創作アシスタント",
+      "subtitle": "インタラクティブな物語制作に役立つAI機能を網羅。すべての物語にイラスト・音楽・動画・ボイスを添えられます。",
+      "freeBanner": "無料プランでAIストーリー副操縦士と脚本生成（テキストモデル）が利用可能です。シーン画像・BGM/効果音・TTS音声は Pro 以上、動画生成は Pro+ で解放されます。",
+      "freeCta": "無料でAI創作を試す",
+      "chatbot": {
+        "tag": "リアルタイム対話",
+        "title": "AIストーリー副操縦士",
+        "desc": "プロット展開、セリフの推敲、分岐の整合性チェック、変数設計まで。24時間相談できるプロの脚本家パートナーです。"
+      },
+      "image": {
+        "tag": "AIイラスト生成",
+        "title": "シーン背景＆キャラクター立ち絵",
+        "desc": "場面の文脈やキャラクター設定から、世界観に合った高精細な挿絵や立ち絵をワンクリックで生成します。"
+      },
+      "video": {
+        "tag": "AI動画生成",
+        "title": "ダイナミックな演出ムービー",
+        "desc": "クライマックスシーンを映画のようなショート動画に仕上げ、分岐ストーリーの没入感を高めます。"
+      },
+      "music": {
+        "tag": "AI音楽・効果音",
+        "title": "感情に寄り添うBGMとSE",
+        "desc": "物語の緊張感や雰囲気に合わせて、オリジナルのBGMやリアルな環境音・効果音を生成します。"
+      },
+      "tts": {
+        "tag": "AI音声合成 (TTS)",
+        "title": "多キャラクターの自然なボイス",
+        "desc": "ナレーションや登場人物のセリフを感情豊かな音声で読み上げ、物語に命を吹き込みます。"
+      },
+      "voiceClone": {
+        "tag": "ボイスクローン",
+        "title": "オリジナル声優ボイス作成",
+        "desc": "専用ボイスを登録・カスタマイズし、主要キャラクターに個性的な声の印象を与えられます。"
+      },
+      "pipeline": {
+        "title": "シンプルなマルチモーダル制作フロー",
+        "step1Title": "Markdown脚本",
+        "step1Desc": "テキスト中心で物語に集中",
+        "step2Title": "AI副操縦士と協働",
+        "step2Desc": "推敲とロジック確認をリアルタイム化",
+        "step3Title": "素材をワンクリック注入",
+        "step3Desc": "画像・動画・音楽・音声を統合",
+        "step4Title": "マルチプラットフォーム公開",
+        "step4Desc": "Web即プレイ / 将来Steam出力"
+      }
+    },
+    "recentGames": "注目のインタラクティブ小説",
+    "recentGamesSubtitle": "サスペンスからスチームパンク改作まで、あなたの選択で結末が変わる作品を厳選してご紹介します。",
+    "viewAll": "すべての作品を見る",
+    "features": {
+      "title": "物語づくりに必要な道具がすべてここに",
+      "subtitle": "インタラクティブ小説の作者のために設計されたオールインワン環境",
+      "editor": {
+        "title": "物語専用エディタ",
+        "description": "自動保存・スマート補完・シーン管理・キャラクター定義を備え、快適に執筆できます。"
+      },
+      "aiAssistant": {
+        "title": "AIの深い統合",
+        "description": "文章の推敲、会話の改善、整合性チェック、画像・音声生成まで。AIが支援し、決定権は常にあなたにあります。"
+      },
+      "interactive": {
+        "title": "豊かなインタラクティブ機能",
+        "description": "分岐選択肢、変数システム、条件分岐テキスト、埋め込みミニゲームで読者を物語に引き込みます。"
+      },
+      "publish": {
+        "title": "マルチプラットフォーム公開",
+        "description": "Webへワンクリック公開。今後はRen'Pyスクリプトやデスクトップアプリ形式へのエクスポートにも対応予定です。"
+      }
+    },
+    "highlights": {
+      "title": "クリエイターのために",
+      "focus": {
+        "title": "書くことに集中、あとはお任せ",
+        "description": "複雑なプログラミングは不要です。Markdownで物語を書くだけで、AIがインタラクティブな作品へと仕上げる手助けをします。"
+      },
+      "aiMedia": {
+        "title": "AIで画像・動画・音声を補完",
+        "description": "絵師やサウンドクリエイターと組む前の試作段階でも、シーンイラストやBGM、ボイスをAIで即座に用意できます。"
+      },
+      "templates": {
+        "title": "すぐに使えるテンプレート",
+        "description": "さまざまな表示形式や遊び方のテンプレートを用意。クリエイターの要望に合わせて順次拡張していきます。"
+      },
+      "private": {
+        "title": "限定公開で安心してテスト",
+        "description": "非公開モードやプレビュー機能で、公開前に友人やテスターだけにシェアしてフィードバックを集められます。"
+      },
+      "export": {
+        "title": "将来はワンクリックでSteam向け出力",
+        "description": "Ren'PyやGodot形式への変換およびデスクトップパッケージ化を開発中。ここで素早く試作し、完成後に外部配信できます。"
+      },
+      "openDev": {
+        "title": "継続開発中、声を反映します",
+        "description": "アクティブに開発を続けています。改善アイデアやご要望があればぜひお知らせください。次のバージョンに入るかもしれません。",
+        "link": "セルフホスティングを見る"
+      }
+    },
+    "workflow": {
+      "title": "3ステップで創作開始",
+      "subtitle": "ひらめきから公開まで、とてもシンプル",
+      "step1": {
+        "title": "物語を書く",
+        "description": "Markdownエディタで執筆。AIアシスタントがいつでも推敲・改善をサポートします。"
+      },
+      "step2": {
+        "title": "インタラクションを追加",
+        "description": "分岐選択肢、変数、画像、効果音、ミニゲームを組み合わせて物語を立体的にします。"
+      },
+      "step3": {
+        "title": "ワンクリック公開",
+        "description": "Webへ公開して読者に届けることができます。将来の外部プラットフォーム出力にも対応予定です。"
+      }
+    },
+    "blog": {
+      "title": "最新情報",
+      "subtitle": "アップデート情報、執筆チュートリアル、業界インサイト",
+      "all": "すべて",
+      "readMore": "続きを読む",
+      "viewAll": "すべての記事を見る"
+    },
+    "faq": {
+      "title": "よくある質問",
+      "subtitle": "MuiStoryについて気になるポイントをまとめました",
+      "whatIs": {
+        "question": "MuiStoryとは何ですか？",
+        "answer": "MuiStoryはインタラクティブ小説の創作・公開プラットフォームです。Markdownエディタで物語を書き、分岐選択肢や変数、マルチメディア要素を追加して公開できます。AIが推敲や整合性チェックをサポートします。"
+      },
+      "howCreate": {
+        "question": "自分の物語はどうやって作りますか？",
+        "answer": "アカウント登録後、マイページから「新規作成」をクリックします。エディタでシーンを書き、選択肢でつなぎ、変数や条件を設定するだけで分岐ノベルが完成します。"
+      },
+      "pricing": {
+        "question": "利用料金はかかりますか？",
+        "answer": "基本的な創作・公開機能はずっと無料です。テキストAIは無料で試せ、シーン画像・音楽・TTS音声は Pro 以上、動画生成は Pro+ で利用できます。年払いは約17%お得です。"
+      },
+      "export": {
+        "question": "他のプラットフォームへ出力できますか？",
+        "answer": "現在はWeb公開に対応しています。Ren'Pyスクリプト出力やデスクトップアプリ化を開発中で、将来的にSteamやitch.ioなどへの展開を予定しています。"
+      },
+      "aiRole": {
+        "question": "創作におけるAIの役割は？",
+        "answer": "AIは作者に代わるものではなく、執筆アシスタントです。推敲、会話の改善、整合性確認、素材生成を支援しますが、世界観や演出の主導権は常に作者にあります。"
+      }
+    },
+    "cta": {
+      "title": "あなたの物語を始めよう",
+      "subtitle": "クリエイターコミュニティに参加し、世界と物語でつながりましょう。",
+      "button": "無料で創作を始める"
+    },
+    "gameLibrary": "作品ライブラリ",
+    "noCover": "カバー画像なし",
+    "noGames": "公開中の作品はまだありません。しばらくしてお戻りください。",
+    "skillsSection": {
+      "title": "AIエージェントを創作パートナーに",
+      "subtitle": "スキルを OpenCode や Antigravity に渡すだけで、MCP設定から高品質なゲーム制作まで一気に自動化できます。",
+      "setup": {
+        "title": "MCP接続設定",
+        "description": "APIキー発行・クライアント設定・疎通確認を一度で完了し、エージェントが作品ライブラリを直接操作できます。"
+      },
+      "create": {
+        "title": "ゲーム制作",
+        "description": "世界観 → キャラクター → 本編 → 分岐 → テストプレイ後に素材追加、の5ステップで仕上げます。"
+      },
+      "upgrade": {
+        "title": "脚本管理・アップグレード",
+        "description": "既存作品の弱点を診断し、最新モデルで分岐や描写を強化。dryRunで安全に更新できます。"
+      },
+      "minigame": {
+        "title": "ミニゲーム制作",
+        "description": "パズルやQTEなどを組み込み、結果の変数で本編の分岐を動的に変化させます。"
+      },
+      "validate": {
+        "title": "ロジック検証",
+        "description": "開始シーン欠落・行き止まり・リンク切れ・変数構文エラーを検出し、安全に修正します。"
+      },
+      "cta": "スキルを見る"
+    }
+  },
+  "games": {
+    "pageTitle": "インタラクティブ小説・ゲームブック一覧 - 無料プレイ",
+    "pageDescription": "MuiStoryで公開されているインタラクティブ小説・テキストアドベンチャー作品をブラウザで無料プレイ。サスペンス、ファンタジー、現代劇、名作アレンジなど多数の分岐ストーリーを楽しめます。",
+    "title": "インタラクティブ小説一覧",
+    "subtitle": "気になる物語を選んで、あなただけの冒険を始めましょう",
+    "noGames": "公開中の作品はまだありません",
+    "whatIs": "インタラクティブ小説とは？",
+    "allLanguages": "すべて",
+    "filteredTitle": "{language}のインタラクティブ小説",
+    "filteredSubtitle": "本文が{language}の公開作品を表示しています",
+    "filteredPageTitle": "{language}のインタラクティブ小説一覧 - 無料プレイ",
+    "filteredPageDescription": "MuiStoryで公開されている{language}のインタラクティブ小説・テキストアドベンチャー作品一覧です。ブラウザからダウンロード不要で無料プレイできます。",
+    "emptyFiltered": "この言語の公開作品はまだありません"
+  },
+  "minigames": {
+    "pageTitle": "ミニゲーム - MuiStory",
+    "pageDescription": "MuiStoryのインタラクティブ小説に埋め込まれたミニゲーム集",
+    "title": "ミニゲーム",
+    "subtitle": "物語の中のインタラクティブな体験を楽しもう",
+    "noMinigames": "利用可能なミニゲームはまだありません",
+    "noDescription": "説明なし",
+    "notFound": "ミニゲームが見つかりません",
+    "defaultDescription": "楽しいインタラクティブ・ミニゲームを体験しましょう",
+    "backToList": "一覧へ戻る",
+    "sourceGame": "出典作品",
+    "playFullStory": "本編をプレイする"
+  },
+  "tags": {
+    "pageTitle": "{tag} - MuiStory",
+    "pageDescription": "「{tag}」タグのインタラクティブ小説一覧です。気になる作品を選んでブラウザからすぐ遊べます。",
+    "indexTitle": "すべてのタグ",
+    "indexSubtitle": "タグから物語を探す",
+    "backToGames": "作品一覧へ戻る",
+    "gamesCount": "全 {count} 作品",
+    "noGames": "このタグの作品はまだありません"
+  },
+  "game": {
+    "loading": "読み込み中...",
+    "comments": "コメント",
+    "commentsLoading": "コメントを読み込み中...",
+    "commentsLoadError": "コメントの読み込みに失敗しました。通信状況を確認してください。",
+    "commentsRetry": "再試行",
+    "startAdventure": "冒険を始める",
+    "continueAdventure": "続きから読む",
+    "restartFromStart": "最初からやり直す",
+    "backToLibrary": "作品一覧へ戻る",
+    "defaultDescription": "インタラクティブな冒険があなたを待っています。",
+    "theEnd": "完",
+    "thanksForPlaying": "プレイしていただきありがとうございました！",
+    "playAgain": "もう一度プレイする",
+    "sharePrompt": "気に入りましたか？友達にシェアしよう！",
+    "exit": "終了",
+    "sceneNotFound": "シーンが見つかりません",
+    "cannotFindScene": "シーンが見つかりません：{sceneId}",
+    "backToTitle": "タイトルへ戻る",
+    "hideText": "テキストを隠す",
+    "showText": "テキストを表示",
+    "restartConfirm": "最初からやり直しますか？現在の進行状況は失われます。",
+    "startGame": "ゲーム開始",
+    "generating": "生成中...",
+    "relatedGames": "おすすめ作品",
+    "byAuthor": "作者：{name}",
+    "updatedAt": "更新日：{date}",
+    "howToPlay": "遊び方を見る",
+    "rateTitle": "この作品を評価する",
+    "ratePrompt": "面白かったですか？星で評価しましょう",
+    "yourRating": "あなたの評価",
+    "alreadyRated": "{stars} つ星をつけました",
+    "averageRating": "平均 {avg}",
+    "ratingCount": "{count} 件の評価",
+    "noRatings": "まだ評価がありません。最初の評価をつけませんか？",
+    "rateSuccess": "評価を保存しました。ありがとうございます！",
+    "reviewRestored": "ログイン前に入力した感想を自動送信しました。",
+    "writeReview": "感想を書く",
+    "reviewPlaceholder": "感想をどうぞ（任意・500文字まで）",
+    "submitReview": "感想を送信",
+    "skipReview": "スキップ",
+    "loginToReview": "感想を書くにはログインが必要です",
+    "goToLogin": "ログインする",
+    "variablesStatus": "ステータス（{count}）",
+    "expand": "開く",
+    "collapse": "閉じる"
+  },
+  "share": {
+    "share": "シェア",
+    "copyLink": "リンクをコピー",
+    "copied": "コピーしました！",
+    "shareTitle": "この物語をチェック：{title}"
+  },
+  "editor": {
+    "settings": "設定",
+    "story": "ストーリー",
+    "variables": "変数",
+    "characters": "キャラクター",
+    "publish": "公開",
+    "preview": "プレビュー",
+    "save": "保存",
+    "saving": "保存中...",
+    "aiImport": "AIインポート",
+    "newScene": "新規シーン",
+    "deleteScene": "シーン削除",
+    "sceneName": "シーン名",
+    "sceneContent": "シーン本文",
+    "choices": "選択肢",
+    "addChoice": "選択肢を追加",
+    "choiceText": "選択肢テキスト",
+    "nextScene": "遷移先シーン",
+    "condition": "条件",
+    "assets": "素材",
+    "addImage": "画像を追加",
+    "addAudio": "音声を追加",
+    "addVideo": "動画を追加",
+    "upload": "アップロード",
+    "aiGenerate": "AI生成",
+    "prompt": "プロンプト",
+    "generating": "生成中...",
+    "generated": "生成完了",
+    "pending": "処理中",
+    "failed": "失敗",
+    "retry": "再試行",
+    "miniGame": "ミニゲーム",
+    "selectMiniGame": "ミニゲームを選択",
+    "createMiniGame": "ミニゲームを作成"
+  },
+  "admin": {
+    "dashboard": "ダッシュボード",
+    "myGames": "マイ作品",
+    "createGame": "新規作成",
+    "editGame": "作品を編集",
+    "deleteGame": "作品を削除",
+    "gameTitle": "タイトル",
+    "gameDescription": "説明",
+    "gameTags": "タグ",
+    "coverImage": "カバー画像",
+    "published": "公開中",
+    "draft": "下書き",
+    "lastModified": "最終更新",
+    "actions": "操作",
+    "noGames": "まだ作品がありません。",
+    "createFirst": "最初の作品を作成して始めましょう！",
+    "globalSettings": "全体設定",
+    "aiProvider": "AIプロバイダー",
+    "dailyTokenLimit": "1日のトークン上限"
+  },
+  "about": {
+    "pageTitle": "MuiStoryについて - インタラクティブ小説プラットフォーム",
+    "pageDescription": "MuiStoryの主な機能、技術構成、プロダクトビジョンをご紹介します。",
+    "heroTitle": "MuiStoryについて",
+    "heroSubtitle": "AIで誰もがストーリーテラーになれる、インタラクティブ小説創作プラットフォーム",
+    "missionTitle": "私たちのビジョン",
+    "missionContent": "誰もが語りたい物語を持っていると私たちは信じています。MuiStoryはAI技術でインタラクティブ小説やテキストアドベンチャーの制作ハードルを下げ、技術に縛られない創造性を引き出します。AIに支配されるのではなく、作者がAIを使いこなす設計を大切にしています。",
+    "featuresTitle": "主な機能",
+    "featuresSubtitle": "強力なAI支援ツールで、創作をもっと楽しくシンプルに",
+    "features": {
+      "aiAssist": {
+        "title": "AIアシスト創作",
+        "description": "ノーコードで始められます。アイデアを自然言語で伝えるだけで、AIが脚本の叩き台や分岐展開を生成します。"
+      },
+      "aiChatbot": {
+        "title": "24時間AIチャットアシスタント",
+        "description": "プロットの悩みやセリフ調整をいつでも相談可能。プロの脚本家と会話する感覚で執筆できます。"
+      },
+      "variables": {
+        "title": "変数システムで広がる展開",
+        "description": "好感度・アイテム・ステータスなどの変数で、選択に応じた細やかな分岐を設計できます。"
+      },
+      "minigames": {
+        "title": "シーン内ミニゲーム",
+        "description": "パズルや戦闘などのミニゲームをAIで生成して埋め込み、読むだけでなく遊べる物語を作れます。"
+      },
+      "richInteractive": {
+        "title": "リッチなマルチメディア",
+        "description": "AI生成のイラストやボイスを組み合わせ、没入感の高い読書体験を実現します。"
+      },
+      "crossPlatform": {
+        "title": "クロスプラットフォーム公開",
+        "description": "ワンクリックでWeb公開。レスポンシブ対応でスマホでもPCでも快適に遊べます。"
+      }
+    },
+    "aiSectionTitle": "AIが支える創作体験",
+    "aiSectionContent1": "AIアシスタントは脚本生成だけでなく、作者の意図を理解しながら対話的に物語の方向性やセリフをブラッシュアップできます。",
+    "aiSectionContent2": "GPTやGeminiなど複数のAIモデルに対応し、インタラクティブな物語に特化したプロンプト設計で品質を高めています。",
+    "editorSectionTitle": "ビジュアル・ストーリーエディタ",
+    "editorSectionContent1": "ブロックを組み立てるようなノードベースのエディタで、ドラッグ＆接続するだけで分岐ストーリーを構築できます。",
+    "editorSectionContent2": "複数シーン管理、キャラクター設定、変数編集など、複雑な長編分岐作品にも対応しています。",
+    "toolchainTitle": "技術スタック",
+    "toolchainSubtitle": "オープンソースでモダン・高速なアーキテクチャ",
+    "toolchain": {
+      "parser": {
+        "title": "DSLパーサー",
+        "description": "変数や条件分岐をサポートする独自のストーリー記述言語。TypeScriptによる型安全な実装です。"
+      },
+      "assetGenerator": {
+        "title": "素材ジェネレーター",
+        "description": "複数のAI画像生成サービスを統合し、一括生成・最適化・CDN配信を効率化します。"
+      },
+      "cloudflare": {
+        "title": "エッジ配信",
+        "description": "Cloudflare Workers と D1 データベース上で動作し、世界中から低遅延でアクセスできます。"
+      }
+    },
+    "platformSectionTitle": "いつでも、どこでも物語を楽しむ",
+    "platformSectionContent1": "スマートフォン・タブレット・PCすべてに最適化。PWA対応でアプリのように使えます。",
+    "platformSectionContent2": "進行状況のクラウド保存にも対応予定。リンクをシェアするだけで友達に作品を遊んでもらえます。",
+    "ctaTitle": "準備はできましたか？",
+    "ctaContent": "名作を遊びたい方も、自分の物語を書きたい方も、MuiStoryはあなたを歓迎します。",
+    "ctaPlay": "作品を遊ぶ",
+    "ctaCreate": "創作を始める",
+    "ctaOpen": "オープンソース・セルフホスト"
+  },
+  "contact": {
+    "pageTitle": "お問い合わせ - MuiStory",
+    "pageDescription": "ご意見・ご要望・コラボレーション、オープンソースへの貢献はこちらからご連絡ください。",
+    "heroTitle": "お問い合わせ",
+    "heroSubtitle": "フィードバック、ご提案、連携のご相談などお気軽にお寄せください",
+    "contactTitle": "連絡先",
+    "methods": {
+      "email": {
+        "title": "メール"
+      },
+      "github": {
+        "title": "GitHub"
+      },
+      "twitter": {
+        "title": "Twitter / X"
+      }
+    },
+    "openSourceTitle": "オープンソースプロジェクト",
+    "openSourceSubtitle": "MuiStoryは完全オープンソースです。コントリビュートを歓迎します",
+    "repoDescription": "Next.js・Cloudflare Workers・各種AIサービスで構築されたインタラクティブ小説プラットフォーム。",
+    "viewOnGithub": "GitHubで見る",
+    "contributingTitle": "貢献方法",
+    "contributing": {
+      "issues": {
+        "title": "Issueを作成する",
+        "description": "バグ報告や機能リクエストがあれば、GitHubのIssueからお知らせください。",
+        "link": "Issuesを見る"
+      },
+      "pullRequests": {
+        "title": "Pull Requestを送る",
+        "description": "コードで貢献したい方はリポジトリをForkしてPRを送ってください。",
+        "link": "Pull Requestsを見る"
+      }
+    },
+    "ctaTitle": "物語の旅を始めよう",
+    "ctaContent": "遊ぶ方も書く方も、MuiStoryへようこそ。",
+    "ctaButton": "ホームへ戻る"
+  },
+  "auth": {
+    "signInTitle": "MuiStoryにログイン",
+    "signInSubtitle": "メールアドレスを入力し、認証コードでログインします",
+    "adminSubtitle": "管理者パスワードログイン（管理者アカウント専用）",
+    "email": "メールアドレス",
+    "emailPlaceholder": "メールアドレスを入力",
+    "otpHint": "未登録のメールアドレスは自動でアカウント作成されます",
+    "sendCode": "認証コードを送信",
+    "otpLabel": "認証コード",
+    "otpSentHint": "認証コードをメールで送信しました（5分間有効）",
+    "verifyButton": "確認してログイン",
+    "backToEmail": "メールアドレスを変更",
+    "resendCode": "再送信",
+    "password": "パスワード",
+    "passwordPlaceholder": "管理者パスワード",
+    "signInButton": "ログイン",
+    "adminSignIn": "管理者パスワードでログイン",
+    "backToOtp": "認証コードログインへ戻る",
+    "sendCodeError": "送信に失敗しました。しばらくしてからお試しください",
+    "verifyError": "認証コードが無効か期限切れです",
+    "signInError": "ログインに失敗しました。メールアドレスとパスワードを確認してください",
+    "loading": "処理中...",
+    "unknownError": "不明なエラーが発生しました",
+    "agreeHint": "ログインまたは登録することで、<terms>利用規約</terms>および<privacy>プライバシーポリシー</privacy>に同意したものとみなされます"
+  },
+  "errors": {
+    "notFound": "ページが見つかりません",
+    "unauthorized": "認証が必要です",
+    "serverError": "サーバーエラー",
+    "networkError": "ネットワークエラー",
+    "tryAgain": "もう一度お試しください",
+    "notFoundDescription": "お探しのページは存在しないか、移動された可能性があります。",
+    "backHome": "ホームへ戻る",
+    "unexpectedTitle": "エラーが発生しました",
+    "unexpectedDescription": "ページの読み込み中に予期しないエラーが発生しました。しばらくしてからもう一度お試しください。",
+    "retry": "再試行"
+  },
+  "blog": {
+    "pageTitle": "ブログ",
+    "pageDescription": "アップデート情報、チュートリアル、クリエイター事例、インサイトをお届けします",
+    "backToBlog": "ブログ一覧へ戻る",
+    "empty": "まだ記事がありません。今後の更新をお待ちください。",
+    "loading": "記事を読み込み中...",
+    "notFound": "記事が見つかりません",
+    "prevPage": "前へ",
+    "nextPage": "次へ",
+    "breadcrumbHome": "ホーム",
+    "breadcrumbBlog": "ブログ",
+    "coverAlt": "{title} のカバー画像"
+  },
+  "pricing": {
+    "pageTitle": "料金プラン — Pro / Pro+",
+    "pageDescription": "MuiStoryの料金プラン：無料で創作開始、Pro $9.98/月（1M M Token）、Pro+ $19.98/月（2M M Token）。年払いは約17%お得。機能比較とFAQをご確認いただけます。",
+    "keywords": "インタラクティブ小説 料金,AI創作 サブスク,MuiStory プラン,Pro Pro+,M Token,テキストアドベンチャー 制作ツール",
+    "breadcrumbHome": "ホーム",
+    "breadcrumbPricing": "料金プラン",
+    "productName": "MuiStory AI創作サブスクリプション",
+    "brandName": "MuiStory",
+    "title": "料金プラン",
+    "subtitle": "AI創作の計算量は M Token（$1コスト = 1M Token）で計測されます。無料で始めて、必要に応じて月間枠を拡張できます。",
+    "intervalMonth": "月払い",
+    "intervalYear": "年払い · 約17%お得",
+    "popular": "人気",
+    "recommendedYearly": "年払いがおすすめ",
+    "perForever": "/ 永久",
+    "perYear": "/ 年",
+    "perMonth": "/ 月",
+    "freeQuota": "毎日のお試し枠（プレイ＆軽い創作向け）",
+    "paidQuota": "毎月 {tokens} M Token（請求周期ごとにリセット）",
+    "yearlyNote": "年払いは約17%お得で、月間枠は月払いと同じです",
+    "ctaFree": "無料で始める",
+    "ctaRedirecting": "決済ページへ移動中…",
+    "ctaSubscribe": "今すぐ登録",
+    "checkoutError": "決済セッションの作成に失敗しました",
+    "howItWorksTitle": "M Token の計算方法",
+    "howItWorksBody": "1M M Token はおおよそ $1 分のモデルコストに相当します。シーン画像約33枚、またはDeepSeekでの長文テキスト呼び出し（約140万文字目安）に利用できます。年払いと月払いの月間付与枠は同じです。",
+    "plans": {
+      "free": {
+        "name": "無料",
+        "offerDescription": "基本創作はずっと無料、毎日AIお試し枠あり",
+        "f1": "基本創作・公開はずっと無料",
+        "f2": "テキストAI＆毎日のお試し枠",
+        "f3": "公開作品を無制限にプレイ",
+        "f4": "個人APIキー連携（予定）"
+      },
+      "basic": {
+        "name": "Pro",
+        "offerMonthlyName": "Pro 月払い",
+        "offerMonthlyDescription": "毎月 1,000,000 M Token",
+        "offerYearlyName": "Pro 年払い",
+        "offerYearlyDescription": "毎月 1,000,000 M Token（約17%お得）",
+        "f1": "毎月 1,000,000 M Token",
+        "f2": "AIストーリー副操縦士・脚本生成",
+        "f3": "シーン画像・TTS音声・BGM/効果音",
+        "f4": "請求周期ごとに自動リセット"
+      },
+      "pro": {
+        "name": "Pro+",
+        "offerMonthlyName": "Pro+ 月払い",
+        "offerMonthlyDescription": "毎月 2,000,000 M Token",
+        "offerYearlyName": "Pro+ 年払い",
+        "offerYearlyDescription": "毎月 2,000,000 M Token（約17%お得）",
+        "f1": "毎月 2,000,000 M Token",
+        "f2": "Proの全機能を利用可能",
+        "f3": "動画生成（Veo / Sora）",
+        "f4": "連載作家・スタジオの大量制作向け"
+      }
+    },
+    "compare": {
+      "title": "機能比較",
+      "subtitle": "無料・Pro・Pro+ の違いを確認し、制作ペースに合わせて選べます。",
+      "colFeature": "機能",
+      "colFree": "無料",
+      "colBasic": "Pro",
+      "colPro": "Pro+",
+      "included": "対応",
+      "excluded": "非対応",
+      "none": "なし",
+      "groups": {
+        "compute": "計算枠",
+        "creation": "創作機能",
+        "publish": "公開・連携",
+        "support": "サポート"
+      },
+      "rows": {
+        "tokens": "M Token / 月",
+        "reset": "リセット周期",
+        "yearlyDiscount": "年払い割引",
+        "markdown": "Markdown脚本＆分岐変数",
+        "textAi": "AI副操縦士 / 脚本生成（テキストモデル）",
+        "image": "シーン画像生成",
+        "tts": "TTS音声 / ボイス",
+        "audio": "音楽・効果音",
+        "video": "動画生成（Veo / Sora）",
+        "batch": "大量・高頻度制作向け枠",
+        "webPublish": "Web / PWA ワンクリック公開",
+        "ogShare": "OGカード・シェア機能",
+        "apiKey": "ユーザーAPIキー / MCP",
+        "community": "コミュニティサポート",
+        "priority": "優先フィードバック窓口"
+      },
+      "values": {
+        "dailyQuota": "毎日お試し枠",
+        "daily": "毎日",
+        "monthlyCycle": "毎月（請求周期）",
+        "yearly17": "約17%",
+        "limited": "制限あり",
+        "ample": "十分",
+        "mostAmple": "最大"
+      }
+    },
+    "faq": {
+      "title": "よくある質問",
+      "subtitle": "サブスクリプション・M Token・お支払いについて。",
+      "q1": "MuiStoryの料金体系はどうなっていますか？",
+      "a1": "基本的な創作と公開はずっと無料です。マルチモーダルAIにも無料お試し枠があり、Pro（$9.98/月・$99.98/年）と Pro+（$19.98/月・$199.98/年）で毎月 1M / 2M M Token が利用できます。",
+      "q2": "M Tokenとは何ですか？",
+      "a2": "統一の課金単位です。$1 のモデルコスト = 1,000,000 M Token として、テキスト・画像・音声の実コストに応じて公平に消費されます。",
+      "q3": "年払いと月払いで枠は変わりますか？",
+      "a3": "変わりません。年払いは約17%安くなるだけで、毎月の付与枠は Pro 1M / Pro+ 2M のままです。",
+      "q4": "無料プランでは何ができますか？",
+      "a4": "Markdownでの執筆・公開・作品プレイに加え、テキストAI（脚本生成・副操縦士）を毎日のお試し枠で使えます。画像・音声・BGMは Pro 以上、動画は Pro+ が必要です。",
+      "q5": "途中で解約・アップグレードできますか？",
+      "a5": "はい。請求管理ページから Stripe カスタマーポータルを開いていつでも手続きできます。解約後も現在の請求期間終了まで利用可能です。",
+      "q6": "どの支払い方法に対応していますか？",
+      "a6": "Stripe Checkout を通じて、クレジットカードや地域に応じた現地決済に対応しています。",
+      "q7": "トークンは繰り越せますか？",
+      "a7": "サブスク枠・無料の日次枠ともに、期間内に未使用分があっても翌周期へは繰り越されません。",
+      "q8": "スタジオや連載執筆にも向いていますか？",
+      "a8": "はい。Pro+ は月間 2M M Token と動画生成に対応しており、高頻度な脚本生成や一括画像・音声制作にも適しています。"
+    }
+  },
+  "interactiveFiction": {
+    "pageTitle": "インタラクティブ小説とは - オンライン読書＆制作プラットフォーム",
+    "pageDescription": "インタラクティブ小説（ゲームブック）は、読者の選択で物語が変わる小説形式です。MuiStoryなら無料で遊べて、MarkdownとAIで自作・公開もできます。",
+    "heroTitle": "インタラクティブ小説：あなたの選択が物語をつくる",
+    "heroSubtitle": "読者が選択肢を通じてストーリーに参加し、主人公の決断を委ねられる小説形式です。MuiStory（muistory.com）では無料で遊んで、無料で書けます。",
+    "whatIsTitle": "インタラクティブ小説とは？",
+    "whatIsContent": "「読む」ことを「選ぶ」体験に変える文学・ゲーム形式です。重要な場面で選択肢を選ぶと物語が分岐し、異なる結末へたどり着きます。ブラウザだけでダウンロード不要です。",
+    "howToPlayTitle": "Webインタラクティブ小説の遊び方",
+    "howToPlayContent": "普通の小説と同じように読み進め、選択肢が現れたらタップするだけ。アイテムや好感度などの変数を持つ作品では、積み重ねた選択が後半の展開に影響します。",
+    "howToPlayLink": "詳しい遊び方を見る",
+    "featuredTitle": "おすすめの作品",
+    "featuredSubtitle": "サスペンスから名作アレンジまで、ぜひ選択を体験してみてください。",
+    "game1Title": "駐馬店エクソシスト",
+    "game1Desc": "怪異事件に挑むサスペンス系インタラクティブ小説。一つひとつの判断が生死を分けます。",
+    "game1Play": "『駐馬店エクソシスト』を遊ぶ",
+    "game2Title": "紅楼スチームドリーム",
+    "game2Desc": "古典名作とスチームパンクが交錯する分岐ストーリー。あなたの選択で運命が変わります。",
+    "game2Play": "『紅楼スチームドリーム』を遊ぶ",
+    "allGames": "すべての作品一覧へ",
+    "createTitle": "自作してそのままWeb公開",
+    "createContent": "プログラミングは不要。Markdownで書いてAIに推敲・挿絵・音声を手伝ってもらい、ワンクリックで世界中の読者へ公開できます。",
+    "createLink": "インタラクティブ小説の作り方を見る",
+    "ctaTitle": "今すぐプレイしてみよう",
+    "ctaSubtitle": "登録・ダウンロード不要で無料で始められます。",
+    "ctaPlay": "作品を探す",
+    "ctaCreate": "創作を始める"
+  },
+  "howToPlay": {
+    "pageTitle": "インタラクティブ小説の遊び方 - 初心者ガイド",
+    "pageDescription": "分岐選択肢や変数システム、マルチエンディングまで。Webインタラクティブ小説の楽しみ方をわかりやすく解説します。",
+    "heroTitle": "Webインタラクティブ小説の遊び方",
+    "heroSubtitle": "選ぶ・分岐する・結末へ届く。すべての決断に意味がある読書体験です。",
+    "stepTitle": "3ステップで楽しもう",
+    "step1Title": "小説のように読み進める",
+    "step1Content": "物語と登場人物をじっくり味わいながら、自分のペースで読み進められます。",
+    "step2Title": "選択肢で決断する",
+    "step2Content": "途中で表示される選択肢をクリックすると、会話や展開、手に入るアイテムが変化します。",
+    "step3Title": "自分だけのエンディングへ",
+    "step3Content": "多くの作品に複数のエンディングがあります。クリア後は別の分岐を選んで周回プレイを楽しめます。",
+    "mechanicTitle": "よくあるシステム",
+    "mechanicBranchTitle": "分岐とマルチエンディング",
+    "mechanicBranchContent": "一つひとつの選択が物語を枝分かれさせ、何度でも新しい展開を発見できます。",
+    "mechanicVariableTitle": "変数とステータス",
+    "mechanicVariableContent": "好感度や所持品、フラグが記録され、後半の選択肢や結末の開放条件になります。",
+    "mechanicRestartTitle": "いつでもやり直し可能",
+    "mechanicRestartContent": "見逃したルートがあれば、いつでも最初から別の選択を試せます。",
+    "ctaTitle": "さっそく1作品試してみよう",
+    "ctaSubtitle": "登録不要ですぐ遊べます。",
+    "ctaPlay": "作品一覧へ",
+    "backToHub": "インタラクティブ小説とは？"
+  },
+  "create": {
+    "pageTitle": "インタラクティブ小説の作り方 - ノーコード創作ガイド",
+    "pageDescription": "Markdownで物語を書き、AIで推敲・画像・音声を生成してWebへワンクリック公開。プログラミング不要でインタラクティブ小説を作る手順をご紹介します。",
+    "heroTitle": "インタラクティブ小説づくりは、思ったより簡単",
+    "heroSubtitle": "Markdownで書くだけで、AIが文章・イラスト・音楽・効果音をサポート。分岐と変数を足してワンクリックで公開できます。",
+    "workflowTitle": "制作の流れ",
+    "step1Title": "Markdownで物語を書く",
+    "step1Content": "自動保存とスマート補完を備えた専用エディタで、気軽にプロットを書き出せます。",
+    "step2Title": "AIで表現を広げる",
+    "step2Content": "推敲や整合性チェックに加え、シーン画像・BGM・ボイスも生成できます。テキスト機能は無料、画像・音楽・TTSは Pro 以上です。",
+    "step3Title": "分岐とギミックを追加",
+    "step3Content": "選択肢・変数・条件分岐テキスト、さらにミニゲームを組み込んで読者参加型の体験に仕上げます。",
+    "step4Title": "ワンクリックで公開",
+    "step4Content": "Web公開すれば即シェア可能。今後はRen'Pyやデスクトップアプリへの出力も予定しています。",
+    "featureTitle": "個人で公開する魅力",
+    "feature1Title": "ゼロから始められる",
+    "feature1Content": "プログラミング経験がなくても、基本機能無料で今すぐ始められます。",
+    "feature2Title": "AIが苦手分野をカバー",
+    "feature2Content": "文章・絵・音までAIが補助しつつ、物語の方向性はあなたが握れます。",
+    "feature3Title": "作品はあなたのもの",
+    "feature3Content": "世界観も読者とのつながりも、すべてクリエイター自身の財産です。",
+    "ctaTitle": "最初の一文を書いてみよう",
+    "ctaSubtitle": "登録して無料で創作をスタート。",
+    "ctaCreate": "創作を始める",
+    "ctaBrowse": "他の作品を見る",
+    "backToHub": "インタラクティブ小説とは？"
+  },
+  "skills": {
+    "pageTitle": "AIスキル - エージェントを創作アシスタントに",
+    "pageDescription": "OpenCode や Antigravity にスキルを渡すだけで、MCP接続からインタラクティブ小説の制作・検証まで自動化できます。",
+    "heroTitle": "AIエージェント向けスキルパック",
+    "heroSubtitle": "プロンプトをコピーしてAIエージェントに渡すだけで、創作や管理の手順を自動で実行します。",
+    "setupCardTitle": "MCP接続設定",
+    "setupCardDesc": "OpenCode / Antigravity を MuiStory に接続します。APIキー作成・設定記述・接続確認まで一気に完了します。",
+    "setupCardMeta": "1スキル · 2クライアント",
+    "createCardTitle": "ゲーム制作",
+    "createCardDesc": "世界観 → キャラクター → 本編 → 分岐 → テスト後の素材追加、の5ステップで高品質な作品を作ります。",
+    "createCardMeta": "5サブスキル · シンプル手順",
+    "upgradeCardTitle": "脚本管理・アップグレード",
+    "upgradeCardDesc": "既存作品の弱点を診断し、最新モデルで描写や分岐を拡張。dryRunで安全に更新します。",
+    "upgradeCardMeta": "5ステップ更新 · 安全なdryRun",
+    "minigameCardTitle": "ミニゲーム制作",
+    "minigameCardDesc": "パズルやQTEなどの埋め込みミニゲームを作り、変数連携で本編分岐を動かします。",
+    "minigameCardMeta": "5ステップ · エンジン連携",
+    "validateCardTitle": "脚本ロジック検証",
+    "validateCardDesc": "開始シーン欠落・リンク切れ・行き止まり・未宣言変数を網羅チェックし、安全に修正します。",
+    "validateCardMeta": "全体診断 · 詰み防止",
+    "comingTitle": "追加スキル準備中",
+    "comingDesc": "新しい制作・運用スキルを順次追加していきます。",
+    "openSkill": "スキルを開く",
+    "downloadMd": "SKILL.md をダウンロード",
+    "copyPrompt": "プロンプトをコピー",
+    "copied": "コピーしました",
+    "copyConfig": "設定をコピー",
+    "backToSkills": "スキル一覧へ戻る",
+    "setupPageTitle": "MCP接続設定 - エージェントをMuiStoryに接続",
+    "setupPageDescription": "OpenCode や Antigravity で MuiStory リモートMCPをローカル設定するための手順とプロンプトです。",
+    "setupHeroTitle": "MCP接続設定",
+    "setupHeroSubtitle": "APIキー取得 → クライアント設定をコピー → listGamesで疎通確認、の3ステップで完了します。",
+    "step1Title": "ステップ1：APIキーを作成",
+    "step1Content": "muistory.com にログインし、ダッシュボード → APIキーから mgb_ で始まるキーを作成します。全文は一度しか表示されないため必ず控え、不要時はいつでも失効できます。",
+    "apiKeysLink": "APIキーを作成しに行く",
+    "step2Title": "ステップ2：クライアント用の設定をコピー",
+    "step2Content": "Bearer の後ろをご自身のキーに置き換えます。OpenCodeはバージョン差（v1は直下mcp、v2はmcp.servers）、Antigravityは serverUrl フィールドに注意してください。",
+    "step3Title": "ステップ3：接続を確認",
+    "step3Content": "新しい会話を開いて設定を読み込み、mui-gamebook の接続を確認した上で listGames を呼び出します。",
+    "step4Title": "トラブルシューティング",
+    "step4Content": "Unauthorized の場合はキーを再発行してください。ツール一覧が空の場合は timeout を 120000 に延ばして確認してください。",
+    "promptTitle": "エージェントへそのまま渡すプロンプト",
+    "promptDesc": "下記をコピーして OpenCode / Antigravity に送ると、上記3ステップを自動で進めます。",
+    "opencodeNote": "v2 では mui-gamebook を mcp.servers 配下に置きます。",
+    "antigravityNote": "リモート接続は serverUrl フィールドが必須です（url / httpUrl は無視されます）。",
+    "createPageTitle": "ゲーム制作スキル - 5ステップで高品質な作品を作る",
+    "createPageDescription": "世界観・キャラクター・本編・分岐・素材追加の5ステップをAIエージェントで進める制作ガイドです。",
+    "createHeroTitle": "ゲーム制作",
+    "createHeroSubtitle": "順序が命：世界観 → キャラクター → 本編 → 分岐 → テスト後の素材追加。コストのかかる素材生成は必ず最後に行います。",
+    "toolsLabel": "使用ツール",
+    "doneLabel": "完了条件",
+    "downloadPack": "全工程 SKILL.md をダウンロード",
+    "downloadStep": "このステップの SKILL.md をダウンロード",
+    "orderNote": "スキップせず順番に進め、各ステップの完了条件を満たしてから次へ進んでください。",
+    "upgradePageTitle": "脚本アップグレードスキル - 最新モデルで既存作品を刷新",
+    "upgradePageDescription": "既存作品の診断・素材保持・分岐拡張・dryRun検証を安全に進めるスキルです。",
+    "upgradeHeroTitle": "脚本管理・アップグレード",
+    "upgradeHeroSubtitle": "診断 → 方針決定 → 再構成 → dryRun検証 → 素材補強の順で、公開中作品を壊さず刷新します。",
+    "upgradeOrderNote": "反映前に必ず dryRun で検証し、公開済み作品は published 状態を維持してください。",
+    "downloadUpgradePack": "アップグレード SKILL.md をダウンロード",
+    "minigamePageTitle": "ミニゲーム制作スキル - 埋め込みミニゲームを作る",
+    "minigamePageDescription": "ESモジュール形式でミニゲームを実装し、uploadAssetとDSL変数連携で本編に組み込みます。",
+    "minigameHeroTitle": "ミニゲーム制作",
+    "minigameHeroSubtitle": "テキスト選択だけでなく、パズルやQTEの結果でストーリー分岐を動かします。",
+    "minigameOrderNote": "init / onComplete / destroy を実装し、進行不能を防ぐスキップ導線を必ず用意してください。",
+    "downloadMinigamePack": "ミニゲーム SKILL.md をダウンロード",
+    "validatePageTitle": "脚本ロジック検証スキル - 行き止まり＆構文チェック",
+    "validatePageDescription": "開始シーン欠落・リンク切れ・行き止まり・変数エラーを検出し、dryRunで安全に修正するガイドです。",
+    "validateHeroTitle": "脚本ロジック検証",
+    "validateHeroSubtitle": "トポロジー確認 → 行き止まり検出 → 構文・変数監査 → 修正とdryRun確認で品質を守ります。",
+    "validateOrderNote": "まず診断レポートを読み、リンク切れや行き止まりなど重大なエラーから順に修正してください。",
+    "downloadValidatePack": "ロジック検証 SKILL.md をダウンロード"
+  }
+}

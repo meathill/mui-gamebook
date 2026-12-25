@@ -1,4 +1,4 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
 import { getPublicSiteUrl } from '@mui-gamebook/site-common/utils';
 
 export default function robots(): MetadataRoute.Robots {
@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin', '/api/', '/sign-in', '/my/'],
+        disallow: ['/admin', '/api/', '/sign-in', '/en/sign-in', '/ja/sign-in', '/my/', '/preview/'],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

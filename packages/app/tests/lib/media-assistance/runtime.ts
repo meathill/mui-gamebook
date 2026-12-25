@@ -40,6 +40,7 @@ export async function createRuntime() {
   const migration = [
     await readFile(new URL('../../../migrations/0011_media_assistance.sql', import.meta.url), 'utf8'),
     await readFile(new URL('../../../migrations/0013_media_assistance_system_enroll.sql', import.meta.url), 'utf8'),
+    await readFile(new URL('../../../migrations/0019_game_language.sql', import.meta.url), 'utf8'),
   ].join('\n');
   let statement = '';
   let trigger = false;

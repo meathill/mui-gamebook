@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
+
+vi.mock('next-intl/middleware', () => ({
+  default: () => () => new Response(null, { status: 200, headers: { 'x-middleware-next': '1' } }),
+}));
+
 import { getSignInRedirectUrl, hasSessionCookie, isMyPath } from '@/lib/my-auth-guard';
 import { middleware } from '@/middleware';
 

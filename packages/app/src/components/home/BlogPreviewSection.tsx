@@ -1,15 +1,16 @@
-import Link from 'next/link';
 import Image from 'next/image';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { ArrowRightIcon, CalendarIcon } from '@phosphor-icons/react/dist/ssr';
+import { LOCALE_CMS_MAP, type Locale } from '@/i18n/config';
+import { Link } from '@/i18n/navigation';
 import { getPublishedPosts, getCategoryLabel } from '@/lib/blog';
 import { formatDate } from '@mui-gamebook/site-common/utils';
 
 export default async function BlogPreviewSection() {
-  const t = await getTranslations('home');
-  const data = await getPublishedPosts({ limit: 3 });
+  const [t, rawLocale] = await Promise.all([getTranslations('home'), getLocale()]);
+  const locale = rawLocale as Locale;
+  const data = await getPublishedPosts({ limit: 3, locale: LOCALE_CMS_MAP[locale] });
 
-  // Don't render the section if no posts yet
   if (data.docs.length === 0) return null;
 
   return (
@@ -49,10 +50,10 @@ export default async function BlogPreviewSection() {
                 {post.publishedAt && (
                   <span className="flex items-center gap-1">
                     <CalendarIcon className="w-3 h-3" />
-                    {formatDate(post.publishedAt)}
+                    {formatDate(post.publishedAt, locale)}
                   </span>
                 )}
-                {post.category && <span>{getCategoryLabel(post.category)}</span>}
+                {post.category && <span>{getCategoryLabel(post.category, locale)}</span>}
               </div>
             </Link>
           ))}

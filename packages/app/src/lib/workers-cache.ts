@@ -25,10 +25,10 @@ export const EDGE_POLICY_HEADER = 'x-edge-cache';
 /** revalidatePath 落盘与边缘 purge 的竞态窗口；waitUntil 上限 30s。 */
 export const EDGE_PURGE_DELAY_MS = 3_000;
 
-// 公共 ISR / 静态页白名单（与 app 下 revalidate / 纯静态路由对齐）。
-// 不含：admin、my、sign-in、preview、pricing（force-dynamic）、api、sitemap/robots。
+// 公共 ISR / 静态页白名单（与 app/[locale] 下 revalidate / 纯静态路由对齐）。
+// 允许可选的 /en、/ja 前缀；不含：admin、my、sign-in、preview、api、sitemap/robots。
 const CACHEABLE_PAGE_RE =
-  /^\/(?:(?:games|blog|tags|play|skills)(?:\/[^?#]*)?|how-to-play|interactive-fiction|about|open|create|contact|privacy|terms)?$/;
+  /^(?:\/(?:en|ja))?(?:\/(?:(?:games|blog|tags|play|skills)(?:\/[^?#]*)?|pricing|how-to-play|interactive-fiction|about|open|create|contact|privacy|terms))?$/;
 
 const BYPASS_REQUEST_HEADERS = [
   'rsc',

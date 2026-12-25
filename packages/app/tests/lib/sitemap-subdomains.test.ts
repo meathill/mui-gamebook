@@ -22,7 +22,7 @@ describe('sitemap 统一使用主站作品链接（issue #25）', () => {
     database.exec(`
       CREATE TABLE Games (
         id INTEGER PRIMARY KEY, slug TEXT, title TEXT, description TEXT, cover_image TEXT,
-        tags TEXT, created_at INTEGER, updated_at INTEGER, published INTEGER, shadow_banned INTEGER
+        tags TEXT, language TEXT NOT NULL DEFAULT 'zh', created_at INTEGER, updated_at INTEGER, published INTEGER, shadow_banned INTEGER
       );
       CREATE TABLE GameContent (game_id INTEGER PRIMARY KEY, content TEXT);
       CREATE TABLE GameRatings (game_id INTEGER, rating INTEGER, hidden INTEGER);
@@ -64,10 +64,20 @@ describe('sitemap 统一使用主站作品链接（issue #25）', () => {
 
     expect(entries.filter((entry) => entry.url.includes('/play/')).map((entry) => entry.url)).toEqual([
       'https://muistory.com/play/1-0771',
+      'https://muistory.com/en/play/1-0771',
+      'https://muistory.com/ja/play/1-0771',
       'https://muistory.com/play/another-site',
+      'https://muistory.com/en/play/another-site',
+      'https://muistory.com/ja/play/another-site',
       'https://muistory.com/play/main-site',
+      'https://muistory.com/en/play/main-site',
+      'https://muistory.com/ja/play/main-site',
       'https://muistory.com/play/empty-subdomain',
+      'https://muistory.com/en/play/empty-subdomain',
+      'https://muistory.com/ja/play/empty-subdomain',
       'https://muistory.com/play/body-mention',
+      'https://muistory.com/en/play/body-mention',
+      'https://muistory.com/ja/play/body-mention',
     ]);
     expect(entries.every((entry) => new URL(entry.url).hostname === 'muistory.com')).toBe(true);
     expect(entries.find((entry) => entry.url.endsWith('/play/main-site'))?.lastModified).toEqual(
@@ -87,6 +97,8 @@ describe('sitemap 统一使用主站作品链接（issue #25）', () => {
 
     expect(entries.filter((entry) => entry.url.includes('/play/')).map((entry) => entry.url)).toEqual([
       'https://muistory.com/play/valid',
+      'https://muistory.com/en/play/valid',
+      'https://muistory.com/ja/play/valid',
     ]);
   });
 
@@ -111,7 +123,11 @@ describe('sitemap 统一使用主站作品链接（issue #25）', () => {
 
     expect(entries.filter((entry) => entry.url.includes('/play/')).map((entry) => entry.url)).toEqual([
       'https://muistory.com/play/1-0771',
+      'https://muistory.com/en/play/1-0771',
+      'https://muistory.com/ja/play/1-0771',
       'https://muistory.com/play/main-site',
+      'https://muistory.com/en/play/main-site',
+      'https://muistory.com/ja/play/main-site',
     ]);
     expect(fetchMock.mock.calls.every(([url]) => String(url).includes('/api/games?'))).toBe(true);
   });

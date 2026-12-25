@@ -77,26 +77,35 @@ export function buildCatalogIndexNowUrls(
   options?: { slugs?: Array<string | null | undefined>; tags?: Array<string | null | undefined> },
 ): string[] {
   const baseUrl = normalizeIndexNowSiteUrl(siteUrl);
-  const urls: string[] = [`${baseUrl}/`, `${baseUrl}/games`];
-  const seen = new Set(urls);
+  const prefixes = ['', '/en', '/ja'];
+  const urls: string[] = [];
+  const seen = new Set<string>();
 
-  for (const rawSlug of options?.slugs ?? []) {
-    const slug = rawSlug?.trim();
-    if (!slug) continue;
-    const url = `${baseUrl}/play/${encodeURIComponent(slug)}`;
+  function pushUnique(url: string) {
     if (!seen.has(url)) {
       seen.add(url);
       urls.push(url);
     }
   }
 
+  for (const prefix of prefixes) {
+    pushUnique(`${baseUrl}${prefix || '/'}`);
+    pushUnique(`${baseUrl}${prefix}/games`);
+  }
+
+  for (const rawSlug of options?.slugs ?? []) {
+    const slug = rawSlug?.trim();
+    if (!slug) continue;
+    for (const prefix of prefixes) {
+      pushUnique(`${baseUrl}${prefix}/play/${encodeURIComponent(slug)}`);
+    }
+  }
+
   for (const rawTag of options?.tags ?? []) {
     const tag = rawTag?.trim();
     if (!tag) continue;
-    const url = `${baseUrl}/tags/${encodeURIComponent(tag)}`;
-    if (!seen.has(url)) {
-      seen.add(url);
-      urls.push(url);
+    for (const prefix of prefixes) {
+      pushUnique(`${baseUrl}${prefix}/tags/${encodeURIComponent(tag)}`);
     }
   }
 

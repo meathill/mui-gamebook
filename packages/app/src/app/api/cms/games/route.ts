@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server';
 import slugify from 'slugify';
 import * as schema from '@/db/schema';
 import { getSession } from '@/lib/auth-server';
+import { normalizeGameLanguage } from '@/lib/games-shared';
 
 export async function GET() {
   const session = await getSession();
@@ -30,12 +31,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { title } = (await req.json()) as {
+  const { title, language: rawLanguage } = (await req.json()) as {
     title: string;
+    language?: string;
   };
   if (!title) {
     return NextResponse.json({ error: 'Title is required' }, { status: 400 });
   }
+  const language = normalizeGameLanguage(rawLanguage);
 
   const slug = slugify(title, { lower: true, strict: true }) + '-' + Date.now().toString().slice(-4);
   const now = new Date();
@@ -43,6 +46,7 @@ export async function POST(req: Request) {
   const defaultContent = `---
 title: "${title}"
 description: "New game description"
+language: ${language}
 published: false
 ---
 
@@ -59,6 +63,7 @@ Welcome to your new game!
       .values({
         slug,
         title,
+        language,
         ownerId: session.user.id,
         createdAt: now,
         updatedAt: now,
@@ -71,7 +76,7 @@ Welcome to your new game!
       gameId: id,
       content: defaultContent,
     });
-    return NextResponse.json({ id, slug, title });
+    return NextResponse.json({ id, slug, title, language });
   } catch (e: unknown) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

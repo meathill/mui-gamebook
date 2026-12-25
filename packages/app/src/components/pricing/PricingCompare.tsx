@@ -1,34 +1,90 @@
 import { Fragment } from 'react';
 import { CheckIcon, MinusIcon, XIcon } from '@phosphor-icons/react/dist/ssr';
-import { COMPARE_ROWS, type CompareCell } from '@/lib/pricing-content';
+import { getTranslations } from 'next-intl/server';
+import type { CompareCell } from '@/lib/pricing-content';
 
-function Cell({ value }: { value: CompareCell }) {
+function Cell({ value, labels }: { value: CompareCell; labels: { included: string; excluded: string; none: string } }) {
   if (value === true)
     return (
       <CheckIcon
         className="w-5 h-5 text-emerald-600 mx-auto"
-        aria-label="包含"
+        aria-label={labels.included}
       />
     );
   if (value === false)
     return (
       <XIcon
         className="w-5 h-5 text-stone-300 mx-auto"
-        aria-label="不包含"
+        aria-label={labels.excluded}
       />
     );
   if (value === '—')
     return (
       <MinusIcon
         className="w-5 h-5 text-stone-300 mx-auto"
-        aria-label="无"
+        aria-label={labels.none}
       />
     );
   return <span className="text-sm text-stone-700">{value}</span>;
 }
 
-export default function PricingCompare() {
-  const groups = Array.from(new Set(COMPARE_ROWS.map((row) => row.group)));
+export default async function PricingCompare() {
+  const t = await getTranslations('pricing.compare');
+  const labels = {
+    included: t('included'),
+    excluded: t('excluded'),
+    none: t('none'),
+  };
+
+  const rows: Array<{
+    group: string;
+    feature: string;
+    free: CompareCell;
+    basic: CompareCell;
+    pro: CompareCell;
+  }> = [
+    {
+      group: t('groups.compute'),
+      feature: t('rows.tokens'),
+      free: t('values.dailyQuota'),
+      basic: '1,000,000',
+      pro: '2,000,000',
+    },
+    {
+      group: t('groups.compute'),
+      feature: t('rows.reset'),
+      free: t('values.daily'),
+      basic: t('values.monthlyCycle'),
+      pro: t('values.monthlyCycle'),
+    },
+    {
+      group: t('groups.compute'),
+      feature: t('rows.yearlyDiscount'),
+      free: '—',
+      basic: t('values.yearly17'),
+      pro: t('values.yearly17'),
+    },
+    { group: t('groups.creation'), feature: t('rows.markdown'), free: true, basic: true, pro: true },
+    { group: t('groups.creation'), feature: t('rows.textAi'), free: true, basic: true, pro: true },
+    { group: t('groups.creation'), feature: t('rows.image'), free: false, basic: true, pro: true },
+    { group: t('groups.creation'), feature: t('rows.tts'), free: false, basic: true, pro: true },
+    { group: t('groups.creation'), feature: t('rows.audio'), free: false, basic: true, pro: true },
+    { group: t('groups.creation'), feature: t('rows.video'), free: false, basic: false, pro: true },
+    {
+      group: t('groups.creation'),
+      feature: t('rows.batch'),
+      free: t('values.limited'),
+      basic: t('values.ample'),
+      pro: t('values.mostAmple'),
+    },
+    { group: t('groups.publish'), feature: t('rows.webPublish'), free: true, basic: true, pro: true },
+    { group: t('groups.publish'), feature: t('rows.ogShare'), free: true, basic: true, pro: true },
+    { group: t('groups.publish'), feature: t('rows.apiKey'), free: true, basic: true, pro: true },
+    { group: t('groups.support'), feature: t('rows.community'), free: true, basic: true, pro: true },
+    { group: t('groups.support'), feature: t('rows.priority'), free: false, basic: true, pro: true },
+  ];
+
+  const groups = Array.from(new Set(rows.map((row) => row.group)));
 
   return (
     <section
@@ -38,9 +94,9 @@ export default function PricingCompare() {
         <h2
           id="compare-title"
           className="text-2xl sm:text-3xl font-extrabold text-stone-900 mb-2">
-          能力对比
+          {t('title')}
         </h2>
-        <p className="text-stone-600">看清免费 / Pro / Pro+ 的差异，按创作频次选档。</p>
+        <p className="text-stone-600">{t('subtitle')}</p>
       </div>
 
       <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
@@ -50,22 +106,22 @@ export default function PricingCompare() {
               <th
                 scope="col"
                 className="px-4 py-3 text-sm font-semibold text-stone-700">
-                能力
+                {t('colFeature')}
               </th>
               <th
                 scope="col"
                 className="px-4 py-3 text-center text-sm font-semibold text-stone-700">
-                免费
+                {t('colFree')}
               </th>
               <th
                 scope="col"
                 className="px-4 py-3 text-center text-sm font-semibold text-stone-700">
-                Pro
+                {t('colBasic')}
               </th>
               <th
                 scope="col"
                 className="px-4 py-3 text-center text-sm font-semibold text-orange-700 bg-orange-50/50">
-                Pro+
+                {t('colPro')}
               </th>
             </tr>
           </thead>
@@ -79,26 +135,37 @@ export default function PricingCompare() {
                     {group}
                   </td>
                 </tr>
-                {COMPARE_ROWS.filter((row) => row.group === group).map((row) => (
-                  <tr
-                    key={row.feature}
-                    className="border-b border-stone-100 last:border-b-0">
-                    <th
-                      scope="row"
-                      className="px-4 py-3 text-left text-sm font-medium text-stone-800">
-                      {row.feature}
-                    </th>
-                    <td className="px-4 py-3 text-center">
-                      <Cell value={row.free} />
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <Cell value={row.basic} />
-                    </td>
-                    <td className="px-4 py-3 text-center bg-orange-50/40">
-                      <Cell value={row.pro} />
-                    </td>
-                  </tr>
-                ))}
+                {rows
+                  .filter((row) => row.group === group)
+                  .map((row) => (
+                    <tr
+                      key={row.feature}
+                      className="border-b border-stone-100 last:border-b-0">
+                      <th
+                        scope="row"
+                        className="px-4 py-3 text-left text-sm font-medium text-stone-800">
+                        {row.feature}
+                      </th>
+                      <td className="px-4 py-3 text-center">
+                        <Cell
+                          value={row.free}
+                          labels={labels}
+                        />
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <Cell
+                          value={row.basic}
+                          labels={labels}
+                        />
+                      </td>
+                      <td className="px-4 py-3 text-center bg-orange-50/40">
+                        <Cell
+                          value={row.pro}
+                          labels={labels}
+                        />
+                      </td>
+                    </tr>
+                  ))}
               </Fragment>
             ))}
           </tbody>

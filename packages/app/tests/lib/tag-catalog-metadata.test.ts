@@ -15,6 +15,10 @@ vi.mock('next-intl/server', () => ({
   }),
 }));
 
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ children, href }: { children: ReactNode; href: string }) => createElement('a', { href }, children),
+}));
+
 vi.mock('next/link', () => ({
   default: ({ children, href }: { children: ReactNode; href: string }) => createElement('a', { href }, children),
 }));
@@ -28,7 +32,7 @@ vi.mock('@/components/Pagination', () => ({
   default: () => createElement('nav', { 'data-testid': 'pagination' }),
 }));
 
-import { buildTagJsonLd, generateTagMetadata, TAG_PAGE_SIZE, TagCatalog } from '@/app/tags/[tag]/tag-catalog';
+import { buildTagJsonLd, generateTagMetadata, TAG_PAGE_SIZE, TagCatalog } from '@/app/[locale]/tags/[tag]/tag-catalog';
 
 describe('generateTagMetadata 空目录与有效目录索引策略（issue #30）', () => {
   beforeEach(() => {

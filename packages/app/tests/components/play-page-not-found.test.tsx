@@ -7,6 +7,17 @@ vi.mock('@/lib/games', () => ({
 
 vi.mock('next-intl/server', () => ({
   getTranslations: vi.fn(async () => (key: string) => key),
+  setRequestLocale: vi.fn(),
+}));
+
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
+    <a
+      href={href}
+      {...props}>
+      {children}
+    </a>
+  ),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -45,11 +56,11 @@ vi.mock('@mui-gamebook/site-common/utils', () => ({
   getPublicSiteUrl: () => 'https://muistory.com',
 }));
 
-import PlayPage, { generateMetadata } from '@/app/play/[slug]/page';
+import PlayPage, { generateMetadata } from '@/app/[locale]/play/[slug]/page';
 import { cachedGetGameBySlug } from '@/lib/games';
 import { notFound, redirect } from 'next/navigation';
 
-const paramsOf = (slug: string) => Promise.resolve({ slug });
+const paramsOf = (slug: string, locale = 'zh') => Promise.resolve({ locale, slug });
 
 describe('PlayPage 缺失处理', () => {
   beforeEach(() => {

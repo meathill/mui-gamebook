@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DialogProvider } from '@/components/Dialog';
-import DashboardPage from '@/app/(my)/my/dashboard/page';
-import GamesPage from '@/app/(my)/my/games/page';
+import DashboardPage from '@/app/(studio)/(my)/my/dashboard/page';
+import GamesPage from '@/app/(studio)/(my)/my/games/page';
 import SubscriptionCard from '@/components/my/SubscriptionCard';
 
 vi.mock('next/navigation', () => ({

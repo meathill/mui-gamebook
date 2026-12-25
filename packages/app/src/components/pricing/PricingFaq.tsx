@@ -1,6 +1,14 @@
-import { PRICING_FAQ } from '@/lib/pricing-content';
+import { getTranslations } from 'next-intl/server';
 
-export default function PricingFaq() {
+const FAQ_INDICES = ['1', '2', '3', '4', '5', '6', '7', '8'] as const;
+
+export default async function PricingFaq() {
+  const t = await getTranslations('pricing.faq');
+  const items = FAQ_INDICES.map((idx) => ({
+    question: t(`q${idx}`),
+    answer: t(`a${idx}`),
+  }));
+
   return (
     <section
       className="max-w-3xl mx-auto px-4 pb-20"
@@ -9,13 +17,13 @@ export default function PricingFaq() {
         <h2
           id="faq-title"
           className="text-2xl sm:text-3xl font-extrabold text-stone-900 mb-2">
-          常见问题
+          {t('title')}
         </h2>
-        <p className="text-stone-600">定价、额度、续订与取消的高频问题。</p>
+        <p className="text-stone-600">{t('subtitle')}</p>
       </div>
 
       <div className="space-y-3">
-        {PRICING_FAQ.map((item) => (
+        {items.map((item) => (
           <details
             key={item.question}
             className="group rounded-2xl border border-stone-200 bg-white px-5 py-4 open:border-orange-300">

@@ -27,6 +27,16 @@ vi.mock('@/components/admin/UserDropdown', () => ({
   ),
 }));
 
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
+    <a
+      href={href}
+      {...props}>
+      {children}
+    </a>
+  ),
+}));
+
 import Header from '@/components/Header';
 
 function renderWithIntl(ui: React.ReactNode) {

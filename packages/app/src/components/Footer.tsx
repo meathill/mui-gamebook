@@ -1,7 +1,7 @@
 'use client';
 
 import { CaretUpIcon, CheckIcon, GlobeIcon } from '@phosphor-icons/react';
-import Link from 'next/link';
+import { useRouter as useNextRouter } from 'next/navigation';
 import { useLocale as useCurrentLocale, useTranslations } from 'next-intl';
 import QQGroupInvite from '@/components/QQGroupInvite';
 import {
@@ -10,13 +10,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useLocale } from '@/i18n/client';
-import type { Locale } from '@/i18n/config';
+import { LOCALE_LABELS, LOCALE_SITE_NAME, locales, type Locale } from '@/i18n/config';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 
-const languages: { code: Locale; label: string }[] = [
-  { code: 'en', label: 'English' },
-  { code: 'zh', label: '中文' },
-];
+const NON_LOCALIZED_PREFIXES = ['/my', '/admin', '/preview'];
+
+function isNonLocalizedPath(pathname: string): boolean {
+  return NON_LOCALIZED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
 
 /** 页脚为低意向链接：关闭预取，避免 _rsc 预取放大 Worker 请求（#20） */
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
@@ -42,7 +43,19 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 export default function Footer() {
   const t = useTranslations('footer');
   const currentLocale = useCurrentLocale() as Locale;
-  const { setLocale } = useLocale();
+  const intlRouter = useRouter();
+  const intlPathname = usePathname();
+  const nextRouter = useNextRouter();
+
+  function handleSelectLocale(next: Locale) {
+    if (next === currentLocale) return;
+    document.cookie = `NEXT_LOCALE=${next};path=/;max-age=31536000`;
+    if (typeof window !== 'undefined' && isNonLocalizedPath(window.location.pathname)) {
+      nextRouter.refresh();
+      return;
+    }
+    intlRouter.replace(intlPathname, { locale: next });
+  }
 
   return (
     <footer className="site-footer bg-white border-t border-gray-200 mt-auto">
@@ -53,7 +66,7 @@ export default function Footer() {
             <Link
               href="/"
               className="text-xl font-bold text-gray-900 tracking-tight">
-              {currentLocale === 'zh' ? '姆伊游戏书' : 'MuiStory'}
+              {LOCALE_SITE_NAME[currentLocale]}
             </Link>
             <p className="mt-3 text-sm text-gray-500 max-w-xs">{t('tagline')}</p>
             {/* QQ 群是国内社区，仅中文界面展示 */}
@@ -145,7 +158,7 @@ export default function Footer() {
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center gap-1.5 rounded px-2 py-1 text-sm text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700">
                   <GlobeIcon size={14} />
-                  <span>{languages.find((l) => l.code === currentLocale)?.label || '🌐'}</span>
+                  <span>{LOCALE_LABELS[currentLocale] || '🌐'}</span>
                   <CaretUpIcon size={14} />
                 </button>
               </DropdownMenuTrigger>
@@ -154,12 +167,12 @@ export default function Footer() {
                 className="min-w-[120px]"
                 sideOffset={5}
                 align="center">
-                {languages.map((lang) => (
+                {locales.map((code) => (
                   <DropdownMenuItem
-                    key={lang.code}
-                    onSelect={() => setLocale(lang.code)}>
-                    {lang.label}
-                    {currentLocale === lang.code && (
+                    key={code}
+                    onSelect={() => handleSelectLocale(code)}>
+                    {LOCALE_LABELS[code]}
+                    {currentLocale === code && (
                       <CheckIcon
                         size={14}
                         className="text-primary"

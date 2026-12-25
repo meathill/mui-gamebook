@@ -154,6 +154,7 @@ export function toPlayableGame(game: Game): PlayableGame {
     backgroundStory: game.backgroundStory,
     cover_image: game.cover_image,
     tags: game.tags,
+    language: game.language,
     display_mode: game.display_mode,
     title_layout: game.title_layout,
     text_box_position: game.text_box_position,

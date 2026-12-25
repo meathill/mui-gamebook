@@ -151,6 +151,12 @@ export interface Scene {
 }
 
 /**
+ * 作品语言
+ */
+export const GAME_LANGUAGES = ['zh', 'en', 'ja'] as const;
+export type GameLanguage = (typeof GAME_LANGUAGES)[number];
+
+/**
  * 游戏展示模式
  */
 export type DisplayMode = 'classic' | 'immersive';
@@ -191,6 +197,7 @@ export interface Game {
   cover_prompt?: string;
   cover_aspect_ratio?: string;
   tags?: string[];
+  language?: GameLanguage;
   published?: boolean;
   created_at?: string;
   updated_at?: string;
@@ -270,6 +277,7 @@ export interface PlayableGame {
   backgroundStory?: string;
   cover_image?: string;
   tags?: string[];
+  language?: GameLanguage;
   display_mode?: DisplayMode;
   title_layout?: TitleLayout;
   text_box_position?: TextBoxPosition;
