@@ -5,6 +5,16 @@ import { describe, expect, it, vi } from 'vitest';
 import TitleScreen from '@/components/game-player/TitleScreen';
 import messages from '../../src/i18n/messages/en.json';
 
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+    <a
+      href={href}
+      {...props}>
+      {children}
+    </a>
+  ),
+}));
+
 vi.mock('@/components/ShareButton', () => ({
   default: ({ title }: { title: string }) => <div data-testid="share-button">{title}</div>,
 }));

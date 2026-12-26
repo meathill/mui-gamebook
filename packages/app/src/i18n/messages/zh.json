@@ -452,6 +452,24 @@
       "readyPrompt": "准备好开始小游戏了吗？",
       "start": "开始游戏",
       "loading": "加载小游戏中..."
+    },
+    "audiobook": {
+      "pageTitle": "{title} - 有声书",
+      "breadcrumb": "有声书",
+      "listenEntry": "听有声书",
+      "chapters": "章节 ({count})",
+      "prevChapter": "上一章",
+      "nextChapter": "下一章",
+      "autoNext": "连播",
+      "speed": "倍速",
+      "progress": "播放进度",
+      "cueUnit": "{total} 句",
+      "narrator": "旁白",
+      "branches": "剧情分支",
+      "noAudioBranch": "暂无音频",
+      "playInteractive": "去互动游玩",
+      "loading": "加载有声书中...",
+      "empty": "该作品暂无有声书音频。"
     }
   },
   "share": {

@@ -6,6 +6,16 @@ import GamePlayer from '@/components/GamePlayer';
 import { DialogProvider } from '@/components/Dialog';
 import messages from '../../src/i18n/messages/en.json';
 
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+    <a
+      href={href}
+      {...props}>
+      {children}
+    </a>
+  ),
+}));
+
 window.scrollTo = vi.fn();
 
 // 有声书探测接口：统一回 404，走"无音频"回退

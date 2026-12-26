@@ -452,6 +452,24 @@
       "readyPrompt": "ミニゲームを始めますか？",
       "start": "ゲーム開始",
       "loading": "ミニゲームを読み込み中..."
+    },
+    "audiobook": {
+      "pageTitle": "{title} - オーディオブック",
+      "breadcrumb": "オーディオブック",
+      "listenEntry": "聴く",
+      "chapters": "章 ({count})",
+      "prevChapter": "前へ",
+      "nextChapter": "次へ",
+      "autoNext": "連続再生",
+      "speed": "速度",
+      "progress": "再生位置",
+      "cueUnit": "{total} 行",
+      "narrator": "ナレーション",
+      "branches": "分岐",
+      "noAudioBranch": "音声なし",
+      "playInteractive": "物語を遊ぶ",
+      "loading": "読み込み中...",
+      "empty": "音声はまだありません。"
     }
   },
   "share": {

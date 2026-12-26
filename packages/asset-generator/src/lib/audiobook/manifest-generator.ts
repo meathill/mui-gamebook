@@ -263,8 +263,16 @@ async function synthesizeChapter(
   const concatenated = concatenateWavFiles(buffers);
   const mp3Buffer = wavToMp3(concatenated);
   const url = await uploadToR2(`audiobook/${gameSlug}/chapters/${sceneId}.mp3`, mp3Buffer, 'audio/mpeg');
+  const chapter: AudiobookChapter = { sceneId, url, durationMs: cursorMs, mimeType: 'audio/mpeg', cues };
 
-  return { sceneId, url, durationMs: cursorMs, mimeType: 'audio/mpeg', cues };
+  // 同步写入统一场景文件（schemaVersion: 3），与在线生成路径共享同一 R2 路径
+  await uploadToR2(
+    `audiobook/${gameSlug}/scenes/${sceneId}.json`,
+    Buffer.from(JSON.stringify({ schemaVersion: 3, ...chapter }), 'utf-8'),
+    'application/json',
+  );
+
+  return chapter;
 }
 
 /**

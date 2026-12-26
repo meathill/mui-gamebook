@@ -1,19 +1,19 @@
 /**
  * 前端驱动的有声书生成/播放共享类型
- * 存储于 R2: audiobook/<gameSlug>/scenes/<sceneId>.json
+ * 统一规范定义于 @mui-gamebook/core/lib/audiobook/types，存储于 R2: audiobook/<gameSlug>/scenes/<sceneId>.json
  */
+export {
+  findCueIndexAtTime,
+  normalizeAudiobookScene,
+  type AudiobookCue,
+  type AudiobookIndex,
+  type AudiobookSceneData,
+} from '@mui-gamebook/core/lib/audiobook/types';
 
-/** 一个场景内按朗读顺序排列的一句语音 clip */
-export interface AudiobookClip {
-  speaker: string;
-  voice: string;
-  text: string;
-  url: string;
-  mimeType: string;
-}
+import type { AudiobookCue, AudiobookSceneData } from '@mui-gamebook/core/lib/audiobook/types';
 
-/** 单个场景的有声书数据 */
-export interface AudiobookSceneFragment {
-  sceneId: string;
-  clips: AudiobookClip[];
-}
+/** 兼容旧引用名：本质为统一 cue */
+export type AudiobookClip = AudiobookCue;
+
+/** 兼容旧引用名：本质为统一场景有声书数据 */
+export type AudiobookSceneFragment = AudiobookSceneData;

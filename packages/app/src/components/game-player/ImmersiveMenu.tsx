@@ -3,7 +3,14 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { TextBoxPosition } from '@roudanio/parser/src/types';
-import { ArrowCounterClockwiseIcon, CaretDownIcon, ChatIcon, HouseIcon } from '@phosphor-icons/react';
+import {
+  ArrowCounterClockwiseIcon,
+  CaretDownIcon,
+  ChatIcon,
+  HouseIcon,
+  PauseIcon,
+  SpeakerHighIcon,
+} from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import ShareButton from '@/components/ShareButton';
 import BgmToggle from './BgmToggle';
@@ -29,6 +36,8 @@ interface ImmersiveMenuProps {
   onRestart: () => void;
   /** 作品有背景音乐时传入，显示音乐开关 */
   bgm?: { enabled: boolean; onToggle: () => void };
+  /** 当前场景有朗读语音/有声书时传入，显示播放/暂停按钮 */
+  voice?: { isPlaying: boolean; isPaused: boolean; onToggle: () => void };
 }
 
 /** 沉浸式播放器左上角的面包屑 + 下拉菜单 */
@@ -43,6 +52,7 @@ export default function ImmersiveMenu({
   onBackToTitle,
   onRestart,
   bgm,
+  voice,
 }: ImmersiveMenuProps) {
   const t = useTranslations('game');
 
@@ -68,6 +78,16 @@ export default function ImmersiveMenu({
             className={`transition-transform ${open ? 'rotate-180' : ''}`}
           />
         </button>
+        {voice && (
+          <button
+            type="button"
+            onClick={voice.onToggle}
+            title={voice.isPlaying ? t('audioPause') : voice.isPaused ? t('audioResume') : t('audioPlay')}
+            aria-label={voice.isPlaying ? t('audioPause') : voice.isPaused ? t('audioResume') : t('audioPlay')}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/85 hover:bg-white/10 hover:text-white transition">
+            {voice.isPlaying ? <PauseIcon size={15} /> : <SpeakerHighIcon size={15} />}
+          </button>
+        )}
         {bgm && (
           <BgmToggle
             variant="immersive"

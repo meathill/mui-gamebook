@@ -25,7 +25,9 @@ import CommentDrawer from './CommentDrawer';
 import EndScreen from './EndScreen';
 import FloatingVariablePanel from './FloatingVariablePanel';
 import { type GamePanel, useGameHashRoute } from './hooks/useGameHashRoute';
+import { useImmersiveAudiobookSync } from './hooks/useImmersiveAudiobookSync';
 import { useImmersiveMode } from './hooks/useImmersiveMode';
+import { useSceneAudiobook } from './hooks/useSceneAudiobook';
 import { useSceneBgm } from './hooks/useSceneBgm';
 import ImmersiveBackground from './ImmersiveBackground';
 import ImmersiveMenu from './ImmersiveMenu';
@@ -105,6 +107,15 @@ export default function GamePlayerImmersive({
   const { bgmEnabled, toggleBgm } = useSceneBgm({ slug, currentScene, isPlaying });
   const hasBgm = useMemo(() => gameHasBgm(game.scenes), [game.scenes]);
 
+  // 有声书 / 场景朗读语音
+  const { audioPlayer, hasAudioThisScene, cues, activeCue, activeCueIndex, seekToCue } = useSceneAudiobook({
+    slug,
+    currentSceneId,
+    currentScene,
+    isPlaying,
+    getSceneAudioUrl: gamePlayer.getSceneAudioUrl,
+  });
+
   // 加载保存的阅读器位置偏好
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -129,11 +140,20 @@ export default function GamePlayerImmersive({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPlaying]);
 
-  // 当前场景的有序文本节点
-  const textNodes = useMemo(() => {
-    if (!currentScene) return [];
-    return currentScene.nodes.filter(isProseNode);
-  }, [currentScene]);
+  const { textNodes, activeMapping, activeParagraphIndex, syncAudioToParagraph } = useImmersiveAudiobookSync({
+    currentScene,
+    runtimeState,
+    isPlaying,
+    cues,
+    activeCue,
+    activeCueIndex,
+    textIndex,
+    choicesRevealed,
+    isAudioPlaying: audioPlayer.isPlaying,
+    setTextIndex,
+    setChoicesRevealed,
+    seekToCue,
+  });
 
   // 当前文字节点对应的背景图：取当前位置之前出现的最近一张图，找不到则回退到 gamePlayer 追踪的场景基线图
   const activeBgUrl = useMemo(() => {
@@ -192,7 +212,9 @@ export default function GamePlayerImmersive({
 
   function handleAdvance() {
     if (textIndex < textNodes.length - 1) {
-      setTextIndex(textIndex + 1);
+      const nextTextIndex = textIndex + 1;
+      setTextIndex(nextTextIndex);
+      syncAudioToParagraph(nextTextIndex);
       return;
     }
     // 读完全部文本：有块级重定向时点按直接路由（DSL v2），否则揭示选项
@@ -220,6 +242,7 @@ export default function GamePlayerImmersive({
       <>
         <TitleScreen
           game={game}
+          slug={slug}
           hasSave={hasSave}
           onStart={() => route.goToView('play')}
           onRestart={handleRestartFromTitle}
@@ -272,6 +295,11 @@ export default function GamePlayerImmersive({
         onBackToTitle={() => route.goToView('intro')}
         onRestart={() => resetToTitle()}
         bgm={hasBgm ? { enabled: bgmEnabled, onToggle: toggleBgm } : undefined}
+        voice={
+          hasAudioThisScene
+            ? { isPlaying: audioPlayer.isPlaying, isPaused: audioPlayer.isPaused, onToggle: audioPlayer.toggle }
+            : undefined
+        }
       />
 
       {route.panel === 'comments' && (
@@ -319,20 +347,30 @@ export default function GamePlayerImmersive({
           onAdvance={handleAdvance}
           hideTextLabel={t('hideText')}
           showTextLabel={t('showText')}
-          tapToContinueLabel={t('tapToContinue')}>
+          tapToContinueLabel={t('tapToContinue')}
+          activeParagraphIndex={activeParagraphIndex}
+          activeSentence={activeParagraphIndex !== null ? (activeCue?.text ?? null) : null}
+          activeOccurrence={activeMapping?.occurrenceInNode ?? 0}>
           {isLastText && choicesRevealed && choices.length > 0 && (
             <div className="space-y-2">
               {choices.map(({ node, index }, choiceOrderIndex) => {
                 if (node.type !== 'choice') return null;
                 if (!evaluateCondition(node.condition, runtimeState)) return null;
+                const isHighlightedChoice = activeMapping?.nodeIndex === index;
                 return (
                   <button
                     key={index}
+                    data-audiobook-active={isHighlightedChoice ? 'true' : undefined}
                     onClick={(e) => {
                       e.stopPropagation();
+                      audioPlayer.stop();
                       handleChoice(node.nextSceneId, node.set, index);
                     }}
-                    className="animate-fade-in block w-full text-left px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 ring-1 ring-white/15 hover:ring-orange-300 text-white transition-all opacity-0"
+                    className={`animate-fade-in block w-full text-left px-4 py-3 rounded-xl transition-all opacity-0 ${
+                      isHighlightedChoice
+                        ? 'bg-amber-400/25 ring-2 ring-amber-300 text-white'
+                        : 'bg-white/10 hover:bg-white/20 ring-1 ring-white/15 hover:ring-orange-300 text-white'
+                    }`}
                     style={{ animationDelay: `${choiceOrderIndex * 120}ms`, animationFillMode: 'forwards' }}>
                     <span className="font-medium text-base">{interpolateVariables(node.text, runtimeState)}</span>
                   </button>

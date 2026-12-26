@@ -13,7 +13,7 @@ import {
 import type { PlayableGame } from '@roudanio/parser/src/types';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDialog } from '@/components/Dialog';
 import {
   AudioControls,
@@ -25,6 +25,7 @@ import {
 } from '@/components/game-player';
 import BgmToggle from '@/components/game-player/BgmToggle';
 import { gameHasBgm } from '@/components/game-player/bgm-controller';
+import { useAutoScrollReader } from '@/components/game-player/hooks/useAutoScrollReader';
 import { type GamePanel, useGameHashRoute } from '@/components/game-player/hooks/useGameHashRoute';
 import { useSceneAudiobook } from '@/components/game-player/hooks/useSceneAudiobook';
 import { useSceneBgm } from '@/components/game-player/hooks/useSceneBgm';
@@ -50,11 +51,7 @@ export default function GamePlayer({
   const isPlaying = route.view === 'play';
   const [minigameCompleted, setMinigameCompleted] = useState(false);
   const [textVisible, setTextVisible] = useState(true);
-  const [hasReadAll, setHasReadAll] = useState(false);
-  const [autoScrolling, setAutoScrolling] = useState(true);
   const [sceneImgError, setSceneImgError] = useState(false);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const autoScrollRef = useRef<number | null>(null);
   const dialog = useDialog();
   const t = useTranslations('game');
 
@@ -87,12 +84,19 @@ export default function GamePlayer({
     setImageLoading,
   } = gamePlayer;
 
-  const { audioPlayer, hasAudioThisScene } = useSceneAudiobook({
+  const { audioPlayer, hasAudioThisScene, cues, activeCue, activeCueIndex } = useSceneAudiobook({
     slug,
     currentSceneId,
     currentScene,
     isPlaying,
     getSceneAudioUrl: gamePlayer.getSceneAudioUrl,
+  });
+
+  const { contentRef, hasReadAll, handleScroll, handleUserInteraction, resetReadProgress } = useAutoScrollReader({
+    currentSceneId,
+    currentImageUrl,
+    isPlaying,
+    activeCueIndex,
   });
 
   // 预加载下一个可能场景的素材（标题页尚未开玩时不预加载，避免抢首屏封面带宽）
@@ -154,8 +158,7 @@ export default function GamePlayer({
     // 切换场景时重置小游戏完成状态和停止音频
     setMinigameCompleted(false);
     setTextVisible(true);
-    setHasReadAll(false);
-    setAutoScrolling(true);
+    resetReadProgress();
     audioPlayer.stop();
   }
 
@@ -163,69 +166,6 @@ export default function GamePlayer({
   function handleMiniGameComplete(updatedVars: Record<string, number | string | boolean>) {
     const triggerScene = applyStateUpdate(updatedVars);
     setMinigameCompleted(!triggerScene);
-  }
-
-  // 处理滚动检测是否读完
-  function handleScroll(e: React.UIEvent<HTMLDivElement>) {
-    const target = e.currentTarget;
-    const isAtBottom = target.scrollHeight - target.scrollTop <= target.clientHeight + 10;
-    if (isAtBottom && !hasReadAll) {
-      setHasReadAll(true);
-    }
-  }
-
-  // Auto-detect when content doesn't need scrolling (all text visible without scroll)
-  useEffect(() => {
-    if (hasReadAll || !currentImageUrl) return;
-    const el = contentRef.current;
-    if (!el) return;
-    // If content fits without scrolling, mark as read
-    if (el.scrollHeight <= el.clientHeight + 10) {
-      setHasReadAll(true);
-    }
-  }, [currentSceneId, hasReadAll, currentImageUrl, isPlaying]);
-
-  // 移动端自动滚动文本
-  useEffect(() => {
-    if (!autoScrolling || hasReadAll || !currentImageUrl) return;
-    const el = contentRef.current;
-    if (!el) return;
-
-    let lastTime = 0;
-    const speed = 40; // px per second
-
-    const step = (time: number) => {
-      if (!lastTime) lastTime = time;
-      const delta = time - lastTime;
-      lastTime = time;
-
-      el.scrollTop += (speed * delta) / 1000;
-
-      // CheckIcon if reached bottom
-      if (el.scrollHeight - el.scrollTop <= el.clientHeight + 10) {
-        setHasReadAll(true);
-        setAutoScrolling(false);
-        return;
-      }
-      autoScrollRef.current = requestAnimationFrame(step);
-    };
-
-    // Delay start to let user see the beginning
-    const timeout = setTimeout(() => {
-      autoScrollRef.current = requestAnimationFrame(step);
-    }, 1000);
-
-    return () => {
-      clearTimeout(timeout);
-      if (autoScrollRef.current) cancelAnimationFrame(autoScrollRef.current);
-    };
-  }, [autoScrolling, hasReadAll, currentImageUrl, currentSceneId, isPlaying]);
-
-  // 用户手动滚动时停止自动滚动
-  function handleUserInteraction() {
-    if (autoScrolling) {
-      setAutoScrolling(false);
-    }
   }
 
   // 场景切换时重置图片错误状态
@@ -243,6 +183,7 @@ export default function GamePlayer({
     return (
       <TitleScreen
         game={game}
+        slug={slug}
         hasSave={hasSave}
         onStart={() => route.goToView('play')}
         onRestart={handleRestartFromTitle}
@@ -366,6 +307,9 @@ export default function GamePlayer({
                 hasReadAll={hasReadAll}
                 hasImage={!!currentImageUrl}
                 audioPlayer={audioPlayer}
+                cues={cues}
+                activeCue={activeCue}
+                activeCueIndex={activeCueIndex}
                 onChoice={handleChoice}
                 onMiniGameComplete={handleMiniGameComplete}
               />

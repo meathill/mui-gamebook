@@ -1,11 +1,21 @@
 import '@testing-library/jest-dom';
-import { afterEach, describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import GamePlayerImmersive from '../../src/components/game-player/GamePlayerImmersive';
 import { DialogProvider } from '@/components/Dialog';
 import type { PlayableGame } from '@roudanio/parser/src/types';
 import messages from '../../src/i18n/messages/en.json';
+
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+    <a
+      href={href}
+      {...props}>
+      {children}
+    </a>
+  ),
+}));
 
 const renderWithProviders = (component: React.ReactElement) => {
   return render(

@@ -4,9 +4,25 @@
  * 从那里重新导出，避免出现两份定义
  */
 import type { Game } from '@roudanio/parser';
-import { NARRATOR_SPEAKER_ID, type RawSegment } from '@mui-gamebook/core/lib/audiobook/types';
+import {
+  NARRATOR_SPEAKER_ID,
+  type AudiobookCue as SharedAudiobookCue,
+  type RawSegment,
+} from '@mui-gamebook/core/lib/audiobook/types';
 
 export { NARRATOR_SPEAKER_ID, type RawSegment };
+
+/**
+ * CLI manifest 里一句话的 cue：相比共享 AudiobookCue，CLI 保证产出精确的
+ * nodeIndex / nodeType / startMs / endMs 字段。
+ */
+export interface AudiobookCue extends SharedAudiobookCue {
+  /** 对应 scene.nodes[nodeIndex]，跳过的节点（非 text/choice、含 {{...}} 等）不会出现在 cue 里 */
+  nodeIndex: number;
+  nodeType: 'text' | 'choice';
+  startMs: number;
+  endMs: number;
+}
 
 /** 分段任务所需的上下文（CLI 专用：直接拿完整 Game，而不是通用角色名单） */
 export interface SegmentationContext {
@@ -32,24 +48,6 @@ export interface GenerateAudiobookOptions {
   dryRun: boolean;
   segmentsOnly: boolean;
   verbose: boolean;
-}
-
-/**
- * manifest 里一句话的 cue：记录这句话在所属章节音频里的精确起止时间，
- * 供前端做视觉/听觉同步（音频播放到这个时间点时高亮/推进对应的文字）
- */
-export interface AudiobookCue {
-  /** 对应 scene.nodes[nodeIndex]，跳过的节点（非 text/choice、含 {{...}} 等）不会出现在 cue 里 */
-  nodeIndex: number;
-  nodeType: 'text' | 'choice';
-  /** choice 节点才有：这句读完后，玩家选这个选项会跳转到的场景 */
-  nextSceneId?: string;
-  speaker: string;
-  voice: string;
-  /** 这句话的原文 */
-  text: string;
-  startMs: number;
-  endMs: number;
 }
 
 /**

@@ -186,20 +186,41 @@ describe('POST /api/cms/games/[id]/audiobook/generate-scene', () => {
     expect(res.status).toBe(500);
   });
 
-  it('纯旁白场景：为文本节点和选项各生成一个 clip，上传到 R2，记录用量，并写入场景 fragment', async () => {
+  it('纯旁白场景：为文本节点和选项各生成一个 cue，上传到 R2，记录用量，并写入统一 schemaVersion 3 fragment', async () => {
     const res = await POST(makeReq({ sceneId: 'start' }), makeParams());
 
     expect(res.status).toBe(200);
     const data = (await res.json()) as {
+      schemaVersion: number;
       sceneId: string;
-      clips: Array<{ speaker: string; voice: string; text: string; url: string }>;
+      cues: Array<{
+        nodeIndex: number;
+        nodeType: string;
+        nextSceneId?: string;
+        speaker: string;
+        voice: string;
+        text: string;
+        url: string;
+      }>;
     };
 
+    expect(data.schemaVersion).toBe(3);
     expect(data.sceneId).toBe('start');
-    expect(data.clips).toHaveLength(2);
-    expect(data.clips[0]).toMatchObject({ speaker: 'narrator', text: '妈妈把点心交给你。' });
-    expect(data.clips[1]).toMatchObject({ speaker: 'narrator', text: '直接去外婆家' });
-    expect(data.clips.every((clip) => clip.url.startsWith('https://cdn.x.com/audiobook/test-game/clips/'))).toBe(true);
+    expect(data.cues).toHaveLength(2);
+    expect(data.cues[0]).toMatchObject({
+      nodeIndex: 0,
+      nodeType: 'text',
+      speaker: 'narrator',
+      text: '妈妈把点心交给你。',
+    });
+    expect(data.cues[1]).toMatchObject({
+      nodeIndex: 1,
+      nodeType: 'choice',
+      nextSceneId: 'end',
+      speaker: 'narrator',
+      text: '直接去外婆家',
+    });
+    expect(data.cues.every((cue) => cue.url.startsWith('https://cdn.x.com/audiobook/test-game/clips/'))).toBe(true);
 
     // 两个 clip 各自上传一次，加上最后场景 fragment 一次
     expect(bucket.put).toHaveBeenCalledTimes(3);
@@ -234,13 +255,13 @@ describe('POST /api/cms/games/[id]/audiobook/generate-scene', () => {
     const res = await POST(makeReq({ sceneId: 'start' }), makeParams());
 
     expect(res.status).toBe(200);
-    const data = (await res.json()) as { clips: Array<{ speaker: string; voice: string }> };
+    const data = (await res.json()) as { cues: Array<{ speaker: string; voice: string }> };
 
-    // 2 句来自文本节点的分段结果 + 1 句选项 = 3 个 clip
-    expect(data.clips).toHaveLength(3);
-    expect(data.clips[0].speaker).toBe('narrator');
-    expect(data.clips[1].speaker).toBe('mom');
-    expect(data.clips[1].voice).not.toBe(data.clips[0].voice);
+    // 2 句来自文本节点的分段结果 + 1 句选项 = 3 个 cue
+    expect(data.cues).toHaveLength(3);
+    expect(data.cues[0].speaker).toBe('narrator');
+    expect(data.cues[1].speaker).toBe('mom');
+    expect(data.cues[1].voice).not.toBe(data.cues[0].voice);
     expect(chatWithTools).toHaveBeenCalledTimes(1);
 
     const usageTypes = (recordAiUsage as ReturnType<typeof vi.fn>).mock.calls.map((call) => call[0].type);

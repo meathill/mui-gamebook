@@ -3,6 +3,16 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import GamePlayer from '../../src/components/GamePlayer';
 
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+    <a
+      href={href}
+      {...props}>
+      {children}
+    </a>
+  ),
+}));
+
 vi.mock('@mui-gamebook/site-common/utils', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@mui-gamebook/site-common/utils')>();
   return {

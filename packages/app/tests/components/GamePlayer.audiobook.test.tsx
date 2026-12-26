@@ -6,6 +6,16 @@ import GamePlayer from '@/components/GamePlayer';
 import { DialogProvider } from '@/components/Dialog';
 import messages from '../../src/i18n/messages/en.json';
 
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+    <a
+      href={href}
+      {...props}>
+      {children}
+    </a>
+  ),
+}));
+
 window.scrollTo = vi.fn();
 
 // 跟 tests/hooks/useAudioPlayer.gamePlayer.test.ts 同款：jsdom 的 HTMLMediaElement
@@ -14,11 +24,14 @@ class FakeAudio {
   paused = true;
   currentTime = 0;
   duration = 100;
+  playbackRate = 1;
   src: string;
   onplay: (() => void) | null = null;
   onpause: (() => void) | null = null;
   onended: (() => void) | null = null;
   onerror: (() => void) | null = null;
+  onloadedmetadata: (() => void) | null = null;
+  ontimeupdate: (() => void) | null = null;
   play = vi.fn(() => {
     this.paused = false;
     return Promise.resolve();
@@ -247,7 +260,7 @@ describe('GamePlayer 有声书播放', () => {
     expect(instances[0].pause).toHaveBeenCalledTimes(1);
   });
 
-  it('场景没有任何音频（既没有有声书也没有旧版 audio_url）时，header 不显示播放控制', async () => {
+  it('场景没有音频（既没有有声书也没有旧版 audio_url）时，header 不显示播放控制', async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 404 } as Response);
 
     renderWithProviders(
@@ -264,5 +277,139 @@ describe('GamePlayer 有声书播放', () => {
     expect(screen.queryByTitle('Play')).not.toBeInTheDocument();
     expect(screen.queryByTitle('Pause')).not.toBeInTheDocument();
     expect(instances).toHaveLength(0);
+  });
+
+  it('整章单 MP3 模式：timeupdate 触发对应句高亮，重播回到开头', async () => {
+    const storyGame: PlayableGame = {
+      ...mockGame,
+      scenes: {
+        start: {
+          id: 'start',
+          nodes: [
+            { type: 'text', content: 'First line. Second line.' },
+            { type: 'choice', text: 'Go', nextSceneId: 'end' },
+          ],
+        },
+        end: { id: 'end', nodes: [{ type: 'text', content: 'End.' }] },
+      },
+    };
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith('/audiobook')) {
+        return {
+          ok: true,
+          json: async () => ({
+            slug: 'test-game-7',
+            hasAudiobook: true,
+            availableSceneIds: ['start'],
+            chapterDurations: { start: 3000 },
+          }),
+        } as Response;
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          schemaVersion: 3,
+          sceneId: 'start',
+          url: 'https://cdn.x.com/start.mp3',
+          mimeType: 'audio/mpeg',
+          durationMs: 3000,
+          cues: [
+            {
+              nodeIndex: 0,
+              nodeType: 'text',
+              speaker: 'narrator',
+              voice: 'mimo_default',
+              text: 'First line.',
+              startMs: 0,
+              endMs: 1200,
+            },
+            {
+              nodeIndex: 0,
+              nodeType: 'text',
+              speaker: 'narrator',
+              voice: 'mimo_default',
+              text: 'Second line.',
+              startMs: 1200,
+              endMs: 2200,
+            },
+            {
+              nodeIndex: 1,
+              nodeType: 'choice',
+              nextSceneId: 'end',
+              speaker: 'narrator',
+              voice: 'mimo_default',
+              text: 'Go',
+              startMs: 2200,
+              endMs: 3000,
+            },
+          ],
+        }),
+      } as Response;
+    });
+
+    const { container } = renderWithProviders(
+      <GamePlayer
+        game={storyGame}
+        slug="test-game-7"
+      />,
+    );
+    fireEvent.click(screen.getByText('Start Adventure'));
+
+    await vi.waitFor(() => expect(instances).toHaveLength(1), { timeout: 2000 });
+    expect(instances[0].src).toBe('https://cdn.x.com/start.mp3');
+    expect(container.querySelector('mark[data-audiobook-active="true"]')?.textContent).toBe('First line.');
+
+    act(() => {
+      instances[0].currentTime = 1.5;
+      instances[0].ontimeupdate?.();
+    });
+    expect(container.querySelector('mark[data-audiobook-active="true"]')?.textContent).toBe('Second line.');
+
+    act(() => {
+      instances[0].currentTime = 2.5;
+      instances[0].ontimeupdate?.();
+    });
+    expect(container.querySelector('button[data-audiobook-active="true"]')).not.toBeNull();
+
+    fireEvent.click(screen.getByTitle('Replay'));
+    expect(container.querySelector('mark[data-audiobook-active="true"]')?.textContent).toBe('First line.');
+  });
+
+  it('逐句多 clip 模式点击重播会回到第一句，而不是只重播当前句', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: () =>
+        Promise.resolve({
+          sceneId: 'start',
+          clips: [
+            {
+              speaker: 'narrator',
+              voice: 'mimo_default',
+              text: '第一句',
+              url: 'https://cdn.x.com/1.wav',
+              mimeType: 'audio/wav',
+            },
+            { speaker: 'mom', voice: '茉莉', text: '第二句', url: 'https://cdn.x.com/2.wav', mimeType: 'audio/wav' },
+          ],
+        }),
+    } as Response);
+
+    renderWithProviders(
+      <GamePlayer
+        game={mockGame}
+        slug="test-game-8"
+      />,
+    );
+    fireEvent.click(screen.getByText('Start Adventure'));
+
+    await vi.waitFor(() => expect(instances).toHaveLength(1), { timeout: 2000 });
+    act(() => instances[0].onended?.());
+    await vi.waitFor(() => expect(instances).toHaveLength(2));
+    expect(instances[1].src).toBe('https://cdn.x.com/2.wav');
+
+    fireEvent.click(screen.getByTitle('Replay'));
+    await vi.waitFor(() => expect(instances).toHaveLength(3));
+    expect(instances[2].src).toBe('https://cdn.x.com/1.wav');
   });
 });

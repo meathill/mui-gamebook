@@ -452,6 +452,24 @@
       "readyPrompt": "Ready to start the mini-game?",
       "start": "Start Game",
       "loading": "Loading mini-game..."
+    },
+    "audiobook": {
+      "pageTitle": "{title} - Audiobook",
+      "breadcrumb": "Audiobook",
+      "listenEntry": "Listen",
+      "chapters": "Chapters ({count})",
+      "prevChapter": "Previous",
+      "nextChapter": "Next",
+      "autoNext": "Auto-next",
+      "speed": "Speed",
+      "progress": "Progress",
+      "cueUnit": "{total} lines",
+      "narrator": "Narrator",
+      "branches": "Branches",
+      "noAudioBranch": "No audio",
+      "playInteractive": "Play story",
+      "loading": "Loading audiobook...",
+      "empty": "No audiobook is available yet."
     }
   },
   "share": {

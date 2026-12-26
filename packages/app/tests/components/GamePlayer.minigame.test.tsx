@@ -6,6 +6,16 @@ import { DialogProvider } from '@/components/Dialog';
 import type { PlayableGame } from '@roudanio/parser/src/types';
 import messages from '../../src/i18n/messages/en.json';
 
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+    <a
+      href={href}
+      {...props}>
+      {children}
+    </a>
+  ),
+}));
+
 // Mock scrollIntoView
 window.scrollTo = vi.fn();
 

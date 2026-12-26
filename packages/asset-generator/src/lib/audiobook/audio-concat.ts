@@ -7,48 +7,9 @@ import { execSync } from 'child_process';
 import { writeFileSync, unlinkSync, readFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
+import { getWavDurationMs } from '@mui-gamebook/core/lib/audiobook/wav-duration';
 
-/**
- * 解析 WAV 文件头，计算精确时长（毫秒）
- * 直接读 RIFF/WAVE 的 fmt / data chunk，不依赖 ffprobe——章节可能有几十句话，
- * 每句都起一个 ffprobe 子进程开销不小，纯 JS 解析文件头更快也更简单。
- */
-export function getWavDurationMs(buffer: Buffer): number {
-  if (buffer.length < 12 || buffer.toString('ascii', 0, 4) !== 'RIFF' || buffer.toString('ascii', 8, 12) !== 'WAVE') {
-    throw new Error('不是合法的 WAV 文件（缺少 RIFF/WAVE 头）');
-  }
-
-  let offset = 12;
-  let sampleRate = 0;
-  let channels = 0;
-  let bitsPerSample = 0;
-  let dataLength = 0;
-
-  while (offset + 8 <= buffer.length) {
-    const chunkId = buffer.toString('ascii', offset, offset + 4);
-    const chunkSize = buffer.readUInt32LE(offset + 4);
-    const chunkDataStart = offset + 8;
-
-    if (chunkId === 'fmt ') {
-      channels = buffer.readUInt16LE(chunkDataStart + 2);
-      sampleRate = buffer.readUInt32LE(chunkDataStart + 4);
-      bitsPerSample = buffer.readUInt16LE(chunkDataStart + 14);
-    } else if (chunkId === 'data') {
-      dataLength = chunkSize;
-    }
-
-    // RIFF chunk 按偶数字节对齐，奇数长度要补一个 padding 字节
-    offset = chunkDataStart + chunkSize + (chunkSize % 2);
-  }
-
-  if (!sampleRate || !channels || !bitsPerSample || !dataLength) {
-    throw new Error('无法解析 WAV 时长：缺少 fmt 或 data chunk');
-  }
-
-  const bytesPerSample = bitsPerSample / 8;
-  const totalSamples = dataLength / (bytesPerSample * channels);
-  return (totalSamples / sampleRate) * 1000;
-}
+export { getWavDurationMs };
 
 /**
  * 把多个 WAV 片段拼接成一个 WAV 文件

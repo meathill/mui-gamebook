@@ -3,6 +3,7 @@ import { hasQuoteLikeCharacters, segmentTextWithProvider } from '@mui-gamebook/c
 import { explodeSegmentsToSentences } from '@mui-gamebook/core/lib/audiobook/sentence-split';
 import { NARRATOR_SPEAKER_ID } from '@mui-gamebook/core/lib/audiobook/types';
 import { resolveVoiceForSpeaker } from '@mui-gamebook/core/lib/audiobook/voice-assignment';
+import { tryGetWavDurationMs } from '@mui-gamebook/core/lib/audiobook/wav-duration';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { parse } from '@roudanio/parser';
 import { eq } from 'drizzle-orm';
@@ -11,7 +12,7 @@ import { NextResponse } from 'next/server';
 import * as schema from '@/db/schema';
 import { createAiProvider, resolveTextProviderType, resolveTtsProviderType } from '@/lib/ai-provider-factory';
 import { recordAiUsage } from '@/lib/ai-usage';
-import type { AudiobookClip } from '@/lib/audiobook-types';
+import type { AudiobookCue, AudiobookSceneData } from '@/lib/audiobook-types';
 import { getSession } from '@/lib/auth-server';
 import { getConfig } from '@/lib/config';
 import { getManagedGame } from '@/lib/game-access';
@@ -144,27 +145,67 @@ export async function POST(req: Request, { params }: Params) {
     return result.segments;
   }
 
-  async function synthesizeClip(speaker: string, voice: string, text: string): Promise<AudiobookClip> {
-    const result = await generateTTS(text, voice);
+  async function synthesizeCue(meta: {
+    nodeIndex: number;
+    nodeType: 'text' | 'choice';
+    nextSceneId?: string;
+    speaker: string;
+    voice: string;
+    text: string;
+  }): Promise<{ cue: AudiobookCue; durationMs?: number }> {
+    const result = await generateTTS(meta.text, meta.voice);
     await recordAiUsage({
       userId,
       type: 'audio_generation',
       model: servedModel(result.model, ttsProviderType === 'mimo' ? 'mimo-v2.5-tts' : `${ttsProviderType}-tts`),
-      usage: { promptTokens: text.length, completionTokens: 0, totalTokens: text.length },
+      usage: { promptTokens: meta.text.length, completionTokens: 0, totalTokens: meta.text.length },
       gameId,
     });
 
+    const durationMs = tryGetWavDurationMs(result.buffer);
     const fileName = `audiobook/${gameSlug}/clips/${sceneId}-${Date.now()}-${Math.random().toString(36).slice(2)}.wav`;
     await assetsBucket.put(fileName, result.buffer, {
       httpMetadata: { contentType: result.mimeType, cacheControl: 'public, max-age=31536000, immutable' },
     });
 
     // R2 key 允许 UTF-8 原文（sceneId 可含中文），公开 URL 需 percent-encode；对纯 ASCII key 恒等
-    return { speaker, voice, text, url: `${publicDomain}/${encodeURI(fileName)}`, mimeType: result.mimeType };
+    const cue: AudiobookCue = {
+      nodeIndex: meta.nodeIndex,
+      nodeType: meta.nodeType,
+      speaker: meta.speaker,
+      voice: meta.voice,
+      text: meta.text,
+      url: `${publicDomain}/${encodeURI(fileName)}`,
+      mimeType: result.mimeType,
+    };
+    if (meta.nextSceneId) cue.nextSceneId = meta.nextSceneId;
+
+    return { cue, durationMs };
   }
 
   try {
-    const clips: AudiobookClip[] = [];
+    const cues: AudiobookCue[] = [];
+    let cursorMs = 0;
+    let hasAllDurations = true;
+
+    async function appendCue(meta: {
+      nodeIndex: number;
+      nodeType: 'text' | 'choice';
+      nextSceneId?: string;
+      speaker: string;
+      voice: string;
+      text: string;
+    }) {
+      const { cue, durationMs } = await synthesizeCue(meta);
+      if (durationMs !== undefined && hasAllDurations) {
+        cue.startMs = cursorMs;
+        cue.endMs = cursorMs + durationMs;
+        cursorMs = cue.endMs;
+      } else {
+        hasAllDurations = false;
+      }
+      cues.push(cue);
+    }
 
     for (let nodeIndex = 0; nodeIndex < scene.nodes.length; nodeIndex++) {
       const node = scene.nodes[nodeIndex];
@@ -175,7 +216,13 @@ export async function POST(req: Request, { params }: Params) {
         const segments = await segmentNodeText(node.content, nodeIndex);
         for (const sentence of explodeSegmentsToSentences(segments)) {
           const voice = resolveVoice(sentence.speaker);
-          clips.push(await synthesizeClip(sentence.speaker, voice, sentence.text));
+          await appendCue({
+            nodeIndex,
+            nodeType: 'text',
+            speaker: sentence.speaker,
+            voice,
+            text: sentence.text,
+          });
         }
         continue;
       }
@@ -186,7 +233,13 @@ export async function POST(req: Request, { params }: Params) {
         // 对话节点自带结构化说话人（DSL v2 `@角色ID: 台词`），直接分段，零 LLM 成本
         for (const sentence of explodeSegmentsToSentences([{ speaker: node.speaker, text: node.content }])) {
           const voice = resolveVoice(sentence.speaker);
-          clips.push(await synthesizeClip(sentence.speaker, voice, sentence.text));
+          await appendCue({
+            nodeIndex,
+            nodeType: 'text',
+            speaker: sentence.speaker,
+            voice,
+            text: sentence.text,
+          });
         }
         continue;
       }
@@ -195,12 +248,27 @@ export async function POST(req: Request, { params }: Params) {
         if (hasDynamicContent(node.text)) continue;
         const voice = resolveVoice(NARRATOR_SPEAKER_ID);
         for (const sentence of explodeSegmentsToSentences([{ speaker: NARRATOR_SPEAKER_ID, text: node.text }])) {
-          clips.push(await synthesizeClip(NARRATOR_SPEAKER_ID, voice, sentence.text));
+          await appendCue({
+            nodeIndex,
+            nodeType: 'choice',
+            nextSceneId: node.nextSceneId,
+            speaker: NARRATOR_SPEAKER_ID,
+            voice,
+            text: sentence.text,
+          });
         }
       }
     }
 
-    const fragment = { sceneId, clips };
+    const fragment: AudiobookSceneData = {
+      schemaVersion: 3,
+      sceneId,
+      cues,
+    };
+    if (hasAllDurations && cues.length > 0) {
+      fragment.durationMs = cursorMs;
+    }
+
     await assetsBucket.put(`audiobook/${gameSlug}/scenes/${sceneId}.json`, JSON.stringify(fragment), {
       httpMetadata: { contentType: 'application/json', cacheControl: 'public, max-age=60' },
     });

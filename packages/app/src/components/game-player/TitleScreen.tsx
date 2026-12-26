@@ -1,14 +1,14 @@
 'use client';
 
 import { formatLongDate } from '@mui-gamebook/site-common/utils';
-import { ClockIcon, QuestionIcon, UserIcon } from '@phosphor-icons/react/dist/ssr';
+import { ClockIcon, HeadphonesIcon, QuestionIcon, UserIcon } from '@phosphor-icons/react/dist/ssr';
 import type { PlayableGame } from '@roudanio/parser/src/types';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import ShareButton from '@/components/ShareButton';
+import { Link } from '@/i18n/navigation';
 import { PLACEHOLDER_COVER, resolveCoverSrc } from '../../../image-loader';
 import RatingSummary from './RatingSummary';
 
@@ -19,6 +19,8 @@ const backgroundMarkdownComponents: Components = {
 
 interface TitleScreenProps {
   game: PlayableGame;
+  /** 作品 slug，传入后会异步探测是否有有声书以露出独立听书页入口 */
+  slug?: string;
   /** 是否有本地存档。SSR 与水合首帧必须为 false，由调用方在读完 localStorage 的 effect 之后才置真 */
   hasSave: boolean;
   /** 开始 / 继续，同一个入口 */
@@ -35,6 +37,7 @@ interface TitleScreenProps {
 
 export default function TitleScreen({
   game,
+  slug,
   hasSave,
   onStart,
   onRestart,
@@ -47,7 +50,29 @@ export default function TitleScreen({
   const shareUrl = typeof window !== 'undefined' ? window.location.origin + window.location.pathname : '';
   const t = useTranslations('game');
   const [imgError, setImgError] = useState(false);
+  const [hasAudiobook, setHasAudiobook] = useState(false);
   const coverSrc = imgError ? PLACEHOLDER_COVER : resolveCoverSrc(game.cover_image);
+
+  useEffect(() => {
+    if (!slug) {
+      setHasAudiobook(false);
+      return;
+    }
+    let cancelled = false;
+    fetch(`/api/games/${encodeURIComponent(slug)}/audiobook`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled) return;
+        const payload = data as { hasAudiobook?: boolean } | null;
+        setHasAudiobook(Boolean(payload?.hasAudiobook));
+      })
+      .catch(() => {
+        // 探测失败仅隐藏听书入口，不影响标题页正常使用
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
 
   if (game.title_layout === 'fullscreen') {
     return (
@@ -124,11 +149,22 @@ export default function TitleScreen({
             </p>
           )}
 
-          <button
-            onClick={onStart}
-            className="px-8 py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-lg font-semibold rounded-full shadow-lg hover:from-orange-600 hover:to-amber-600 hover:shadow-xl transition-all transform hover:-translate-y-0.5">
-            {hasSave ? t('continueAdventure') : t('startAdventure')}
-          </button>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              onClick={onStart}
+              className="px-8 py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-lg font-semibold rounded-full shadow-lg hover:from-orange-600 hover:to-amber-600 hover:shadow-xl transition-all transform hover:-translate-y-0.5">
+              {hasSave ? t('continueAdventure') : t('startAdventure')}
+            </button>
+            {hasAudiobook && slug && (
+              <Link
+                href={`/play/${slug}/listen`}
+                prefetch={false}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/30 bg-white/10 text-white text-base font-medium hover:bg-white/20 backdrop-blur-sm transition-colors">
+                <HeadphonesIcon size={18} />
+                {t('audiobook.listenEntry')}
+              </Link>
+            )}
+          </div>
 
           {/* 存档信息只有客户端才知道，固定高度占位避免它到位后按钮区抖动 */}
           <div className="h-10 mt-3 flex items-center justify-center">
@@ -227,11 +263,22 @@ export default function TitleScreen({
           </p>
         )}
 
-        <button
-          onClick={onStart}
-          className="px-8 py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-lg font-semibold rounded-full shadow-lg hover:from-orange-600 hover:to-amber-600 hover:shadow-xl transition-all transform hover:-translate-y-0.5">
-          {hasSave ? t('continueAdventure') : t('startAdventure')}
-        </button>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            onClick={onStart}
+            className="px-8 py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-lg font-semibold rounded-full shadow-lg hover:from-orange-600 hover:to-amber-600 hover:shadow-xl transition-all transform hover:-translate-y-0.5">
+            {hasSave ? t('continueAdventure') : t('startAdventure')}
+          </button>
+          {hasAudiobook && slug && (
+            <Link
+              href={`/play/${slug}/listen`}
+              prefetch={false}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-orange-200 bg-orange-50 text-orange-700 text-base font-medium hover:bg-orange-100 transition-colors">
+              <HeadphonesIcon size={18} />
+              {t('audiobook.listenEntry')}
+            </Link>
+          )}
+        </div>
 
         {/* 存档信息只有客户端才知道，固定高度占位避免它到位后按钮区抖动 */}
         <div className="h-10 mt-3 flex items-center justify-center">

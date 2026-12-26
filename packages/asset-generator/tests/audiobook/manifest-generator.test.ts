@@ -224,6 +224,16 @@ describe.skipIf(!checkFfmpeg())('generateAudiobook (full run, requires real ffmp
     });
     expectSequentialCues(chapter.cues, chapter.durationMs);
     expect(mockUploadCalls.some((call) => call.fileName === 'audiobook/lrrh-test/chapters/start.mp3')).toBe(true);
+    expect(mockUploadCalls.some((call) => call.fileName === 'audiobook/lrrh-test/scenes/start.json')).toBe(true);
+
+    const sceneUploadCall = mockUploadToR2.mock.calls.find(
+      (call) => call[0] === 'audiobook/lrrh-test/scenes/start.json',
+    );
+    expect(sceneUploadCall).toBeDefined();
+    expect(JSON.parse((sceneUploadCall![1] as Buffer).toString('utf-8'))).toEqual({
+      schemaVersion: 3,
+      ...chapter,
+    });
   });
 
   it('gives choice nodes their own cue (with nextSceneId) without calling segmentText for them', async () => {

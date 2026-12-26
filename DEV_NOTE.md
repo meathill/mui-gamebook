@@ -543,14 +543,17 @@ prompt 之后，**音频缓存不会自动失效**，因为它的 key 里根本�
 前端在这句读完后知道可以跳转到哪。choice 节点不做说话人分段（玩家选项文本不是角色台词），
 直接当一句 narrator 处理。
 
+**统一数据格式与视听同步 / 独立听书页（2026-12，issue #11）**：
+- CLI（`asset-generator`）与编辑器在线生成（`generate-scene`）统一到 `@mui-gamebook/core/lib/audiobook/types.ts` 的 `AudiobookSceneData`（`schemaVersion: 3`，存储路径 `audiobook/<slug>/scenes/<sceneId>.json`），WAV 时长解析抽到纯 JS、零 Node 依赖的 `packages/core/lib/audiobook/wav-duration.ts` 供两侧共用。
+- **整章单文件模式**（CLI 拼接 MP3）：场景对象带 `url`，cue 带 `nodeIndex`/`nodeType`/`nextSceneId`/`startMs`/`endMs`，CLI 在上传 `chapters/<sceneId>.mp3` 与 `manifest.json` 的同时同步写入 `scenes/<sceneId>.json`；
+- **逐句多 clip 模式**（Workers 在线生成）：每条 cue 自带 `url`、`nodeIndex`/`nodeType`/`nextSceneId` 及可解析时的 `startMs`/`endMs`；
+- 公开读接口 `GET /api/games/[slug]/audiobook/[sceneId]` 优先读 `scenes/<sceneId>.json`，缺失时回退读 `manifest.json` 并通过 `normalizeAudiobookScene` 兼容线上历史 `clips[]` 格式（如 `amulet`）；新增整书索引接口 `GET /api/games/[slug]/audiobook`。
+- 经典播放器（`GamePlayer` + `SceneNodes`）与沉浸模式（`GamePlayerImmersive` + `ImmersiveMenu` + `ImmersiveTextBox`）共用升级后的 `useSceneAudiobook`：支持逐句高亮（`audiobook-highlight.tsx`，纯 React 节点切片高亮，支持跨行内 Markdown 标签与旧数据无 `nodeIndex` 顺序回退）、场景级重播（回第 0 句/0ms）、以及沉浸模式随语音推进自动翻段/揭示选项。
+- 独立听书页 `/[locale]/play/[slug]/listen`（ISR 3600s + URL hash `#scene=<sceneId>`）：从 `startSceneId` BFS 排序可听章节，支持目录切换、文稿点击跳句、分支跳转、时间/句序号进度条、倍速、自动连播下一章与 MediaSession；标题页异步探测 `hasAudiobook` 后自动展示入口。
+
 **已知边界（明确不做）**：
 - `{{变量}}`/条件文本节点直接跳过、不预生成语音（动态文本没法预生成）
 - 不做"一键跑全部游戏"的命令，逐本手动跑
-- 只产出 manifest + 章节 mp3；`GamePlayer.tsx`（配合 `AudioControls.tsx`）**已经**消费
-  manifest 做场景内逐句自动顺序播放 + 播放/暂停/重播控件（2026-07 补齐,见下方 issue）,
-  但只是顺序播放整句音频，**manifest 里的逐句 cue 时间点（startMs/endMs）目前没有任何
-  地方读取**——没有"读到这句就高亮对应文字"的视听同步效果,也没有脱离游戏流程的独立
-  有声书收听页。这两点是仍未完成的部分（追踪见对应 issue）
 - 章节级产物（拼接后的 mp3、manifest.json）不做增量缓存，每次运行都重新生成/上传
 
 相关文件：

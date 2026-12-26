@@ -20,12 +20,17 @@ function fakeAudioPlayer(overrides: Partial<UseAudioPlayerReturn> = {}): UseAudi
     isPlaying: false,
     isPaused: false,
     currentUrl: null,
+    currentTimeMs: 0,
+    durationMs: 0,
+    playbackRate: 1,
     play: vi.fn(),
     pause: vi.fn(),
     resume: vi.fn(),
     stop: vi.fn(),
     replay: vi.fn(),
     toggle: vi.fn(),
+    seek: vi.fn(),
+    setPlaybackRate: vi.fn(),
     ...overrides,
   };
 }

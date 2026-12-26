@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import { EyeIcon, EyeSlashIcon } from '@phosphor-icons/react';
 import type { TextBoxPosition } from '@roudanio/parser/src/types';
+import { highlightReactChildren } from './audiobook-highlight';
 import { useTypewriter } from './hooks/useTypewriter';
 
 interface ImmersiveTextBoxProps {
@@ -18,7 +19,26 @@ interface ImmersiveTextBoxProps {
   hideTextLabel: string;
   showTextLabel: string;
   tapToContinueLabel?: string;
+  /** 有声书当前正在朗读的段落下标（0-based，对应 paragraphs） */
+  activeParagraphIndex?: number | null;
+  /** 有声书当前正在朗读的句子文本 */
+  activeSentence?: string | null;
+  /** 该句在对应段落中的出现序号（0-based） */
+  activeOccurrence?: number;
   children?: React.ReactNode;
+}
+
+const IMMERSIVE_MARK_CLASS = 'rounded bg-amber-400/30 px-0.5 text-amber-100 transition-colors';
+
+function createImmersiveHighlightComponents(sentence: string, occurrence: number): Components {
+  return {
+    p: ({ node: _node, children, ...props }) => (
+      <p {...props}>{highlightReactChildren(children, sentence, occurrence, IMMERSIVE_MARK_CLASS)}</p>
+    ),
+    li: ({ node: _node, children, ...props }) => (
+      <li {...props}>{highlightReactChildren(children, sentence, occurrence, IMMERSIVE_MARK_CLASS)}</li>
+    ),
+  };
 }
 
 const positionClasses: Record<TextBoxPosition, string> = {
@@ -36,6 +56,9 @@ export default function ImmersiveTextBox({
   hideTextLabel,
   showTextLabel,
   tapToContinueLabel = 'Tap to continue ▼',
+  activeParagraphIndex = null,
+  activeSentence = null,
+  activeOccurrence = 0,
   children,
 }: ImmersiveTextBoxProps) {
   const currentText = paragraphs[paragraphs.length - 1] || '';
@@ -98,15 +121,28 @@ export default function ImmersiveTextBox({
           data-testid="textbox-scroll"
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="prose prose-invert max-w-none prose-p:my-2 text-lg leading-relaxed">
-            {previousParagraphs.map((p, i) => (
-              <div
-                key={i}
-                className="opacity-70">
-                <ReactMarkdown>{p}</ReactMarkdown>
-              </div>
-            ))}
+            {previousParagraphs.map((p, i) => {
+              const highlight =
+                activeParagraphIndex === i && activeSentence
+                  ? createImmersiveHighlightComponents(activeSentence, activeOccurrence)
+                  : undefined;
+              return (
+                <div
+                  key={i}
+                  className="opacity-70">
+                  <ReactMarkdown components={highlight}>{p}</ReactMarkdown>
+                </div>
+              );
+            })}
             <div>
-              <ReactMarkdown>{displayed || '\u200b'}</ReactMarkdown>
+              <ReactMarkdown
+                components={
+                  activeParagraphIndex === previousParagraphs.length && activeSentence
+                    ? createImmersiveHighlightComponents(activeSentence, activeOccurrence)
+                    : undefined
+                }>
+                {displayed || '\u200b'}
+              </ReactMarkdown>
             </div>
           </div>
           {/* 选项与正文共用同一个滚动区，展开时整体滚到底部 */}
