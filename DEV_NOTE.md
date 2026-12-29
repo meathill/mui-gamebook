@@ -186,7 +186,7 @@
 - **客户端包体保护**：`client-messages.ts` 维持原有 6 个轻量 namespace（`< 25%` 体积约束，三语均通过单测）；`PricingClient` 文案由服务端 `pricing/page.tsx` 通过 props 下发。
 - **作品语言 `Games.language`**：新增 `0019_game_language.sql`（`language TEXT NOT NULL DEFAULT 'zh'` + `games_language_idx`），打通 `@roudanio/parser` 四件套、编辑器 `EditorSettingsTab`（`NativeSelect`）、CMS/Admin/Agent/MCP 全部写入路径。公开目录默认按当前语言稳定置前排序（`CASE WHEN language = ? THEN 0 ELSE 1 END, updated_at DESC`），`/games` 顶部提供独立 ISR 筛选路径 `/games/l/[lang]`（及 `/p/[page]`），跨语言作品在卡片和播放页展示轻提示。
 - **上线顺序**：生产发布前**必须先执行** `pnpm --filter @mui-gamebook/app run db:migrate:remote` 应用 `0019_game_language.sql`，再部署新 Worker 代码。
-- **博客 CMS locale 映射**：`zh → 'zh-CN'`、`en → 'en'`、`ja → 'ja'`。
+- **博客 CMS locale 映射与动态 hreflang（issue #43）**：`zh → 'zh-CN'`、`en → 'en'`、`ja → 'ja'`。与全站壳路由及 `/play/[slug]`（跨语言均 200 并展示语言提示）不同，博客文章按 `(site, slug, locale)` 独立发布在 Payload CMS，未发布语言路由返回 404；因此 `/[locale]/blog/[slug]` 与 `sitemap.ts` 必须通过 CMS 实际已发布语言集合（`getPostAvailableLocales` + `buildLocaleAlternates(..., availableLocales)`）动态生成 `hreflang`、`x-default`（按 `zh → en → 首个可用语言` 回退）与 `openGraph.alternateLocale`，过滤本站未路由的 CMS 语言，严禁硬编码全量三语导致 hreflang 指向 404。
 - **日文字体栈**：`globals.css` 对 `html:lang(ja)` 指定日文优先系统无衬线字体，避免汉字落到中文字体。
 
 **多站点 ISR / 缓存（2026-08-15，issue #15；2026-09-05 issue #20 关闭 cache interception）**

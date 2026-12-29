@@ -50,6 +50,24 @@ export function isSupportedLocale(value: unknown): value is Locale {
   return typeof value === 'string' && (locales as readonly string[]).includes(value);
 }
 
+const CMS_LOCALE_TO_APP_LOCALE: Record<string, Locale> = {
+  'zh-CN': 'zh',
+  zh: 'zh',
+  en: 'en',
+  ja: 'ja',
+};
+
+export function cmsLocaleToLocale(cmsLocale: unknown): Locale | null {
+  if (typeof cmsLocale !== 'string') return null;
+  return CMS_LOCALE_TO_APP_LOCALE[cmsLocale] ?? null;
+}
+
+export function resolveXDefaultLocale(availableLocales: readonly Locale[]): Locale {
+  if (availableLocales.includes(defaultLocale)) return defaultLocale;
+  if (availableLocales.includes('en')) return 'en';
+  return availableLocales[0] ?? defaultLocale;
+}
+
 /** 规范化路径前缀：默认语言 zh 无前缀，其余语言加 /{locale} */
 export function withLocalePrefix(pathname: string, locale: Locale): string {
   const normalized = pathname.startsWith('/') ? pathname : `/${pathname}`;
@@ -58,15 +76,24 @@ export function withLocalePrefix(pathname: string, locale: Locale): string {
   return clean === '/' ? `/${locale}` : `/${locale}${clean}`;
 }
 
-/** 生成 canonical + 全语言 hreflang（zh-CN / en / ja / x-default） */
-export function buildLocaleAlternates(pathname: string, locale: Locale): NonNullable<Metadata['alternates']> {
+/** 生成 canonical + 实际存在语言的 hreflang（含自指与真实存在的 x-default） */
+export function buildLocaleAlternates(
+  pathname: string,
+  locale: Locale,
+  availableLocales: readonly Locale[] = locales,
+): NonNullable<Metadata['alternates']> {
+  const activeSet = new Set<Locale>(availableLocales.length > 0 ? availableLocales : [locale]);
+  activeSet.add(locale);
+  const orderedLocales = locales.filter((item) => activeSet.has(item));
+
+  const languages: Record<string, string> = {};
+  for (const item of orderedLocales) {
+    languages[LOCALE_HTML_LANG[item]] = withLocalePrefix(pathname, item);
+  }
+  languages['x-default'] = withLocalePrefix(pathname, resolveXDefaultLocale(orderedLocales));
+
   return {
     canonical: withLocalePrefix(pathname, locale),
-    languages: {
-      'zh-CN': withLocalePrefix(pathname, 'zh'),
-      en: withLocalePrefix(pathname, 'en'),
-      ja: withLocalePrefix(pathname, 'ja'),
-      'x-default': withLocalePrefix(pathname, defaultLocale),
-    },
+    languages,
   };
 }

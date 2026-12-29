@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import Image from 'next/image';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -10,12 +11,13 @@ import {
   LOCALE_CMS_MAP,
   LOCALE_OG,
   LOCALE_SITE_NAME,
+  locales,
   withLocalePrefix,
   type Locale,
 } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
-import { getPostBySlug, getCategoryLabel, stripLeadingCoverImage } from '@/lib/blog';
+import { getCategoryLabel, getPostAvailableLocales, getPostBySlug, stripLeadingCoverImage } from '@/lib/blog';
 import { formatLongDate, getPublicSiteUrl } from '@mui-gamebook/site-common/utils';
 import type { Metadata } from 'next';
 import JsonLd from '@/components/JsonLd';
@@ -28,6 +30,8 @@ export function generateStaticParams() {
   return [];
 }
 
+const getCachedPostBySlug = cache((slug: string, cmsLocale: string) => getPostBySlug(slug, { locale: cmsLocale }));
+
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
 };
@@ -36,14 +40,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: rawLocale, slug } = await params;
   const locale: Locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
   setRequestLocale(locale);
-  const [post, t] = await Promise.all([
-    getPostBySlug(slug, { locale: LOCALE_CMS_MAP[locale] }),
+  const [post, availableLocales, t] = await Promise.all([
+    getCachedPostBySlug(slug, LOCALE_CMS_MAP[locale]),
+    getPostAvailableLocales(slug),
     getTranslations({ locale, namespace: 'blog' }),
   ]);
   const baseUrl = getPublicSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
   const siteName = LOCALE_SITE_NAME[locale];
 
-  if (!post) return { title: t('notFound') };
+  if (!post) {
+    return {
+      title: t('notFound'),
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const activeLocales = availableLocales.includes(locale) ? availableLocales : [locale, ...availableLocales];
+  const alternateOgLocales = locales
+    .filter((loc) => loc !== locale && activeLocales.includes(loc))
+    .map((loc) => LOCALE_OG[loc]);
 
   const ogImages = post.coverUrl
     ? [
@@ -66,12 +81,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.description,
-    alternates: buildLocaleAlternates(`/blog/${slug}`, locale),
+    alternates: buildLocaleAlternates(`/blog/${slug}`, locale, availableLocales),
     openGraph: {
       title: `${post.title} | ${siteName}`,
       description: post.description,
       type: 'article',
       locale: LOCALE_OG[locale],
+      ...(alternateOgLocales.length > 0 ? { alternateLocale: alternateOgLocales } : {}),
       siteName,
       url: `${baseUrl}${withLocalePrefix(`/blog/${slug}`, locale)}`,
       images: ogImages,
@@ -126,10 +142,7 @@ export default async function BlogPostPage({ params }: Props) {
   const { locale: rawLocale, slug } = await params;
   const locale: Locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
   setRequestLocale(locale);
-  const [post, t] = await Promise.all([
-    getPostBySlug(slug, { locale: LOCALE_CMS_MAP[locale] }),
-    getTranslations('blog'),
-  ]);
+  const [post, t] = await Promise.all([getCachedPostBySlug(slug, LOCALE_CMS_MAP[locale]), getTranslations('blog')]);
 
   if (!post) {
     notFound();

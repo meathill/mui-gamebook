@@ -10,7 +10,7 @@ vi.mock('@/lib/games', () => ({
 }));
 
 vi.mock('@/lib/blog', () => ({
-  getPublishedPosts: () => getPublishedPostsMock(),
+  getPublishedPosts: (...args: unknown[]) => getPublishedPostsMock(...args),
 }));
 
 import sitemap from '@/app/sitemap';
@@ -146,5 +146,48 @@ describe('sitemap / robots URL 规范化', () => {
     expect(zhMessages.footer.open).toBeTruthy();
     expect(enMessages.footer.open).toBeTruthy();
     expect(jaMessages.footer.open).toBeTruthy();
+  });
+
+  it('sitemap 博客条目仅输出 CMS 实际已发布语言的 URL 与 hreflang，并解析 ISO updatedAt（issue #43）', async () => {
+    process.env.NEXT_PUBLIC_SITE_URL = 'https://muistory.com';
+    getPublishedPostsMock.mockImplementation(async (options?: { locale?: string }) => {
+      if (options?.locale === 'zh-CN') {
+        return {
+          docs: [
+            { slug: 'novacatapult-invitation', updatedAt: '2026-11-01T03:59:43.472Z' },
+            { slug: 'bilingual-guide', updatedAt: '2026-10-25T13:45:09.575Z' },
+          ],
+        };
+      }
+      if (options?.locale === 'en') {
+        return {
+          docs: [{ slug: 'bilingual-guide', updatedAt: '2026-10-26T00:00:00.000Z' }],
+        };
+      }
+      return { docs: [] };
+    });
+
+    const entries = await sitemap();
+
+    const zhOnly = entries.find((entry) => entry.url === 'https://muistory.com/blog/novacatapult-invitation');
+    expect(zhOnly).toBeDefined();
+    expect(zhOnly?.lastModified).toEqual(new Date('2026-11-01T03:59:43.472Z'));
+    expect(zhOnly?.alternates?.languages).toEqual({
+      'zh-CN': 'https://muistory.com/blog/novacatapult-invitation',
+      'x-default': 'https://muistory.com/blog/novacatapult-invitation',
+    });
+    expect(entries.some((entry) => entry.url === 'https://muistory.com/en/blog/novacatapult-invitation')).toBe(false);
+    expect(entries.some((entry) => entry.url === 'https://muistory.com/ja/blog/novacatapult-invitation')).toBe(false);
+
+    const biZh = entries.find((entry) => entry.url === 'https://muistory.com/blog/bilingual-guide');
+    const biEn = entries.find((entry) => entry.url === 'https://muistory.com/en/blog/bilingual-guide');
+    const biJa = entries.find((entry) => entry.url === 'https://muistory.com/ja/blog/bilingual-guide');
+    expect(biJa).toBeUndefined();
+    expect(biZh?.alternates?.languages).toEqual({
+      'zh-CN': 'https://muistory.com/blog/bilingual-guide',
+      en: 'https://muistory.com/en/blog/bilingual-guide',
+      'x-default': 'https://muistory.com/blog/bilingual-guide',
+    });
+    expect(biEn?.alternates?.languages).toEqual(biZh?.alternates?.languages);
   });
 });

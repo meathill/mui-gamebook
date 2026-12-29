@@ -1,17 +1,29 @@
 import type { MetadataRoute } from 'next';
 import { getPublicSiteUrl } from '@mui-gamebook/site-common/utils';
-import { LOCALE_CMS_MAP, locales, withLocalePrefix } from '@/i18n/config';
+import {
+  defaultLocale,
+  LOCALE_CMS_MAP,
+  LOCALE_HTML_LANG,
+  locales,
+  resolveXDefaultLocale,
+  withLocalePrefix,
+  type Locale,
+} from '@/i18n/config';
 import { getPublishedGames, getAllTags } from '@/lib/games';
-import { getPublishedPosts } from '@/lib/blog';
+import { getPublishedPosts, type BlogPost } from '@/lib/blog';
 
 // Next 要求 segment 配置是字面量，不能从模块导入
 export const revalidate = 3600;
 
 /**
- * 时间戳可能是秒或毫秒；缺失或脏值时返回 undefined，
+ * 时间戳可能是秒、毫秒或 CMS 的 ISO 8601 字符串；缺失或脏值时返回 undefined，
  * 避免 new Date(NaN) 产生 Invalid Date 导致整个 sitemap 序列化 500。
  */
 function toLastModified(timestamp: unknown): Date | undefined {
+  if (typeof timestamp === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(timestamp)) {
+    const parsed = Date.parse(timestamp);
+    return Number.isFinite(parsed) && parsed > 0 ? new Date(parsed) : undefined;
+  }
   const value = Number(timestamp);
   if (!Number.isFinite(value) || value <= 0) {
     return undefined;
@@ -19,21 +31,21 @@ function toLastModified(timestamp: unknown): Date | undefined {
   return value < 1e12 ? new Date(value * 1000) : new Date(value);
 }
 
-function buildUrl(baseUrl: string, pathname: string, locale: (typeof locales)[number]): string {
+function buildUrl(baseUrl: string, pathname: string, locale: Locale): string {
   const prefixed = withLocalePrefix(pathname, locale);
   if (prefixed === '/') return baseUrl;
   return `${baseUrl}${prefixed}`;
 }
 
-function buildAlternates(baseUrl: string, pathname: string) {
-  return {
-    languages: {
-      'zh-CN': buildUrl(baseUrl, pathname, 'zh'),
-      en: buildUrl(baseUrl, pathname, 'en'),
-      ja: buildUrl(baseUrl, pathname, 'ja'),
-      'x-default': buildUrl(baseUrl, pathname, 'zh'),
-    },
-  };
+function buildAlternates(baseUrl: string, pathname: string, availableLocales: readonly Locale[] = locales) {
+  const orderedLocales = locales.filter((item) => availableLocales.includes(item));
+  const activeLocales = orderedLocales.length > 0 ? orderedLocales : [defaultLocale];
+  const languages: Record<string, string> = {};
+  for (const locale of activeLocales) {
+    languages[LOCALE_HTML_LANG[locale]] = buildUrl(baseUrl, pathname, locale);
+  }
+  languages['x-default'] = buildUrl(baseUrl, pathname, resolveXDefaultLocale(activeLocales));
+  return { languages };
 }
 
 function expandLocalizedEntries(
@@ -122,22 +134,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
 
-  const blogPages: MetadataRoute.Sitemap = [];
+  const rawBlogItems: Array<{ locale: Locale; post: BlogPost }> = [];
+  const blogLocalesBySlug = new Map<string, Locale[]>();
   for (const locale of locales) {
     try {
       const data = await getPublishedPosts({ limit: 100, locale: LOCALE_CMS_MAP[locale] });
       for (const post of data.docs) {
-        blogPages.push({
-          url: buildUrl(baseUrl, `/blog/${post.slug}`, locale),
-          lastModified: toLastModified(post.updatedAt),
-          changeFrequency: 'monthly' as const,
-          priority: 0.6,
-        });
+        if (!post.slug) continue;
+        rawBlogItems.push({ locale, post });
+        const existing = blogLocalesBySlug.get(post.slug) ?? [];
+        if (!existing.includes(locale)) {
+          existing.push(locale);
+          blogLocalesBySlug.set(post.slug, existing);
+        }
       }
     } catch (e) {
       console.error(`sitemap: getPublishedPosts (${locale}) failed`, e);
     }
   }
+
+  const blogPages: MetadataRoute.Sitemap = rawBlogItems.map(({ locale, post }) => {
+    const lastModified = toLastModified(post.updatedAt);
+    const availableLocales = blogLocalesBySlug.get(post.slug) ?? [locale];
+    return {
+      url: buildUrl(baseUrl, `/blog/${post.slug}`, locale),
+      ...(lastModified ? { lastModified } : {}),
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+      alternates: buildAlternates(baseUrl, `/blog/${post.slug}`, availableLocales),
+    };
+  });
 
   return [...staticPages, ...gamePages, ...tagPages, ...blogPages];
 }

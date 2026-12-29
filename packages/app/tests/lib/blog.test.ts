@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getCategoryLabel, getPostBySlug, getPublishedPosts, stripLeadingCoverImage } from '@/lib/blog';
+import {
+  getCategoryLabel,
+  getPostAvailableLocales,
+  getPostBySlug,
+  getPublishedPosts,
+  stripLeadingCoverImage,
+} from '@/lib/blog';
 
 const mockGetCloudflareContext = vi.fn();
 vi.mock('@opennextjs/cloudflare', () => ({
@@ -201,5 +207,38 @@ describe('blog client library (CMS articles)', () => {
     const calledUrl = String(fetchMock.mock.calls[0][0]);
     expect(calledUrl).toContain('where%5Blocale%5D%5Bequals%5D=ja');
     expect(calledUrl).toContain(encodeURIComponent('アップデート'));
+  });
+
+  it('getPostAvailableLocales 查询同 slug 已发布语言版本并过滤非本站支持语言（issue #43）', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        docs: [
+          { id: 1, locale: 'ja' },
+          { id: 2, locale: 'fr' },
+          { id: 3, locale: 'zh-CN' },
+          { id: 4, locale: 'zh-CN' },
+          { id: 5, locale: 'de' },
+        ],
+      }),
+    });
+    globalThis.fetch = fetchMock;
+
+    const available = await getPostAvailableLocales('multi-post');
+    const calledUrl = String(fetchMock.mock.calls[0][0]);
+    expect(calledUrl).toContain('/api/articles');
+    expect(calledUrl).toContain('where%5Bstatus%5D%5Bequals%5D=published');
+    expect(calledUrl).toContain('where%5Bsite%5D%5Bequals%5D=gamebook');
+    expect(calledUrl).toContain('where%5Bslug%5D%5Bequals%5D=multi-post');
+    expect(calledUrl).toContain('select%5Blocale%5D=true');
+    expect(available).toEqual(['zh', 'ja']);
+  });
+
+  it('getPostAvailableLocales 在请求失败或异常时返回空数组，不抛错', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 502 });
+    expect(await getPostAvailableLocales('err-post')).toEqual([]);
+
+    globalThis.fetch = vi.fn().mockRejectedValue(new Error('timeout'));
+    expect(await getPostAvailableLocales('err-post')).toEqual([]);
   });
 });

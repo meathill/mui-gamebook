@@ -7,6 +7,7 @@
  */
 
 import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { cmsLocaleToLocale, locales, type Locale } from '@/i18n/config';
 
 export interface BlogPost {
   id: string;
@@ -292,6 +293,42 @@ export async function getPostBySlug(
   } catch (err) {
     console.warn(`[blog] 根据 slug 获取文章异常 (${slug}): ${err}`);
     return null;
+  }
+}
+
+export async function getPostAvailableLocales(slug: string, options?: { site?: string }): Promise<Locale[]> {
+  const { site = DEFAULT_SITE } = options || {};
+  const cmsUrl = getCmsUrl();
+
+  try {
+    const params = new URLSearchParams({
+      depth: '0',
+      limit: '20',
+      'where[status][equals]': 'published',
+      'where[site][equals]': site,
+      'where[slug][equals]': slug,
+      'select[locale]': 'true',
+    });
+
+    const res = await fetchCmsEndpoint(`/api/articles?${params.toString()}`);
+    if (!res.ok) {
+      console.warn(`[blog] 获取文章可用语言失败 (${slug}, ${cmsUrl})，HTTP ${res.status}`);
+      return [];
+    }
+
+    const data = (await res.json()) as { docs?: Array<{ locale?: string }> };
+    const rawDocs = Array.isArray(data.docs) ? data.docs : [];
+    const found = new Set<Locale>();
+    for (const doc of rawDocs) {
+      const mapped = cmsLocaleToLocale(doc.locale);
+      if (mapped) {
+        found.add(mapped);
+      }
+    }
+    return locales.filter((loc) => found.has(loc));
+  } catch (err) {
+    console.warn(`[blog] 获取文章可用语言异常 (${slug}): ${err}`);
+    return [];
   }
 }
 
