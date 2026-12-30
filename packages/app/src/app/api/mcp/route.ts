@@ -160,7 +160,8 @@ async function handleToolsCall(
       });
       const wasPublic = Boolean(game.published && !game.shadowBanned);
       const isPublic = Boolean(revalidate.data.published && !game.shadowBanned);
-      revalidatePublicCatalog({
+      await revalidatePublicCatalog({
+        ownerId: wasPublic || isPublic ? game.ownerId : undefined,
         slug: game.slug,
         tags: revalidate.data.tags,
         previousTags: game.tags,
@@ -206,7 +207,8 @@ async function handleToolsCall(
   await db.update(schema.gameContent).set({ content: nextDsl }).where(eq(schema.gameContent.gameId, gameId));
   const wasPublic = Boolean(game.published && !game.shadowBanned);
   const isPublic = Boolean(published && !game.shadowBanned);
-  revalidatePublicCatalog({
+  await revalidatePublicCatalog({
+    ownerId: wasPublic || isPublic ? game.ownerId : undefined,
     slug: game.slug,
     tags,
     previousTags: game.tags,

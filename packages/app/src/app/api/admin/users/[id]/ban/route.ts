@@ -77,7 +77,8 @@ export async function PATCH(request: Request, { params }: Props) {
           .returning({ slug: schema.games.slug, tags: schema.games.tags });
         if (bannedGames.length > 0) {
           // 批量下架后整体失效公开目录缓存并推送受影响 URL
-          revalidatePublicCatalog({
+          await revalidatePublicCatalog({
+            ownerId: id,
             extraSlugs: bannedGames.map((game) => game.slug),
             extraTags: bannedGames.map((game) => game.tags),
             notifyIndexNow: true,

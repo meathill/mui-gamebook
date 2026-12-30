@@ -216,6 +216,7 @@ describe('Admin Games API', () => {
       expect(data.published).toBe(false);
       expect(setMock).toHaveBeenCalledWith(expect.objectContaining({ published: false }));
       expect(revalidatePublicCatalog).toHaveBeenCalledWith({
+        ownerId: 'user-1',
         slug: 'test-game',
         tags: undefined,
         notifyIndexNow: true,
@@ -255,6 +256,7 @@ describe('Admin Games API', () => {
       expect(res.status).toBe(200);
       expect(deleteWhere).toHaveBeenCalled();
       expect(revalidatePublicCatalog).toHaveBeenCalledWith({
+        ownerId: 'user-1',
         slug: 'test-game',
         tags: undefined,
         notifyIndexNow: true,

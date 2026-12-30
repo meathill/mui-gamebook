@@ -136,6 +136,7 @@ export async function writeGameContent(
     id: number;
     slug: string;
     tags?: string | null;
+    ownerId?: string | null;
     mediaAssistanceEnabled?: boolean;
     published: boolean | number | null;
     shadowBanned?: boolean | number | null;
@@ -160,7 +161,8 @@ export async function writeGameContent(
       });
       const wasPublic = Boolean(game.published && !game.shadowBanned);
       const isPublic = Boolean(revalidate.data.published && !game.shadowBanned);
-      revalidatePublicCatalog({
+      await revalidatePublicCatalog({
+        ownerId: wasPublic || isPublic ? game.ownerId : undefined,
         slug: game.slug,
         tags: revalidate.data.tags,
         previousTags: game.tags,
@@ -202,7 +204,8 @@ export async function writeGameContent(
   await db.update(schema.gameContent).set({ content: nextDsl }).where(eq(schema.gameContent.gameId, game.id));
   const wasPublic = Boolean(game.published && !game.shadowBanned);
   const isPublic = Boolean(published && !game.shadowBanned);
-  revalidatePublicCatalog({
+  await revalidatePublicCatalog({
+    ownerId: wasPublic || isPublic ? game.ownerId : undefined,
     slug: game.slug,
     tags,
     previousTags: game.tags,

@@ -161,3 +161,15 @@ describe('revalidatePublicCatalog', () => {
     expect(submitIndexNowMock).not.toHaveBeenCalled();
   });
 });
+
+it('下架一部作品后，三语作者主页和其余公开作品的名片一起失效', async () => {
+  const all = vi.fn().mockResolvedValue({ results: [{ code: 'abc123', slug: 'second', id: 2 }] });
+  const bind = vi.fn(() => ({ all }));
+  getCloudflareContextMock.mockReturnValue({ env: { DB: { prepare: () => ({ bind }) } } });
+  await revalidatePublicCatalog({ ownerId: 'owner', slug: 'first' });
+  expect(bind).toHaveBeenCalledWith('owner');
+  for (const prefix of ['', '/en', '/ja']) {
+    for (const route of ['/authors/abc123', '/play/first', '/play/second'])
+      expect(revalidatePath).toHaveBeenCalledWith(prefix + route);
+  }
+});

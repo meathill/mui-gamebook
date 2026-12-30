@@ -1,3 +1,4 @@
+import { publicWorks } from './authors';
 import { revalidatePath } from 'next/cache';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import {
@@ -12,6 +13,7 @@ export const PUBLISHED_GAME_CACHE_CONTROL = 'public, max-age=3600, s-maxage=3600
 export const PRIVATE_GAME_CACHE_CONTROL = 'private, no-store';
 
 export type RevalidatePublicCatalogOptions = {
+  ownerId?: string | null;
   slug?: string | null;
   previousSlug?: string | null;
   extraSlugs?: string[];
@@ -90,7 +92,8 @@ import { locales, withLocalePrefix } from '@/i18n/config';
  * 作品发布 / 下架 / 删除后，清掉三语目录、sitemap 和该作播放页的 ISR 缓存，
  * 并延迟 purge Workers Cache 边缘 HTML（issue #22），按需异步推送 IndexNow（issue #42）。
  */
-export function revalidatePublicCatalog(options?: RevalidatePublicCatalogOptions) {
+export async function revalidatePublicCatalog(options?: RevalidatePublicCatalogOptions) {
+  if (options?.ownerId) await revalidateAuthor(options.ownerId);
   const slugs = collectUniqueStrings([options?.slug, options?.previousSlug, ...(options?.extraSlugs ?? [])]);
   const tags = collectUniqueStrings([
     ...parseTagList(options?.tags),
@@ -120,4 +123,24 @@ export function revalidatePublicCatalog(options?: RevalidatePublicCatalogOptions
     tags,
     notifyIndexNow: Boolean(options?.notifyIndexNow),
   });
+}
+
+// 用 LEFT JOIN 保留下架最后一部作品后的主页路径。名片包含作品总数，因此其余作品也要刷新。
+export async function revalidateAuthor(ownerId: string, purgeEdge = false) {
+  const { env } = getCloudflareContext();
+  const { results } = await env.DB.prepare(`SELECT a.code,g.slug,g.id FROM AuthorProfiles a
+    LEFT JOIN Games g ON g.owner_id=a.user_id AND ${publicWorks('g')}
+    WHERE a.user_id=?`)
+    .bind(ownerId)
+    .all<{ code: string; slug: string | null; id: number | null }>();
+  if (!results.length) return;
+  for (const locale of locales) {
+    revalidatePath(withLocalePrefix(`/authors/${results[0].code}`, locale));
+    for (const game of results) {
+      if (game.slug) revalidatePath(withLocalePrefix(`/play/${game.slug}`, locale));
+      if (game.id !== null && String(game.id) !== game.slug)
+        revalidatePath(withLocalePrefix(`/play/${game.id}`, locale));
+    }
+  }
+  if (purgeEdge) schedulePostRevalidateTasks({ slugs: [], tags: [], notifyIndexNow: false });
 }

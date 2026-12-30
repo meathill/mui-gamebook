@@ -120,7 +120,8 @@ export async function PUT(req: Request, { params }: Props) {
       });
       const wasPublic = Boolean(currentGame.published && !currentGame.shadowBanned);
       const isPublic = Boolean(parseResult.data.published && !currentGame.shadowBanned);
-      revalidatePublicCatalog({
+      await revalidatePublicCatalog({
+        ownerId: wasPublic || isPublic ? currentGame.ownerId : undefined,
         slug: finalSlug,
         previousSlug: currentGame.slug !== finalSlug ? currentGame.slug : undefined,
         tags,
@@ -182,7 +183,8 @@ export async function PUT(req: Request, { params }: Props) {
 
   const wasPublic = Boolean(currentGame.published && !currentGame.shadowBanned);
   const isPublic = Boolean(published && !currentGame.shadowBanned);
-  revalidatePublicCatalog({
+  await revalidatePublicCatalog({
+    ownerId: wasPublic || isPublic ? currentGame.ownerId : undefined,
     slug: finalSlug,
     previousSlug: currentGame.slug !== finalSlug ? currentGame.slug : undefined,
     tags,
@@ -206,7 +208,8 @@ export async function DELETE(req: Request, { params }: Props) {
   if (!game) return NextResponse.json({ error: 'Game not found or unauthorized' }, { status: 404 });
 
   await db.delete(schema.games).where(eq(schema.games.id, id));
-  revalidatePublicCatalog({
+  await revalidatePublicCatalog({
+    ownerId: game.ownerId,
     slug: game.slug,
     tags: game.tags,
     notifyIndexNow: Boolean(game.published && !game.shadowBanned),

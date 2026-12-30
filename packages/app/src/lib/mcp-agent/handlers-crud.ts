@@ -165,7 +165,8 @@ export async function handleUpdateGameMeta(
     (typeof args.title === 'string' || typeof args.description === 'string' || typeof args.coverImage === 'string');
 
   if (typeof args.published === 'boolean' || tags || nextSlug !== game.slug || hasPublicDisplayChange) {
-    revalidatePublicCatalog({
+    await revalidatePublicCatalog({
+      ownerId: wasPublic || isPublic ? game.ownerId : undefined,
       slug: nextSlug,
       previousSlug: nextSlug !== game.slug ? game.slug : undefined,
       tags: tags ?? game.tags,
@@ -201,7 +202,8 @@ export async function handleDeleteGame(
   if (args.confirm !== true) return fail('删除需 confirm: true');
   await db.delete(schema.gameContent).where(eq(schema.gameContent.gameId, gameId));
   await db.delete(schema.games).where(eq(schema.games.id, gameId));
-  revalidatePublicCatalog({
+  await revalidatePublicCatalog({
+    ownerId: game.ownerId,
     slug: game.slug,
     tags: game.tags,
     notifyIndexNow: Boolean(game.published && !game.shadowBanned),

@@ -118,7 +118,8 @@ export async function PUT(req: Request, { params }: Props) {
   await db.update(schema.gameContent).set({ content }).where(eq(schema.gameContent.gameId, game.id));
   const wasPublic = Boolean(game.published && !game.shadowBanned);
   const isPublic = Boolean(published && !game.shadowBanned);
-  revalidatePublicCatalog({
+  await revalidatePublicCatalog({
+    ownerId: wasPublic || isPublic ? game.ownerId : undefined,
     slug,
     tags,
     previousTags: game.tags,
@@ -166,7 +167,8 @@ export async function PATCH(req: Request, { params }: Props) {
   const nextPublished = updates.published ?? game.published;
   const nextShadowBanned = updates.shadowBanned ?? game.shadowBanned;
   const isPublic = Boolean(nextPublished && !nextShadowBanned);
-  revalidatePublicCatalog({
+  await revalidatePublicCatalog({
+    ownerId: wasPublic || isPublic ? game.ownerId : undefined,
     slug,
     tags: game.tags,
     notifyIndexNow: wasPublic || isPublic,
@@ -195,7 +197,8 @@ export async function DELETE(req: Request, { params }: Props) {
   }
 
   await db.delete(schema.games).where(eq(schema.games.id, game.id));
-  revalidatePublicCatalog({
+  await revalidatePublicCatalog({
+    ownerId: game.ownerId,
     slug,
     tags: game.tags,
     notifyIndexNow: Boolean(game.published && !game.shadowBanned),
