@@ -400,6 +400,14 @@
     "startGame": "ゲーム開始",
     "generating": "生成中...",
     "relatedGames": "おすすめ作品",
+    "author": {
+      "anonymous": "匿名の作者",
+      "profile": "作者プロフィール",
+      "allWorks": "全{count}作品を見る",
+      "works": "公開作品",
+      "title": "{name}の作品",
+      "about": "作者について"
+    },
     "byAuthor": "作者：{name}",
     "updatedAt": "更新日：{date}",
     "howToPlay": "遊び方を見る",

@@ -400,6 +400,14 @@
     "startGame": "Start Game",
     "generating": "Generating...",
     "relatedGames": "More Games",
+    "author": {
+      "anonymous": "Anonymous",
+      "profile": "Author profile",
+      "allWorks": "{count, plural, one {View # game} other {View all # games}}",
+      "works": "Published games",
+      "title": "Games by {name}",
+      "about": "About the author"
+    },
     "byAuthor": "By {name}",
     "updatedAt": "Updated {date}",
     "howToPlay": "How do interactive novels work?",

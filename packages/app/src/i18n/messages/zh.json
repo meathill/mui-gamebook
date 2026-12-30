@@ -400,6 +400,14 @@
     "startGame": "开始游戏",
     "generating": "生成中...",
     "relatedGames": "更多推荐",
+    "author": {
+      "anonymous": "匿名作者",
+      "profile": "作者主页",
+      "allWorks": "全部 {count} 部作品",
+      "works": "作品集",
+      "title": "{name} 的作品",
+      "about": "关于作者"
+    },
     "byAuthor": "作者：{name}",
     "updatedAt": "更新于 {date}",
     "howToPlay": "互动小说怎么玩？",
