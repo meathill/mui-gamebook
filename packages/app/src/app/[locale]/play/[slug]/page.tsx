@@ -1,12 +1,12 @@
 import { formatLongDate, getPublicSiteUrl } from '@mui-gamebook/site-common/utils';
 import { ClockIcon, GlobeIcon, QuestionIcon, UserIcon } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
-import CommentDialog from '@/components/game-player/CommentDialog';
 import GamePlayer from '@/components/GamePlayer';
 import { GamePlayerImmersive } from '@/components/game-player';
+import CommentDialog from '@/components/game-player/CommentDialog';
 import RatingSummary from '@/components/game-player/RatingSummary';
 import JsonLd from '@/components/JsonLd';
 import PlayWebMcpTools from '@/components/PlayWebMcpTools';
@@ -16,8 +16,8 @@ import {
   LOCALE_BCP47,
   LOCALE_OG,
   LOCALE_SITE_NAME,
-  withLocalePrefix,
   type Locale,
+  withLocalePrefix,
 } from '@/i18n/config';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
@@ -184,7 +184,7 @@ export default async function PlayPage({ params }: Props) {
   if (game.display_mode === 'immersive') {
     const isFullscreenTitle = game.title_layout === 'fullscreen';
     return (
-      <div className={isFullscreenTitle ? 'flex flex-col grow' : 'min-h-screen bg-neutral-100 sm:py-12'}>
+      <div className={isFullscreenTitle ? 'flex flex-col grow' : 'min-h-screen bg-neutral-100 sm:pt-6 sm:pb-12'}>
         <JsonLd data={breadcrumbLd} />
         <JsonLd data={gameLd} />
         <PlayWebMcpTools
@@ -244,7 +244,7 @@ export default async function PlayPage({ params }: Props) {
   const isFullscreenTitle = game.title_layout === 'fullscreen';
 
   return (
-    <main className={isFullscreenTitle ? 'flex flex-col grow' : 'min-h-screen bg-neutral-100 sm:py-12'}>
+    <main className={isFullscreenTitle ? 'flex flex-col grow' : 'min-h-screen bg-neutral-100 sm:pt-6 sm:pb-12'}>
       <JsonLd data={breadcrumbLd} />
       <JsonLd data={gameLd} />
 

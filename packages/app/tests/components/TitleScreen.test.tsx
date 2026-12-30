@@ -2,8 +2,10 @@ import type { PlayableGame } from '@roudanio/parser/src/types';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
-import TitleScreen from '@/components/game-player/TitleScreen';
+import TitleScreen, { getIntroCollapseMode } from '@/components/game-player/TitleScreen';
 import messages from '../../src/i18n/messages/en.json';
+import jaMessages from '../../src/i18n/messages/ja.json';
+import zhMessages from '../../src/i18n/messages/zh.json';
 
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
@@ -256,5 +258,116 @@ describe('TitleScreen', () => {
     );
 
     expect(screen.queryByText(/作者/)).not.toBeInTheDocument();
+  });
+
+  it('无存档首访显示三语免登录互动提示，有存档切换为重新开始按钮', () => {
+    const { rerender } = renderWithProviders(
+      <TitleScreen
+        game={baseGame}
+        hasSave={false}
+        onStart={vi.fn()}
+        onRestart={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('No sign-in needed · Your choices shape the story')).toBeInTheDocument();
+
+    rerender(
+      <NextIntlClientProvider
+        messages={zhMessages}
+        locale="zh">
+        <TitleScreen
+          game={baseGame}
+          hasSave={false}
+          onStart={vi.fn()}
+          onRestart={vi.fn()}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('免登录，点击即可体验多分支剧情')).toBeInTheDocument();
+
+    rerender(
+      <NextIntlClientProvider
+        messages={jaMessages}
+        locale="ja">
+        <TitleScreen
+          game={baseGame}
+          hasSave={false}
+          onStart={vi.fn()}
+          onRestart={vi.fn()}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('ログイン不要・選択で物語が変わります')).toBeInTheDocument();
+
+    rerender(
+      <NextIntlClientProvider
+        messages={zhMessages}
+        locale="zh">
+        <TitleScreen
+          game={baseGame}
+          hasSave={true}
+          onStart={vi.fn()}
+          onRestart={vi.fn()}
+        />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.queryByText('免登录，点击即可体验多分支剧情')).not.toBeInTheDocument();
+    expect(screen.getByText('重新开始')).toBeInTheDocument();
+  });
+
+  it('getIntroCollapseMode 按行数区分不折叠、仅移动端折叠与双端折叠', () => {
+    expect(getIntroCollapseMode('一个普通凡人踏上修仙之路的冒险故事。')).toBe('none');
+    expect(getIntroCollapseMode('甲'.repeat(95))).toBe('mobile-only');
+    expect(getIntroCollapseMode('# 序\n\n第一段\n\n第二段\n\n第三段\n\n第四段')).toBe('always');
+  });
+
+  it('经典布局长背景故事默认折叠保留完整 DOM，并支持展开与收起 (#33)', () => {
+    const longBackground = [
+      '# 序',
+      '混沌初开，天地有灵。凡人若得一丝灵气入体，便可踏上修仙之路，与天争命。',
+      '境界九重：凡人、练气、筑基、金丹、元婴、化神、渡劫、飞升。',
+      '你生于青芜山下的小村，十六年来只知道砍柴、挑水、看云。',
+      '今日，你终于站在了青云宗的山门前。末尾隐藏段落依然保留在SSR节点中。',
+    ].join('\n\n');
+
+    const { container } = renderWithProviders(
+      <TitleScreen
+        game={{ ...baseGame, backgroundStory: longBackground }}
+        hasSave={false}
+        onStart={vi.fn()}
+        onRestart={vi.fn()}
+      />,
+    );
+
+    // 折叠状态下完整文本依然在 DOM 中，不影响搜索引擎索引
+    expect(screen.getByText(/末尾隐藏段落依然保留在SSR节点中/)).toBeInTheDocument();
+    expect(container.querySelector('.max-h-28')).toBeInTheDocument();
+
+    const toggleBtn = screen.getByRole('button', { name: /Read more/i });
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(toggleBtn);
+    expect(container.querySelector('.max-h-28')).not.toBeInTheDocument();
+    const collapseBtn = screen.getByRole('button', { name: /Show less/i });
+    expect(collapseBtn).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(collapseBtn);
+    expect(container.querySelector('.max-h-28')).toBeInTheDocument();
+  });
+
+  it('经典布局传入作者与更新时间时同步露出玩法入口并按当前语言格式化日期', () => {
+    renderWithProviders(
+      <TitleScreen
+        game={baseGame}
+        hasSave={false}
+        onStart={vi.fn()}
+        onRestart={vi.fn()}
+        authorName="AuthorA"
+        updatedAt="2026-10-19T00:00:00.000Z"
+      />,
+    );
+
+    expect(screen.getByText('How do interactive novels work?').closest('a')).toHaveAttribute('href', '/how-to-play');
+    expect(screen.getByText(/Updated October 1[89], 2026/)).toBeInTheDocument();
   });
 });

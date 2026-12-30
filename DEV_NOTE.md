@@ -1041,3 +1041,10 @@ isValidVoiceId(voiceId: string, provider): boolean
 - **只读面板与可点卡片视觉区分**：`/my/dashboard` 的 `SubscriptionCard` 移除浮起 `shadow`，改为柔和平面边框区（`bg-stone-100/70 border border-stone-200/90`）+ 算力进度条只读 `progressbar` 语义；下方「我的游戏」「创建游戏」入口卡片强化白底阴影、边框悬停、按压缩放与右侧 `CaretRightIcon`。
 - **经典模式变量条移动端折叠**：`GamePlayer` 拆出 `VariableStatusBar`（同步将 `GamePlayer.tsx` 控回 400 行内）。桌面端（`sm+`）保持横向平铺，移动端（`<sm`）默认收进单行「状态（N）· 展开」按钮，点开后以单列完整展示不截断的 `VariableIndicator` 列表，消除窄屏 3 列截断与裸露图标引起的误触。
 
+## 播放页标题态首屏 CTA 收敛与零 CLS 折叠（2026-12，issue #33）
+
+- **纯函数响应式折叠（保 SSR 索引 + 零 CLS）**：经典标题布局（`TitleScreen`）此前对 `backgroundStory` 无高度上限，200+ 字作品在移动端与 1280×720 笔记本均会把「开始冒险」挤出首屏（极端作品挤至第 4 屏外）。`getIntroCollapseMode()` 基于 `displayWidth` 同步估算移动端与桌面端行数，区分 `'none' | 'mobile-only' | 'always'` 三档，首帧即用纯 CSS `max-h-28`（桌面 `sm:max-h-32`）+ 渐变遮罩折叠并按需渲染展开开关——完整 Markdown DOM 仍随 SSR 输出，既不损失索引文本，也不依赖 `useEffect` 测量引发水合 CLS，同时避免了流式页面内嵌 `overflow-y-auto` 的移动端滚动劫持。
+- **不嗅探 `utm_source` / `referrer` 做条件引导**：`/play/[slug]` 为 ISR + Workers 边缘缓存路由，服务端读 query/header 会击穿缓存，客户端嗅探后动态插入横幅会产生 CLS 且漏掉无 referrer 直链。改为在主 CTA 加入 `PlayIcon` 强化可玩动作语义，并复用主按钮下方既有的固定高度存档防抖槽位，在 `!hasSave`（所有无存档首访）时展示三语免登录互动轻提示，零额外高度开销。
+- **沉浸模式经典标题态容器对齐**：`GamePlayerImmersive` 在 `!isPlaying && title_layout !== 'fullscreen'` 时补齐与经典播放器一致的 `max-w-3xl` 卡片容器及 `howToPlay` 入口，避免桌面端封面横向拉满视口失真。
+
+

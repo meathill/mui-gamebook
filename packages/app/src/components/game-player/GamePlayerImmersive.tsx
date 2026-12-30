@@ -238,19 +238,28 @@ export default function GamePlayerImmersive({
   // 不额外挡 isLoaded：让 SSR 首屏直接落到下面的标题页分支，带上真实标题和简介，而不是空的"加载中"
   // 评论只在标题态以 dialog 承载，进游戏即卸载，不进全屏层
   if (!isPlaying) {
+    const titleNode = (
+      <TitleScreen
+        game={game}
+        slug={slug}
+        hasSave={hasSave}
+        onStart={() => route.goToView('play')}
+        onRestart={handleRestartFromTitle}
+        authorName={authorName}
+        updatedAt={updatedAt}
+        avgRating={game.avgRating}
+        ratingCount={game.ratingCount}
+      />
+    );
     return (
       <>
-        <TitleScreen
-          game={game}
-          slug={slug}
-          hasSave={hasSave}
-          onStart={() => route.goToView('play')}
-          onRestart={handleRestartFromTitle}
-          authorName={authorName}
-          updatedAt={updatedAt}
-          avgRating={game.avgRating}
-          ratingCount={game.ratingCount}
-        />
+        {game.title_layout === 'fullscreen' ? (
+          titleNode
+        ) : (
+          <div className="max-w-3xl mx-auto w-full bg-white sm:shadow-xl sm:rounded-2xl overflow-hidden">
+            {titleNode}
+          </div>
+        )}
         <CommentDialog postId={slug} />
       </>
     );
