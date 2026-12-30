@@ -1,6 +1,6 @@
 'use client';
 
-import { CaretRightIcon, GameControllerIcon, PlusIcon } from '@phosphor-icons/react';
+import { FeatherIcon, CaretRightIcon, GameControllerIcon, PlusIcon } from '@phosphor-icons/react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { isSupportedLocale, withLocalePrefix } from '@/i18n/config';
@@ -8,6 +8,7 @@ import SubscriptionCard from '@/components/my/SubscriptionCard';
 
 export default function DashboardPage() {
   const t = useTranslations('my.dashboard');
+  const author = useTranslations('my.author');
   const rawLocale = useLocale();
   const locale = isSupportedLocale(rawLocale) ? rawLocale : 'zh';
 
@@ -18,6 +19,22 @@ export default function DashboardPage() {
         <p className="text-gray-500 mt-1">{t('subtitle')}</p>
       </header>
 
+      <Link
+        href="/my/author"
+        className="mb-6 flex items-center gap-4 rounded-2xl border border-orange-200 bg-linear-to-r from-orange-50 to-white p-5 shadow-sm hover:border-orange-400">
+        <FeatherIcon
+          size={30}
+          className="shrink-0 text-orange-700"
+        />
+        <div className="flex-1">
+          <p className="font-semibold text-gray-900">{author('title')}</p>
+          <p className="mt-1 text-sm text-gray-600">{author('description')}</p>
+        </div>
+        <CaretRightIcon
+          size={18}
+          className="shrink-0 text-orange-700"
+        />
+      </Link>
       <SubscriptionCard />
 
       <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">

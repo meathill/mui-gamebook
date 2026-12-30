@@ -38,8 +38,8 @@ export default function MyLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="flex gap-8">
-          <aside className="w-56 flex-shrink-0">
+        <div className="flex flex-col gap-5 lg:flex-row lg:gap-8">
+          <aside className="lg:w-56 flex-shrink-0">
             <div className="sticky top-6">
               <header className="flex items-center justify-between mb-6">
                 <h2 className="text-lg font-bold text-gray-900">{t('nav.heading')}</h2>

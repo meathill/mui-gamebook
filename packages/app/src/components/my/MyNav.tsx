@@ -3,16 +3,24 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
-import { SquaresFourIcon, GameControllerIcon, KeyIcon, CreditCardIcon, GearSixIcon } from '@phosphor-icons/react';
+import {
+  FeatherIcon,
+  SquaresFourIcon,
+  GameControllerIcon,
+  KeyIcon,
+  CreditCardIcon,
+  GearSixIcon,
+} from '@phosphor-icons/react';
 
 interface NavItem {
   href: string;
-  labelKey: 'dashboard' | 'games' | 'apiKeys' | 'billing' | 'settings';
+  labelKey: 'dashboard' | 'author' | 'games' | 'apiKeys' | 'billing' | 'settings';
   icon: React.ReactNode;
 }
 
 const navItems: NavItem[] = [
   { href: '/my/dashboard', labelKey: 'dashboard', icon: <SquaresFourIcon size={20} /> },
+  { href: '/my/author', labelKey: 'author', icon: <FeatherIcon size={20} /> },
   { href: '/my/games', labelKey: 'games', icon: <GameControllerIcon size={20} /> },
   { href: '/my/api-keys', labelKey: 'apiKeys', icon: <KeyIcon size={20} /> },
   { href: '/my/billing', labelKey: 'billing', icon: <CreditCardIcon size={20} /> },
@@ -24,7 +32,7 @@ export default function MyNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-col gap-1">
+    <nav className="flex flex-wrap gap-1 lg:flex-col">
       {navItems.map((item) => {
         const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (
