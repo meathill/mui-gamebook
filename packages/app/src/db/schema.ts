@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 export { mediaAssistanceGenerations, mediaAssistanceTargets, mediaAssistanceWorks } from './media-assistance-schema';
@@ -380,4 +381,15 @@ export const appConfig = sqliteTable('AppConfig', {
   id: integer('id').primaryKey(),
   data: text('data').notNull(),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+});
+
+export const authorProfiles = sqliteTable('AuthorProfiles', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  code: text('code').notNull().unique().default(sql`(lower(hex(randomblob(6))))`),
+  penName: text('pen_name').notNull().default(''),
+  avatar: text('avatar'),
+  bio: text('bio').notNull().default(''),
+  links: text('links', { mode: 'json' }).$type<string[]>().notNull().default([]),
 });
