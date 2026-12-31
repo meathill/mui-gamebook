@@ -34,6 +34,7 @@ import ImmersiveBackground from './ImmersiveBackground';
 import ImmersiveMenu from './ImmersiveMenu';
 import ImmersiveTextBox from './ImmersiveTextBox';
 import TitleScreen from './TitleScreen';
+import { getPlayShareUrl } from './share-url';
 import { usePreload } from './usePreload';
 
 const POSITION_STORAGE_KEY = 'immersive_text_pos';
@@ -283,8 +284,7 @@ export default function GamePlayerImmersive({
   }
 
   const currentText = textNodes[textIndex];
-  // 不用 location.href：视图状态在 hash 里，分享出去的链接不该带上 #settings 之类
-  const shareUrl = typeof window !== 'undefined' ? window.location.origin + window.location.pathname : '';
+  const shareUrl = getPlayShareUrl();
 
   const choices = currentScene.nodes
     .map((node, index) => ({ node, index }))

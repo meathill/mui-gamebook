@@ -3,17 +3,9 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { drizzle } from 'drizzle-orm/d1';
 import { parse } from '@roudanio/parser';
 import * as schema from '@/db/schema';
+import { isBearerAdmin } from '@/lib/admin-auth';
 import { normalizeGameLanguage, parseOptionalGameLanguage } from '@/lib/games-shared';
 import slugify from 'slugify';
-
-/**
- * 验证管理员密钥
- */
-function validateAdminAuth(req: Request, env: { ADMIN_PASSWORD?: string }): boolean {
-  const secret = env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
-  const authHeader = req.headers.get('Authorization');
-  return !!(secret && authHeader === `Bearer ${secret}`);
-}
 
 /**
  * POST /api/agent/games
@@ -22,7 +14,7 @@ function validateAdminAuth(req: Request, env: { ADMIN_PASSWORD?: string }): bool
 export async function POST(req: Request) {
   const { env } = getCloudflareContext();
 
-  if (!validateAdminAuth(req, env)) {
+  if (!isBearerAdmin(req, env)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -170,7 +162,7 @@ published: false
 export async function GET(req: Request) {
   const { env } = getCloudflareContext();
 
-  if (!validateAdminAuth(req, env)) {
+  if (!isBearerAdmin(req, env)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

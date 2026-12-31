@@ -1,6 +1,8 @@
-# 创建新站点指南
+# @mui-gamebook/site-common
 
-本文档介绍如何基于 `@mui-gamebook/site-common` 快速创建面向特定用户群体的前端站点。
+`@mui-gamebook/site-common` 提供主站（`packages/app`）及衍生前端共用的游戏播放核心状态机、存档与设置 Hooks、表达式求值与对话格式化工具、GA4 埋点封装以及 OpenNext ISR 缓存辅助配置（注：早期独立读者子站 `sites/*` 已合并回主站，本包作为跨模块纯逻辑与播放内核保留）。
+
+## 衍生站点接入参考
 
 ## 快速开始
 
@@ -108,11 +110,9 @@ import { useGamePlayer, evaluateCondition, interpolateVariables } from '@mui-gam
 
 export default function GamePlayer({ game, slug }) {
   const {
-    isLoaded,
     isGameStarted,
     currentScene,
     runtimeState,
-    visibleVariables,
     showEndScreen,
     handleStartGame,
     handleRestart,
@@ -121,7 +121,7 @@ export default function GamePlayer({ game, slug }) {
     storagePrefix: 'your_site', // 自定义存储前缀
   });
 
-  if (!isLoaded) return <div>加载中...</div>;
+  // 不要用 isLoaded 阻塞首屏渲染，否则 SSR 阶段只会输出空加载态、丢失标题页内容
   if (!isGameStarted) return <button onClick={handleStartGame}>开始</button>;
 
   return (

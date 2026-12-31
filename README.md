@@ -26,17 +26,20 @@ MUI Gamebook 是一个创新的平台，旨在创建、游玩和分发由 AI 辅
 
 ## 页面结构
 
+公开页面统一支持三语 URL 前缀（`zh` 默认无前缀，`/en/*` 与 `/ja/*` 分别为英文、日文版本）：
+
 | 路径 | 描述 |
 |------|------|
 | `/` | 首页：展示最新游戏、产品特色和 FAQ |
-| `/games` | 全部剧本列表，支持分页 |
+| `/games`、`/games/l/[lang]` | 全部剧本列表，支持分页与按作品语言筛选 |
 | `/play/[slug]` | 游戏详情、作者名片和播放页面 |
+| `/play/[slug]/listen` | 独立分角色有声书听书页（支持目录跳转、逐句文稿同步、倍速与连播） |
 | `/authors/[code]` | 作者主页和公开作品集，首次发布后自动开放，改笔名时地址不变 |
 | `/tags` | 标签浏览 |
 | `/interactive-fiction` | 互动小说主题页 |
 | `/how-to-play` | 玩法指南 |
 | `/create` | 创作指南 |
-| `/blog` | 博客（内容来自 MuiCV CMS，未配置时回退内置静态文章） |
+| `/blog` | 博客（内容来自统一生态 MuiCV CMS，经 Cloudflare Service Binding 直连与 ISR 缓存） |
 | `/pricing` | 定价与套餐 |
 | `/skills` | Agent Skills 介绍 |
 | `/open` | 开放数据与开发者信息 |
@@ -51,8 +54,8 @@ MUI Gamebook 是一个创新的平台，旨在创建、游玩和分发由 AI 辅
 
 ### 前端
 - **Next.js 16** + React 19
-- **Tailwind CSS** + Radix UI
-- **next-intl** 国际化
+- **Tailwind CSS v4** + coss ui / Radix Primitives + Phosphor Icons
+- **next-intl** 三语国际化（`zh` / `en` / `ja`）
 
 ### 后端
 - **Cloudflare Workers** + **D1 数据库**
@@ -219,7 +222,7 @@ pnpm test
 
 ```bash
 pnpm --filter @mui-gamebook/app run build   # 主站构建
-pnpm --filter @mui-gamebook/app run deploy  # 主站构建并发布（55 站点同理）
+pnpm --filter @mui-gamebook/app run deploy  # 主站构建并发布
 ```
 
 详见 [DEPLOYMENT.md](./DEPLOYMENT.md)。

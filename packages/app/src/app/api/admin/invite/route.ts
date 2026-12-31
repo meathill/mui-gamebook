@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { isBearerAdmin } from '@/lib/admin-auth';
 import { createAuth } from '@/lib/auth-config';
 import { drizzle } from 'drizzle-orm/d1';
 import { eq } from 'drizzle-orm';
@@ -8,11 +9,8 @@ import * as schema from '@/db/schema';
 export async function POST(req: Request) {
   try {
     const { env } = getCloudflareContext();
-    const secret = env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
 
-    // Security CheckIcon
-    const authHeader = req.headers.get('Authorization');
-    if (!secret || authHeader !== `Bearer ${secret}`) {
+    if (!isBearerAdmin(req, env)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

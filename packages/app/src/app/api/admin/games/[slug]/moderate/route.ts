@@ -3,26 +3,12 @@ import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { NextResponse } from 'next/server';
 import * as schema from '@/db/schema';
-import { isAdminUser } from '@/lib/admin';
-import { getSession } from '@/lib/auth-server';
+import { hasAdminRequestAccess } from '@/lib/admin-auth';
 import { moderateGameContent } from '@/lib/content-moderation';
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
-
-/**
- * 验证管理员访问：ADMIN_PASSWORD Bearer（脚本通道）或 root / 内容管理员 session（后台通道）
- */
-async function validateAdminAccess(req: Request, env: { ADMIN_PASSWORD?: string }): Promise<boolean> {
-  const secret = env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
-  const authHeader = req.headers.get('Authorization');
-  if (secret && authHeader === `Bearer ${secret}`) {
-    return true;
-  }
-  const session = await getSession();
-  return Boolean(session?.user?.email && isAdminUser(session.user));
-}
 
 /**
  * POST /api/admin/games/[slug]/moderate
@@ -32,7 +18,7 @@ async function validateAdminAccess(req: Request, env: { ADMIN_PASSWORD?: string 
 export async function POST(req: Request, { params }: Props) {
   try {
     const { env } = getCloudflareContext();
-    if (!(await validateAdminAccess(req, env))) {
+    if (!(await hasAdminRequestAccess(req, env))) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

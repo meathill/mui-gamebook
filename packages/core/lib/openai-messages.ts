@@ -1,6 +1,26 @@
 /** OpenAI Chat Completions 消息格式转换（含多轮 tool 消息） */
 import type OpenAI from 'openai';
-import { type ChatMessage, getMessageText } from './ai-provider';
+import { type ChatMessage, type FunctionDeclaration, getMessageText } from './ai-provider';
+
+export function parseToolArgs(raw: string): Record<string, unknown> {
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function toOpenAiTools(tools: FunctionDeclaration[]): OpenAI.Chat.ChatCompletionTool[] {
+  return tools.map((tool) => ({
+    type: 'function' as const,
+    function: {
+      name: tool.name,
+      description: tool.description,
+      parameters: tool.parameters,
+    },
+  }));
+}
 
 export function toOpenAiMessages(messages: ChatMessage[]): OpenAI.Chat.ChatCompletionMessageParam[] {
   const openaiMessages: OpenAI.Chat.ChatCompletionMessageParam[] = [];

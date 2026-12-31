@@ -6,10 +6,12 @@
 
 | 命令 | 说明 |
 |------|------|
+| `pnpm generate <subcommand>` | 统一生成入口（支持 `local` / `remote` / `audiobook` / `audiobook-local` / `list` / `upload-game`） |
 | `pnpm enhance` | AI 补全缺失的图片 prompts |
 | `pnpm check` | 检查剧本图片生成完整性 |
 | `pnpm upload` | 上传增强后的剧本到服务器 |
 | `pnpm batch` | 批量生成图片/TTS/小游戏 |
+| `pnpm smoke:mimo-tts` | 用真实 `MIMO_API_KEY` 冒烟验证 MiMo 预置音色输出 |
 
 ## 完整工作流程
 

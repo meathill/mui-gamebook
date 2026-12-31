@@ -19,16 +19,7 @@ import {
   type VideoGenerationStartResult,
   type VideoGenerationStatusResult,
 } from './ai-provider';
-import { toOpenAiMessages } from './openai-messages';
-
-function parseToolArgs(raw: string): Record<string, unknown> {
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
-  } catch {
-    return {};
-  }
-}
+import { parseToolArgs, toOpenAiMessages, toOpenAiTools } from './openai-messages';
 
 export class OpenAiProvider implements AiProvider {
   readonly type: AiProviderType;
@@ -323,16 +314,7 @@ export class OpenAiProvider implements AiProvider {
     // 转换消息格式为 OpenAI 格式：纯文本保持 string（兼容旧调用），带图时用 content 数组。
     // tool 消息与 assistant.tool_calls 用于多轮工具闭环。
     const openaiMessages = toOpenAiMessages(messages);
-
-    // 转换工具声明为 OpenAI 格式
-    const openaiTools = tools.map((tool) => ({
-      type: 'function' as const,
-      function: {
-        name: tool.name,
-        description: tool.description,
-        parameters: tool.parameters,
-      },
-    }));
+    const openaiTools = toOpenAiTools(tools);
 
     const response = await this.client.chat.completions.create({
       model,

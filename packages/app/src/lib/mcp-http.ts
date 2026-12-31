@@ -3,7 +3,10 @@
  * 传输层无状态：不读 Mcp-Session-Id，不依赖 initialize 握手。
  */
 import { getPublicSiteUrl } from '@mui-gamebook/site-common/utils';
+import { isBearerAdmin } from '@/lib/admin-auth';
 import type { SessionLike } from '@/lib/game-access';
+
+export { isBearerAdmin };
 
 export const MCP_SERVER_NAME = 'mui-gamebook-mcp';
 export const MCP_SERVER_VERSION = '0.3.0';
@@ -86,12 +89,6 @@ export function isOriginAllowed(req: Request, envMap?: Record<string, unknown>):
   }
 
   return allowed.has(origin);
-}
-
-export function isBearerAdmin(req: Request, env: { ADMIN_PASSWORD?: string }): boolean {
-  const secret = env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
-  const authHeader = req.headers.get('Authorization');
-  return Boolean(secret && authHeader === `Bearer ${secret}`);
 }
 
 /**

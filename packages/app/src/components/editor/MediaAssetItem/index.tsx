@@ -14,6 +14,7 @@ import type { MediaAssetItemProps } from './types';
 import TypeIcon from './TypeIcon';
 import MediaPreview from './MediaPreview';
 import MediaGenerator from './MediaGenerator';
+import FeaturedMediaAsset from './featured-media-asset';
 
 export type { MediaAssetItemProps } from './types';
 
@@ -163,116 +164,33 @@ export default function MediaAssetItem({
     }
   }
 
-  // Featured 模式（封面样式）
   if (isFeatured) {
     return (
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">{t('coverLabel')}</label>
-        <div className="relative w-full aspect-[3/2] bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center overflow-hidden hover:border-blue-400 transition-colors group">
-          {hasContent ? (
-            <>
-              <MediaPreview
-                url={assetUrl!}
-                isImage={isImage}
-                isAudio={isAudio}
-                isVideo={isVideo}
-                isMinigame={isMinigame}
-                isPending={false}
-                variant="featured"
-              />
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                <Button
-                  variant="secondary"
-                  size="icon-sm"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploading}>
-                  {isUploading ? (
-                    <SpinnerIcon
-                      size={16}
-                      className="animate-spin"
-                    />
-                  ) : (
-                    <UploadSimpleIcon size={16} />
-                  )}
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="icon-sm"
-                  onClick={() => setShowGenerator(true)}
-                  disabled={isGenerating}>
-                  {isGenerating ? (
-                    <SpinnerIcon
-                      size={16}
-                      className="animate-spin"
-                    />
-                  ) : (
-                    <SparkleIcon size={16} />
-                  )}
-                </Button>
-              </div>
-            </>
-          ) : isPending ? (
-            <MediaPreview
-              url=""
-              isImage={false}
-              isAudio={false}
-              isVideo={false}
-              isMinigame={false}
-              isPending={true}
-              variant="featured"
-            />
-          ) : (
-            <div className="text-center p-4">
-              <TypeIcon
-                isImage={isImage}
-                isAudio={isAudio}
-                isVideo={isVideo}
-                isMinigame={isMinigame}
-                size={40}
-              />
-              <div className="flex flex-col gap-2 mt-2 items-center">
-                <Button
-                  variant="ghost"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploading}>
-                  {isUploading ? t('uploading') : t('uploadFile')}
-                </Button>
-                <span className="text-xs text-gray-400">{t('or')}</span>
-                <Button
-                  variant="ghost"
-                  className="text-violet hover:text-violet"
-                  onClick={() => setShowGenerator(!showGenerator)}
-                  disabled={isGenerating || !canGenerate}
-                  title={canGenerate ? undefined : permissionHint}>
-                  {t('aiGenerate')}
-                </Button>
-              </div>
-            </div>
-          )}
-          <input
-            type="file"
-            ref={fileInputRef}
-            className="hidden"
-            accept={getAcceptType()}
-            onChange={handleFileChange}
-          />
-        </div>
-
-        {showGenerator && (
-          <MediaGenerator
-            prompt={assetPrompt}
-            aspectRatio={assetAspectRatio}
-            isImage={isImage}
-            isGenerating={isGenerating}
-            aspectRatios={aspectRatios}
-            characters={aiCharacters}
-            onPromptChange={(value) => onAssetChange('prompt', value)}
-            onAspectRatioChange={(value) => onAssetChange('aspectRatio', value)}
-            onGenerate={handleGenerate}
-            variant="featured"
-          />
-        )}
-      </div>
+      <FeaturedMediaAsset
+        assetUrl={assetUrl}
+        assetPrompt={assetPrompt}
+        assetAspectRatio={assetAspectRatio}
+        isImage={isImage}
+        isAudio={isAudio}
+        isVideo={isVideo}
+        isMinigame={isMinigame}
+        hasContent={Boolean(hasContent)}
+        isPending={Boolean(isPending)}
+        isUploading={isUploading}
+        isGenerating={isGenerating}
+        canGenerate={canGenerate}
+        permissionHint={permissionHint}
+        showGenerator={showGenerator}
+        aspectRatios={aspectRatios}
+        aiCharacters={aiCharacters}
+        acceptType={getAcceptType()}
+        fileInputRef={fileInputRef}
+        onToggleGenerator={setShowGenerator}
+        onFileChange={handleFileChange}
+        onPromptChange={(value) => onAssetChange('prompt', value)}
+        onAspectRatioChange={(value) => onAssetChange('aspectRatio', value)}
+        onGenerate={handleGenerate}
+      />
     );
   }
 

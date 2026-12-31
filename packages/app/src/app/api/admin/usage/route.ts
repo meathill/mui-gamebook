@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { isAdminUserId } from '@/lib/admin';
+import { isBearerAdmin } from '@/lib/admin-auth';
 import { getUserDailyUsage } from '@/lib/usage-limit';
 import { getConfig } from '@/lib/config';
 
@@ -10,11 +11,8 @@ import { getConfig } from '@/lib/config';
 export async function GET(req: Request) {
   try {
     const { env } = getCloudflareContext();
-    const secret = env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
 
-    // 验证管理员密码
-    const authHeader = req.headers.get('Authorization');
-    if (!secret || authHeader !== `Bearer ${secret}`) {
+    if (!isBearerAdmin(req, env)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

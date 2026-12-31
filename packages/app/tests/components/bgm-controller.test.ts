@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { BgmController, getSceneBgmUrl, gameHasBgm, BGM_FADE_OUT_MS, BGM_FADE_IN_MS } from './bgm-controller';
+import {
+  BGM_FADE_IN_MS,
+  BGM_FADE_OUT_MS,
+  BgmController,
+  gameHasBgm,
+  getSceneBgmUrl,
+} from '@/components/game-player/bgm-controller';
 
 function fakeAudio(url: string) {
   const a = {

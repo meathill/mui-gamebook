@@ -5,9 +5,11 @@
 
 ### 站方 AI 素材协助（2026-10）
 
-- 作者授权保存在 Games 中，不进入 DSL；历史作品默认关闭。仅站方管理员 MCP 可领取，生成发生在本地，不计入作者站内额度。调用和每日任务说明见 [media-assistance.md](docs/media-assistance.md)。
-- 素材位置与生成请求分离：位置保存删除排除记录，生成请求按 `(gameId, SHA-256(最终输入))` 唯一。冻结最终 prompt，hash 不带作品版本、slug、序号或上传 URL。场景通过 `extra.media_assistance_id` 保持重命名后的身份；朗读按文本/说话人指纹及相同文本出现次数定位。
+- 作者授权保存在 Games 中，不进入 DSL；历史作品默认关闭。仅站方管理员 MCP（专用端点 `/api/mcp/media-assistance`）可领取，生成发生在本地，不计入作者站内额度。调用和每日任务说明见 [media-assistance.md](docs/media-assistance.md)。
+- **站方代开与一键撤回**（migration `0013_media_assistance_system_enroll.sql`）：队列无作者主动开启作品时，自动领取已发布、未封禁且作者未主动关闭（`media_assistance_opted_out_at IS NULL`）的作品代为开启（`enrolled_by='system'`），同时推进正文 `revision` 防止作者手头旧快照误把开关写回关闭。首次完成且有已应用素材时经 Sendflare 发送通知邮件（支持 `MEDIA_ASSISTANCE_REPLY_TO`），附 60 天有效期的 HMAC-SHA256 一键撤回链接 `/media-assistance/revert`（GET 确认页防邮件客户端预取误触发、POST 仅清除仍等于 `applied_url` 的槽位并记 `opted_out_at`）。
+- 素材位置与生成请求分离：位置保存删除排除记录，生成请求按 `(gameId, SHA-256(最终输入))` 唯一。冻结最终 prompt，hash 不带作品版本、slug、序号或上传 URL。场景通过 `extra.media_assistance_id` 保持重命名后的身份；朗读按文本/说话人指纹及相同文本出现次数定位。`PLACEHOLDER_COVER` 视为缺失封面，仅含占位封面的已完成作品可重新领取并把封面重置回 `pending`。
 - 生成、上传、应用分别落库，过期任务进入待核实状态，不能自动重复生成。`GameContent.revision` 由迁移中的触发器覆盖既有正文写入；条件批事务通过 `write_token` 关联后续更新，CAS 失败时后续写入均不执行。站方回填不更新 Games.updated_at，保留作者更新时间的排序语义。
+- **Workers 流式上传 R2 踩坑**：`/api/agent/media-assistance/upload` 接收大文件二进制流直传 R2 时，Workers 运行时的 `bucket.put()` 要求流具备已知字节长度，直接传 `req.body` 会在生产环境报 500；必须按 `Content-Length` 用 `new FixedLengthStream(byteLength)` 包装后再写入 R2。
 - 当前 DSL 每场景仅一个图片、视频及环境音频槽位。协助计划必须遵循此限制，不能通过增加同类节点实现多素材，以免序列化丢失。
 
 ### coss ui 组件体系（2026-10）
@@ -22,8 +24,8 @@
 ### 整体架构
 
 **Monorepo + pnpm workspace**
-- 决策原因：项目包含 DSL 解析器、Web 应用、素材生成器、独立站点等多个子系统，共享类型定义和核心逻辑
-- 结构：`packages/` 存放可复用包（parser、core、app、asset-generator、site-common），`sites/` 存放独立部署站点
+- 决策原因：项目包含 DSL 解析器、AI 提供者核心、WebMCP 工具集、主站 Web 应用、本地 CLI 与批量素材生成器等多个子系统，共享类型定义和核心逻辑
+- 结构：`packages/` 存放全部工作区包（`parser`、`core`、`webmcp`、`site-common`、`app`、`cli`、`asset-generator`）；早期独立读者子站（`sites/`）已随主站统一（#25）全部下线清理
 
 **Next.js + Cloudflare Workers（OpenNext）**
 - 最初使用标准 Next.js，后迁移到 OpenNext 以部署到 Cloudflare Workers
@@ -348,11 +350,14 @@ CMS 对外提供的 API 遵循以下格式：
 import { GOOGLE_VOICES, OPENAI_VOICES } from '@mui-gamebook/core/lib/voice-config';
 ```
 
-- **Google**: 30 种音色（含女声、男声）
-- **OpenAI**: 13 种音色（含推荐音色 Marin、Cedar）
+- **Google**: 30 种音色（默认 `Aoede`）
+- **OpenAI**: 13 种音色（默认 `marin`）
+- **MiMo（小米）**: 9 种中文预置音色（默认 `mimo_default`，另有冰糖/茉莉/苏打/白桦等用于有声书确定性角色分配）
+
+编辑器支持在 `CharacterForm.tsx` 中调用 `/api/cms/games/[id]/generate-voice-preview` 为角色生成语音试听。
 
 相关文件：
-- `/packages/core/lib/voice-config.ts` - 统一音色配置
+- `/packages/core/lib/voice-config.ts` - 统一音色配置（App 包经 `/packages/app/src/lib/voice-config.ts` re-export）
 - `/packages/app/src/lib/ai-service.ts` - `generateAndUploadTTS` 函数
 - `/packages/app/src/app/api/cms/assets/generate-tts/route.ts` - TTS API
 
@@ -365,59 +370,6 @@ import { GOOGLE_VOICES, OPENAI_VOICES } from '@mui-gamebook/core/lib/voice-confi
 
 - 创建游戏前先配好 `ai.style` 和 `ai.characters`，后续生成的所有素材会自动合并这些配置，保持风格一致（见上文「AI 上下文自动合并」）。
 - 编辑器中输入 `@` 会弹出角色选择列表，插入后显示高亮的角色名称标签（类似聊天软件的 @ 提及，`CharacterMentionTextarea` 组件）。
-
-## 多 AI Provider 支持
-
-平台支持在 Google AI 和 OpenAI 之间切换：
-
-### 配置切换
-
-在系统设置中可配置 `defaultAiProvider`：
-- `google` - 使用 Google Gemini 系列模型
-- `openai` - 使用 OpenAI GPT 系列模型
-
-### 统一接口
-
-`@mui-gamebook/core/lib/ai-provider.ts` 定义了统一的 `AiProvider` 接口：
-
-| 方法 | 说明 | 支持 |
-|-----|------|------|
-| `generateText()` | 文本生成 (支持 reasoning) | Google ✅ / OpenAI ✅ |
-| `generateImage()` | 图片生成 | Google ✅ / OpenAI ✅ |
-| `chatWithTools()` | Function Calling | Google ✅ / OpenAI ✅ |
-| `generateTTS()` | 语音合成 | Google ✅ / OpenAI ✅ |
-| `startVideoGeneration()` | 视频生成 | Google ✅ / OpenAI ✅ |
-| `generateMiniGame()` | 小游戏生成 | Google ✅ / OpenAI ✅ |
-
-### Reasoning 模式
-
-文本生成支持 `thinking` 选项启用深入思考：
-
-```typescript
-const { text } = await provider.generateText(prompt, { thinking: true });
-```
-
-- **Google**: 使用 `thinkingConfig.thinkingLevel: 'MEDIUM'`
-- **OpenAI**: 使用 `reasoning_effort: 'medium'`（需 GPT-5.1 等支持 reasoning 的模型）
-
-### 工厂函数
-
-使用 `createAiProvider()` 获取当前配置的 provider：
-
-```typescript
-import { createAiProvider } from '@/lib/ai-provider-factory';
-
-const provider = await createAiProvider();
-const { text } = await provider.generateText('prompt');
-```
-
-### 相关文件
-
-- `/packages/core/lib/ai-provider.ts` - 统一接口定义
-- `/packages/core/lib/google-ai-provider.ts` - Google 实现
-- `/packages/core/lib/openai-provider.ts` - OpenAI 实现
-- `/packages/app/src/lib/ai-provider-factory.ts` - 工厂函数
-
 
 ## 管理员 API
 
@@ -675,44 +627,6 @@ prompt 之后，**音频缓存不会自动失效**，因为它的 key 里根本�
 | `/packages/app/src/lib/editor/handlers/` | 各类操作处理器 |
 | `/packages/app/tests/lib/editor/chatFunctionHandlers.test.ts` | 单元测试 |
 
-## 语音配置系统
-
-TTS 语音配置集中管理，支持多 AI 提供者。
-
-### 配置位置
-
-唯一数据源：`/packages/core/lib/voice-config.ts`
-
-App 包通过 re-export 使用：`/packages/app/src/lib/voice-config.ts`
-
-### 支持的提供者
-
-| 提供者 | 音色数量 | 默认音色 |
-|--------|----------|----------|
-| Google Gemini | 30 | Aoede (女) |
-| OpenAI | 13 | marin (男) |
-
-### 主要导出
-
-```typescript
-// 获取音色列表
-getAvailableVoices(provider: 'google' | 'openai'): VoiceOption[]
-
-// 获取默认音色
-getDefaultVoice(provider: 'google' | 'openai'): string
-
-// 验证音色 ID
-isValidVoiceId(voiceId: string, provider): boolean
-```
-
-### 角色语音预览
-
-编辑器支持为角色生成语音预览：
-
-- API: `/api/cms/games/[id]/generate-voice-preview`
-- 组件: `CharacterForm.tsx` 中的语音预览按钮
-
-
 ## AI 提供者分级与按用户权限（2026-07）
 
 ### 提供者矩阵
@@ -963,14 +877,13 @@ isValidVoiceId(voiceId: string, provider): boolean
   - `resolveMcpAuth` 返回 `{ auth, error }`，限流映射 `429 + 40129`，不再伪装成未授权
 - **排查口诀**：MCP 上传/写库“莫名 401”先看是不是整把 key 全挂；`tools/list` 通而 `tools/call` 死 → 查 apikey 表 `rateLimitMax`/`requestCount`。
 
-## 移除未上线的 packages/cms 并迁移博客至 MuiCV CMS（2026-09）
+## 移除未上线的 packages/cms 并迁移博客至 MuiCV CMS（2026-09 ~ 2026-11）
 
 - **背景与决策**：仓库内 `packages/cms`（Payload CMS v3）从未部署上线，维护成本高且冗余。将其彻底移除，由生态统一的 MuiCV CMS（`https://cms.muicv.com`）接管文章发布与管理。
-- **文章迁移**：
-  - 通过 `muicv-cms` MCP（或 Payload REST API）将《用全模态 AI Agent 打造互动游戏书：从安装 Skills 到生图发布的全流程实战》（slug: `ai-agent-gamebook-creation-guide`）和《如何用 Markdown 制作互动小说？从零开始的文字冒险创作指南》（slug: `how-to-create-interactive-fiction-with-markdown`）全量迁移发布至 MuiCV CMS `posts` 集合（section: `guide`，status: `published`）。
-- **静态文章保留**：
-  - 项目内保留 `packages/app/src/lib/static-posts.ts` 及其测试，确保在后续页面重构前，主站核心 SEO 教程页保持 100% 可用与边缘预渲染稳定。
-  - `lib/blog.ts` 移除针对本地开发端口 `http://localhost:3021` 的硬编码 fallback，未配置 `NEXT_PUBLIC_CMS_API_URL` 时纯靠本地静态文章平滑支撑。
+- **单一数据源与 Service Binding 直连**：
+  - 早期过渡保留的 `static-posts.ts` 已在 CMS `articles` 集合稳定后彻底移除（`5a1bb28`），避免双源维护。
+  - `wrangler.jsonc` 配置 Service Binding `MUICV_CMS` 直连 `muicv-cms` Worker（`lib/blog.ts` 优先走内部 binding + `cf.cacheControl`，本地/构建期回退 `MUICV_CMS_URL` / `NEXT_PUBLIC_CMS_API_URL`，并防御将 CMS URL 误配成本站域名造成递归死循环）。
+  - 博客列表、分类与详情页 ISR `revalidate` 统一为 86400s（1 天），并在详情页自动去重正文开头与顶部封面一致的首图。
 
 ## better-auth API Key 页面增强（2026-09）
 
@@ -1046,5 +959,17 @@ isValidVoiceId(voiceId: string, provider): boolean
 - **纯函数响应式折叠（保 SSR 索引 + 零 CLS）**：经典标题布局（`TitleScreen`）此前对 `backgroundStory` 无高度上限，200+ 字作品在移动端与 1280×720 笔记本均会把「开始冒险」挤出首屏（极端作品挤至第 4 屏外）。`getIntroCollapseMode()` 基于 `displayWidth` 同步估算移动端与桌面端行数，区分 `'none' | 'mobile-only' | 'always'` 三档，首帧即用纯 CSS `max-h-28`（桌面 `sm:max-h-32`）+ 渐变遮罩折叠并按需渲染展开开关——完整 Markdown DOM 仍随 SSR 输出，既不损失索引文本，也不依赖 `useEffect` 测量引发水合 CLS，同时避免了流式页面内嵌 `overflow-y-auto` 的移动端滚动劫持。
 - **不嗅探 `utm_source` / `referrer` 做条件引导**：`/play/[slug]` 为 ISR + Workers 边缘缓存路由，服务端读 query/header 会击穿缓存，客户端嗅探后动态插入横幅会产生 CLS 且漏掉无 referrer 直链。改为在主 CTA 加入 `PlayIcon` 强化可玩动作语义，并复用主按钮下方既有的固定高度存档防抖槽位，在 `!hasSave`（所有无存档首访）时展示三语免登录互动轻提示，零额外高度开销。
 - **沉浸模式经典标题态容器对齐**：`GamePlayerImmersive` 在 `!isPlaying && title_layout !== 'fullscreen'` 时补齐与经典播放器一致的 `max-w-3xl` 卡片容器及 `howToPlay` 入口，避免桌面端封面横向拉满视口失真。
+
+## 场景背景音乐（BGM）淡入淡出控制（2026-11）
+
+- **独立状态机**：`components/game-player/bgm-controller.ts`（`BgmController`）配合 `useSceneBgm` 管理场景级 `audioType: 'background_music'` 音轨：同曲跨场景不断播、换曲或进入无 BGM 场景时先淡出再切换，玩家快速连点跨多场景时立即停掉旧的淡入/淡出音轨防止叠音。
+- **生命周期与偏好**：仅在 `#play` 视图激活，退回标题页自动 `setSuspended(true)` 暂停、重进续播；静音开关经 `@mui-gamebook/site-common` 的 `useGameSettings` 持久化到 `localStorage`，且仅当整部作品至少有一个场景配置了 `background_music`（`gameHasBgm`）时才渲染 `BgmToggle` 控件。
+
+## 作者主页、固定短码与多作品缓存联动（2026-12）
+
+- **永久公开短码**（migration `0020_author_profiles.sql`）：`AuthorProfiles` 以 `user_id` 为主键，由 SQLite 默认表达式 `lower(hex(randomblob(6)))` 生成 12 位十六进制唯一 `code`，并通过 `Games` 表的 `AFTER INSERT` / `AFTER UPDATE OF owner_id` 触发器自动为有作品的账号建档——作者修改笔名（`pen_name`）时 `/[locale]/authors/[code]` URL 永久不变，且不暴露内部 `user_id` 或登录邮箱（未设笔名且 `user.name` 含 `@` 时回退空串）。
+- **可见性与安全边界**：`getAuthorPage` 仅在作者至少有 1 部已发布、未封禁且有可玩正文（`publicWorks`）的作品时返回数据，最后一部作品下架或封禁后主页自动 404；外链（最多 3 个）与头像统一经 `parseWebUrl` 校验（仅允许无用户名/密码的 `http(s)` URL），前台外链固定附加 `rel="ugc noopener noreferrer"`。
+- **跨页 ISR 缓存联动**：作者在 `/my/author` 更新资料，或作品发布/下架/封禁引起公开作品数变化时，`revalidatePublicCatalog({ ownerId })` 同步失效三语 `/authors/[code]` 主页及该作者名下所有已发布作品的 `/play/[slug]` 页面，保证内嵌 `AuthorByline` 与 `AuthorCard`（含公开作品总数）一致刷新。
+
 
 

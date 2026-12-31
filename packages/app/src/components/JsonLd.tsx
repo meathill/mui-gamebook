@@ -9,7 +9,6 @@ export default function JsonLd({ data }: { data: JsonLdData }) {
   return (
     <script
       type="application/ld+json"
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD 需要原样输出 JSON 文本
       dangerouslySetInnerHTML={{ __html: serialize(data) }}
     />
   );

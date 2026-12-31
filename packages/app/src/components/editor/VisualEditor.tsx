@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -20,11 +20,10 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import './editor.css';
-import { parse, stringify } from '@roudanio/parser';
 import { WEBMCP_TOOLS } from '@mui-gamebook/webmcp';
 import { hasSubstantialScript } from '@/lib/editor/generate-script';
-import { gameToFlow, flowToGame, SceneNodeData } from '@/lib/editor/transformers';
 import { useEditorData } from '@/lib/editor/useEditorData';
+import { useEditorViewSync } from '@/lib/editor/use-editor-view-sync';
 import { useFlowNodeHandlers } from '@/lib/editor/useFlowNodeHandlers';
 import { useWebMcpTools } from '@/lib/editor/useWebMcpTools';
 import { useEditorStore } from '@/lib/editor/store';
@@ -39,8 +38,6 @@ import EditorSkeleton from '@/components/editor/editor-skeleton';
 import { useDialog } from '@/components/Dialog';
 import { useUnsavedChangesWarning, useUndoRedoShortcuts } from '@/hooks/useUndoRedo';
 import { useAutoSave, type SaveStatus } from '@/hooks/useAutoSave';
-import { updateScriptMetadata } from '@/lib/editor/script-metadata';
-import { splitFrontmatter } from '@/lib/editor/dsl-tools/markdown';
 
 // 非首屏重组件按需加载：设置 tab 的 @uiw/react-md-editor 是首屏包体积大头之一
 const EditorSettingsTab = dynamic(() => import('@/components/editor/EditorSettingsTab'), {
@@ -127,23 +124,20 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
     onStatusChange: setSaveStatus,
   });
 
-  // 初始化节点和边
-  useEffect(() => {
-    if (initialFlow) {
-      setNodes(initialFlow.nodes);
-      setEdges(initialFlow.edges);
-    }
-  }, [initialFlow, setNodes, setEdges]);
-
-  useEffect(() => {
-    scanAndRegisterPendingOperations(nodes);
-  }, [nodes, scanAndRegisterPendingOperations]);
-
-  useEffect(() => {
-    if (activeTab !== 'story' || !textContent.includes('pending://')) return;
-    const parsed = parse(textContent);
-    if (parsed.success) scanAndRegisterPendingOperations(gameToFlow(parsed.data).nodes);
-  }, [activeTab, textContent, scanAndRegisterPendingOperations]);
+  const { currentDsl, handleStoryChange, handleSidebarChange } = useEditorViewSync({
+    activeTab,
+    setViewMode,
+    nodes,
+    edges,
+    setNodes,
+    setEdges,
+    originalGame,
+    setOriginalGame,
+    textContent,
+    setTextContent,
+    initialFlow,
+    scanAndRegisterPendingOperations,
+  });
 
   useEffect(() => {
     if (!loading && searchParams.get('showImporter') === 'true') {
@@ -152,34 +146,6 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
     }
   }, [loading, searchParams, router, id, setShowImporter]);
 
-  // 仅流程图修改反向生成 DSL；故事、AI 和素材回填直接更新文本。
-  const originalGameRef = useRef(originalGame);
-  originalGameRef.current = originalGame;
-  // 切换视图时先从文本更新画布，避免旧画布覆盖最新正文。
-  useEffect(() => {
-    const game = originalGameRef.current;
-    if (activeTab === 'flowchart' && game && nodes.length > 0) {
-      const newGame = flowToGame(nodes as Node<SceneNodeData>[], edges, game);
-      setTextContent(stringify(newGame));
-    }
-  }, [nodes, edges, setTextContent]);
-
-  // flowchart 的 nodes/edges 是唯一源；侧栏改变量/角色时也要刷新 textContent（autosave 与切换 tab）。
-  // 同理不依赖 activeTab，避免切换 tab 时抢先执行。
-  useEffect(() => {
-    if (activeTab !== 'flowchart' || !originalGame || nodes.length === 0) return;
-    const newGame = flowToGame(nodes as Node<SceneNodeData>[], edges, originalGame);
-    setTextContent(stringify(newGame));
-  }, [originalGame, setTextContent]);
-
-  // chatbot / in-page Agent 的上下文以当前编辑视图为准：
-  // story tab 用用户正在编辑的文本，流程图/设置用画布派生的 DSL，避免读到旧内容
-  const currentDsl = useMemo(() => {
-    if (activeTab === 'story') return textContent;
-    if (!originalGame || nodes.length === 0) return textContent;
-    return stringify(flowToGame(nodes as Node<SceneNodeData>[], edges, originalGame));
-  }, [activeTab, textContent, originalGame, nodes, edges]);
-
   useOnSelectionChange({
     onChange: ({ nodes, edges }) => {
       setSelectedNode(nodes[0] || null);
@@ -187,41 +153,11 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
     },
   });
 
-  // 切换到流程图 tab 时，同步 textContent → nodes/edges
-  useEffect(() => {
-    if (activeTab === 'flowchart' && textContent && originalGame) {
-      const result = parse(textContent);
-      if (result.success) {
-        setOriginalGame((prev) => ({ ...result.data, ...prev, scenes: result.data.scenes }));
-        const flow = gameToFlow(result.data);
-        setNodes(flow.nodes);
-        setEdges(flow.edges);
-        setViewMode('visual');
-      }
-    } else if (activeTab === 'story') {
-      setViewMode('text');
-    }
-  }, [activeTab]);
-
   async function handleSave() {
     // 流程图模式下，viewMode 是 visual；故事模式下是 text
     const viewMode = activeTab === 'flowchart' ? 'visual' : 'text';
     const saved = await saveGame(nodes, edges, viewMode, activeTab);
     setSaveStatus(saved ? 'saved' : 'unsaved');
-  }
-
-  function handleStoryChange(content: string) {
-    setTextContent(content);
-    if (splitFrontmatter(content).frontmatter === splitFrontmatter(textContent).frontmatter) return;
-    const parsed = parse(content);
-    if (parsed.success) setOriginalGame((previous) => (previous ? { ...previous, ...parsed.data } : parsed.data));
-  }
-
-  function handleSidebarChange(updater: (game: NonNullable<typeof originalGame>) => NonNullable<typeof originalGame>) {
-    if (!originalGame) return;
-    const game = updater(originalGame);
-    setOriginalGame(game);
-    if (activeTab === 'story') setTextContent((current) => updateScriptMetadata(current, game));
   }
 
   async function handleImport(script: string) {

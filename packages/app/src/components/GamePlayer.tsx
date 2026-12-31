@@ -29,6 +29,7 @@ import { useAutoScrollReader } from '@/components/game-player/hooks/useAutoScrol
 import { type GamePanel, useGameHashRoute } from '@/components/game-player/hooks/useGameHashRoute';
 import { useSceneAudiobook } from '@/components/game-player/hooks/useSceneAudiobook';
 import { useSceneBgm } from '@/components/game-player/hooks/useSceneBgm';
+import { getPlayShareUrl } from '@/components/game-player/share-url';
 import ShareButton from '@/components/ShareButton';
 import { Button } from '@/components/ui/button';
 import { PLACEHOLDER_COVER, resolveCoverSrc } from '../../image-loader';
@@ -211,8 +212,7 @@ export default function GamePlayer({
     );
   }
 
-  // 不用 location.href：视图状态在 hash 里，分享出去的链接不该带上它
-  const shareUrl = typeof window !== 'undefined' ? window.location.origin + window.location.pathname : '';
+  const shareUrl = getPlayShareUrl();
 
   return (
     <div

@@ -2,7 +2,7 @@
  * Google GenAI 提供者实现
  */
 import { GoogleGenAI, PartUnion, ThinkingLevel, Type } from '@google/genai';
-import { buildMiniGamePrompt, MINIGAME_API_SPEC } from './ai';
+import { buildMiniGamePrompt, extractMiniGameCode, MINIGAME_API_SPEC } from './ai';
 import {
   type AiProvider,
   type ChatMessage,
@@ -289,11 +289,7 @@ export class GoogleAiProvider implements AiProvider {
 
     const usage = extractGoogleUsage(response);
 
-    let code = response.text || '';
-    code = code
-      .replace(/^```(?:javascript|js)?\n?/i, '')
-      .replace(/\n?```$/i, '')
-      .trim();
+    const code = extractMiniGameCode(response.text || '');
 
     if (!code) {
       throw new Error('AI 未返回有效的游戏代码');

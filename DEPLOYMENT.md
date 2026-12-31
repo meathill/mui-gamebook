@@ -17,13 +17,14 @@ pnpm run deploy    # 构建并直接发布为线上版本
 pnpm run upload     # 构建并上传为一个新版本，不自动切流量（Cloudflare 的 gradual/版本化部署）
 ```
 
-`packages/app` 的 `deploy` 脚本会先把 `docs/DSL_SPEC.md` 复制到 `public/`（供站内文档页面引用，发布后仍固定在 `/DSL_SPEC.md` 这个 URL），再走 OpenNext 构建 + 发布：
+`packages/app` 的 `deploy` 脚本会先通过 `copy:assets` 把 `docs/DSL_SPEC.md` 和 `skills/` 同步到 `public/`（供站内文档与技能下载页面引用，发布后固定在 `/DSL_SPEC.md` 与 `/skills/*`），再走 OpenNext 构建 + 发布：
 
 ```json
-"deploy": "cp ../../docs/DSL_SPEC.md ./public && opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+"copy:assets": "cp ../../docs/DSL_SPEC.md ./public && rm -rf ./public/skills && cp -r ../../skills ./public",
+"deploy": "pnpm run copy:assets && opennextjs-cloudflare build && opennextjs-cloudflare deploy"
 ```
 
-统计数据已全部迁移到 Google Analytics（GA4）：应用内不再自建统计表和采集接口，也不需要独立定时任务 Worker。
+统计数据已全部迁移到 Google Analytics（GA4）：应用内不再自建统计表和采集接口，也不需要独立定时任务 Worker。所有 Worker 已关闭 Cloudflare Observability 日志采样以控制开销，线上实时异常统一通过 `npx wrangler tail mui-gamebook` 排查。
 
 ## 环境变量与 Secrets
 
@@ -34,9 +35,10 @@ pnpm run upload     # 构建并上传为一个新版本，不自动切流量（C
 
 ## 数据库迁移
 
-作者主页依赖 `0020_author_profiles.sql`。先执行迁移，核对已有作品的账号均有唯一短码，再发布代码。迁移新增作者表和作品创建、归属变更触发器，不更改历史归属。头像上传使用现有 `IMAGES`、`ASSETS_BUCKET` 和 `ASSETS_PUBLIC_DOMAIN`。回退应用时保留表和触发器，避免已分享的链接失效。
-
-站方素材协助需要先应用 `0011_media_assistance.sql`，再上线应用代码。迁移为历史作品新增默认关闭的授权状态，并建立内容版本触发器和素材任务表。生成器仍在本地运行，无需新增云端 cron 或 AI 密钥；使用现有 D1/R2 绑定。
+- **作者主页**：依赖 `0020_author_profiles.sql`。先执行迁移，核对已有作品的账号均有唯一短码，再发布代码。迁移新增作者表和作品创建、归属变更触发器，不更改历史归属。头像上传使用现有 `IMAGES`、`ASSETS_BUCKET` 和 `ASSETS_PUBLIC_DOMAIN`。回退应用时保留表和触发器，避免已分享的链接失效。
+- **作品语言与三语路由**：依赖 `0019_game_language.sql`（新增 `Games.language` 与索引），生产发布前必须先执行远程迁移，再部署新 Worker 代码。
+- **用户封禁与 OTP 数据库限速**：依赖 `0016_user_ban.sql` 与 `0017` / `0018` `RateLimit` 表迁移；先跑迁移再发布认证代码，否则 `rateLimit.storage: 'database'` 会因缺表报错。
+- **站方素材协助**：需要先应用 `0011_media_assistance.sql` 与 `0013_media_assistance_system_enroll.sql`，再上线应用代码。迁移为历史作品新增默认关闭的授权状态，并建立内容版本触发器和素材任务表。生成器仍在本地运行，无需新增云端 cron 或 AI 密钥；使用现有 D1/R2 绑定。
 
 ```bash
 cd packages/app

@@ -4,8 +4,7 @@ import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { NextResponse } from 'next/server';
 import * as schema from '@/db/schema';
-import { isAdminUser } from '@/lib/admin';
-import { getSession } from '@/lib/auth-server';
+import { hasAdminRequestAccess } from '@/lib/admin-auth';
 import { normalizeGameLanguage } from '@/lib/games-shared';
 import { revalidatePublicCatalog } from '@/lib/public-cache';
 
@@ -14,27 +13,13 @@ type Props = {
 };
 
 /**
- * 验证管理员访问：ADMIN_PASSWORD Bearer（脚本通道）或 root / 内容管理员 session（后台通道）
- */
-async function validateAdminAccess(req: Request, env: { ADMIN_PASSWORD?: string }): Promise<boolean> {
-  const secret = env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
-  const authHeader = req.headers.get('Authorization');
-  if (secret && authHeader === `Bearer ${secret}`) {
-    return true;
-  }
-
-  const session = await getSession();
-  return Boolean(session?.user?.email && isAdminUser(session.user));
-}
-
-/**
  * GET /api/admin/games/[slug]
  * 获取剧本完整内容
  */
 export async function GET(req: Request, { params }: Props) {
   const { env } = getCloudflareContext();
 
-  if (!(await validateAdminAccess(req, env))) {
+  if (!(await hasAdminRequestAccess(req, env))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -66,7 +51,7 @@ export async function GET(req: Request, { params }: Props) {
 export async function PUT(req: Request, { params }: Props) {
   const { env } = getCloudflareContext();
 
-  if (!(await validateAdminAccess(req, env))) {
+  if (!(await hasAdminRequestAccess(req, env))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -137,7 +122,7 @@ export async function PUT(req: Request, { params }: Props) {
 export async function PATCH(req: Request, { params }: Props) {
   const { env } = getCloudflareContext();
 
-  if (!(await validateAdminAccess(req, env))) {
+  if (!(await hasAdminRequestAccess(req, env))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -184,7 +169,7 @@ export async function PATCH(req: Request, { params }: Props) {
 export async function DELETE(req: Request, { params }: Props) {
   const { env } = getCloudflareContext();
 
-  if (!(await validateAdminAccess(req, env))) {
+  if (!(await hasAdminRequestAccess(req, env))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
