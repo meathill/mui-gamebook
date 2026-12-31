@@ -10,7 +10,8 @@ import {
   QuestionIcon,
   UserIcon,
 } from '@phosphor-icons/react/dist/ssr';
-import type { PlayableGame } from '@roudanio/parser/src/types';
+import type { GameDetail } from '@/lib/games';
+import { AuthorByline, AuthorCard } from '@/components/author/author-profile';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -26,9 +27,17 @@ export { getIntroCollapseMode, type IntroCollapseMode };
 // 书名已经是页面上的 h1。背景故事是 UGC，作者常把章节写成 # 标题，原样渲染会变成第二个 h1。
 const backgroundMarkdownComponents: Components = {
   h1: ({ node: _node, ...props }) => <h2 {...props} />,
+  a: ({ node: _node, href, ...props }) => (
+    <a
+      {...props}
+      href={href}
+      rel={href?.startsWith('/') && !href.startsWith('//') ? undefined : 'nofollow noopener'}
+    />
+  ),
 };
 
 interface TitleMetaRowProps {
+  author?: GameDetail['author'];
   isDarkTheme: boolean;
   authorName?: string;
   updatedAt?: string;
@@ -36,11 +45,11 @@ interface TitleMetaRowProps {
   ratingCount?: number;
 }
 
-function TitleMetaRow({ isDarkTheme, authorName, updatedAt, avgRating, ratingCount }: TitleMetaRowProps) {
+function TitleMetaRow({ author, isDarkTheme, authorName, updatedAt, avgRating, ratingCount }: TitleMetaRowProps) {
   const t = useTranslations('game');
   const rawLocale = useLocale();
   const formatLocale = rawLocale === 'en' || rawLocale === 'ja' ? rawLocale : 'zh';
-  if (!authorName && !updatedAt) return null;
+  if (!author && !authorName && !updatedAt) return null;
 
   const iconClass = isDarkTheme ? '' : 'text-gray-400';
   const rowTextClass = isDarkTheme ? 'text-white/70' : 'text-gray-500';
@@ -48,14 +57,21 @@ function TitleMetaRow({ isDarkTheme, authorName, updatedAt, avgRating, ratingCou
 
   return (
     <div className={`flex items-center justify-center gap-x-4 gap-y-1.5 flex-wrap text-sm ${rowTextClass} mb-4`}>
-      {authorName && (
-        <span className="flex items-center gap-1.5">
-          <UserIcon
-            size={15}
-            className={iconClass}
-          />
-          {t('byAuthor', { name: authorName })}
-        </span>
+      {author ? (
+        <AuthorByline
+          author={author}
+          isDarkTheme={isDarkTheme}
+        />
+      ) : (
+        authorName && (
+          <span className="flex items-center gap-1.5">
+            <UserIcon
+              size={15}
+              className={iconClass}
+            />
+            {t('byAuthor', { name: authorName })}
+          </span>
+        )
       )}
       {updatedAt && (
         <span className="flex items-center gap-1.5">
@@ -152,7 +168,7 @@ function TitleActionGroup({ isDarkTheme, hasSave, hasAudiobook, slug, onStart, o
 }
 
 interface TitleScreenProps {
-  game: PlayableGame;
+  game: GameDetail;
   slug?: string;
   hasSave: boolean;
   onStart: () => void;
@@ -169,8 +185,8 @@ export default function TitleScreen({
   hasSave,
   onStart,
   onRestart,
-  authorName,
-  updatedAt,
+  authorName = game.authorName,
+  updatedAt = game.updatedAt,
   avgRating,
   ratingCount,
 }: TitleScreenProps) {
@@ -213,66 +229,70 @@ export default function TitleScreen({
 
   if (game.title_layout === 'fullscreen') {
     return (
-      <section className="relative flex-1 flex items-center justify-center overflow-hidden min-h-[calc(100svh-4rem)]">
-        <Image
-          src={coverSrc}
-          alt={game.title}
-          fill
-          className="object-cover"
-          preload
-          fetchPriority="high"
-          sizes="100vw"
-          onError={handleCoverError}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/70" />
-        <div className="absolute top-4 right-4 z-10 rounded-full bg-black/40 backdrop-blur-sm">
-          <ShareButton
-            title={game.title}
-            url={shareUrl}
+      <>
+        <section className="relative flex-1 flex items-center justify-center overflow-hidden min-h-[calc(100svh-4rem)]">
+          <Image
+            src={coverSrc}
+            alt={game.title}
+            fill
+            className="object-cover"
+            preload
+            fetchPriority="high"
+            sizes="100vw"
+            onError={handleCoverError}
           />
-        </div>
+          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/70" />
+          <div className="absolute top-4 right-4 z-10 rounded-full bg-black/40 backdrop-blur-sm">
+            <ShareButton
+              title={game.title}
+              url={shareUrl}
+            />
+          </div>
 
-        <div className="relative z-10 w-[min(92vw,44rem)] my-4 sm:my-8 rounded-3xl border border-white/20 bg-white/10 backdrop-blur-xl shadow-2xl p-5 sm:p-6 md:p-10 text-center text-white">
-          <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold mb-2.5 sm:mb-3">{game.title}</h1>
-          {game.tags && game.tags.length > 0 && (
-            <div className="flex gap-2 justify-center flex-wrap mb-3">
-              {game.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-2 py-1 bg-white/15 backdrop-blur-sm rounded text-xs">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )}
-          <TitleMetaRow
-            isDarkTheme={true}
-            authorName={authorName}
-            updatedAt={updatedAt}
-            avgRating={avgRating}
-            ratingCount={ratingCount}
-          />
+          <div className="relative z-10 w-[min(92vw,44rem)] my-4 sm:my-8 rounded-3xl border border-white/20 bg-white/10 backdrop-blur-xl shadow-2xl p-5 sm:p-6 md:p-10 text-center text-white">
+            <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold mb-2.5 sm:mb-3">{game.title}</h1>
+            {game.tags && game.tags.length > 0 && (
+              <div className="flex gap-2 justify-center flex-wrap mb-3">
+                {game.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-2 py-1 bg-white/15 backdrop-blur-sm rounded text-xs">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+            <TitleMetaRow
+              author={game.author}
+              isDarkTheme={true}
+              authorName={authorName}
+              updatedAt={updatedAt}
+              avgRating={avgRating}
+              ratingCount={ratingCount}
+            />
 
-          {game.backgroundStory ? (
-            <div className="text-left prose prose-invert prose-sm max-h-[24svh] sm:max-h-[34svh] overflow-y-auto mb-5 sm:mb-7 mx-auto max-w-2xl leading-relaxed">
-              <ReactMarkdown components={backgroundMarkdownComponents}>{game.backgroundStory}</ReactMarkdown>
-            </div>
-          ) : (
-            <p className="text-white/85 text-base sm:text-lg mb-5 sm:mb-7 max-w-xl mx-auto leading-relaxed">
-              {game.description || t('defaultDescription')}
-            </p>
-          )}
+            {game.backgroundStory ? (
+              <div className="text-left prose prose-invert prose-sm max-h-[24svh] sm:max-h-[34svh] overflow-y-auto mb-5 sm:mb-7 mx-auto max-w-2xl leading-relaxed">
+                <ReactMarkdown components={backgroundMarkdownComponents}>{game.backgroundStory}</ReactMarkdown>
+              </div>
+            ) : (
+              <p className="text-white/85 text-base sm:text-lg mb-5 sm:mb-7 max-w-xl mx-auto leading-relaxed">
+                {game.description || t('defaultDescription')}
+              </p>
+            )}
 
-          <TitleActionGroup
-            isDarkTheme={true}
-            hasSave={hasSave}
-            hasAudiobook={hasAudiobook}
-            slug={slug}
-            onStart={onStart}
-            onRestart={onRestart}
-          />
-        </div>
-      </section>
+            <TitleActionGroup
+              isDarkTheme={true}
+              hasSave={hasSave}
+              hasAudiobook={hasAudiobook}
+              slug={slug}
+              onStart={onStart}
+              onRestart={onRestart}
+            />
+          </div>
+        </section>
+        {game.author && <AuthorCard author={game.author} />}
+      </>
     );
   }
 
@@ -327,6 +347,7 @@ export default function TitleScreen({
 
       <div className="flex-1 p-5 sm:p-6 md:p-8 flex flex-col items-center text-center">
         <TitleMetaRow
+          author={game.author}
           isDarkTheme={false}
           authorName={authorName}
           updatedAt={updatedAt}
@@ -373,6 +394,7 @@ export default function TitleScreen({
           onRestart={onRestart}
         />
       </div>
+      {game.author && <AuthorCard author={game.author} />}
     </div>
   );
 }

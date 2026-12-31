@@ -10,7 +10,7 @@ import {
   trackSceneView,
   trackStartReading,
 } from '@mui-gamebook/site-common/utils';
-import type { PlayableGame } from '@roudanio/parser/src/types';
+import type { GameDetail } from '@/lib/games';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -42,7 +42,7 @@ export default function GamePlayer({
   authorName,
   updatedAt,
 }: {
-  game: PlayableGame & { id?: number; avgRating?: number; ratingCount?: number };
+  game: GameDetail;
   slug: string;
   authorName?: string;
   updatedAt?: string;

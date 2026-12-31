@@ -78,9 +78,14 @@ export async function fetchLiveGameBySlug(slug: string): Promise<GameDetail | nu
       signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return null;
-    const data = (await res.json()) as Parameters<typeof toPlayableGame>[0];
+    const data = (await res.json()) as Parameters<typeof toPlayableGame>[0] & Pick<GameDetail, 'author'>;
     if (!data || typeof data !== 'object') return null;
-    return { ...toPlayableGame(data) };
+    return {
+      ...toPlayableGame(data),
+      author: data.author,
+      authorName: data.author?.name,
+      authorImage: data.author?.avatar ?? undefined,
+    };
   } catch {
     return null;
   }

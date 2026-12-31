@@ -3,6 +3,8 @@ import { toPlayableGame } from '@roudanio/parser/src/utils';
 import type { PlayableGame } from '@roudanio/parser/src/types';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { cache } from 'react';
+import { AUTHOR_COLUMNS, readAuthor, type AuthorRow } from './authors';
+import type { AuthorProfile } from './author-profile';
 import type { GameRow, ParsedGameRow } from '@/types';
 import {
   countTags,
@@ -179,6 +181,7 @@ export async function getRelatedGames(currentSlug: string, tags: string[], limit
  */
 export type GameDetail = PlayableGame & {
   id?: number;
+  author?: AuthorProfile;
   authorName?: string;
   authorImage?: string;
   updatedAt?: string;
@@ -224,48 +227,21 @@ export async function getGameBySlug(
   }
 
   try {
-    let gameRecord = await DB.prepare(
-      `SELECT g.id, g.owner_id, g.published, g.shadow_banned, g.language, g.updated_at, c.content, u.name AS author_name, u.image AS author_image
-FROM Games g
-LEFT JOIN GameContent c ON c.game_id = g.id
-LEFT JOIN user u ON u.id = g.owner_id
-WHERE g.slug = ?`,
-    )
-      .bind(slug)
-      .first<{
-        id: number;
-        owner_id: string | null;
-        published: number;
-        shadow_banned: number;
-        language: string | null;
-        updated_at: number;
-        content: string;
-        author_name: string | null;
-        author_image: string | null;
-      }>();
-
+    const gameQuery = `SELECT g.id, g.published, g.shadow_banned, g.language, g.updated_at, c.content, ${AUTHOR_COLUMNS}
+       FROM Games g LEFT JOIN GameContent c ON c.game_id=g.id
+       LEFT JOIN user u ON u.id=g.owner_id LEFT JOIN AuthorProfiles a ON a.user_id=u.id`;
+    type DetailRow = AuthorRow & {
+      id: number;
+      published: number;
+      shadow_banned: number;
+      language: string | null;
+      updated_at: number;
+      content: string;
+    };
+    let gameRecord = await DB.prepare(`${gameQuery} WHERE g.slug = ?`).bind(slug).first<DetailRow>();
     if (!gameRecord && /^-?\d+$/.test(slug)) {
-      gameRecord = await DB.prepare(
-        `SELECT g.id, g.owner_id, g.published, g.shadow_banned, g.language, g.updated_at, c.content, u.name AS author_name, u.image AS author_image
-FROM Games g
-LEFT JOIN GameContent c ON c.game_id = g.id
-LEFT JOIN user u ON u.id = g.owner_id
-WHERE g.id = ?`,
-      )
-        .bind(Number(slug))
-        .first<{
-          id: number;
-          owner_id: string | null;
-          published: number;
-          shadow_banned: number;
-          language: string | null;
-          updated_at: number;
-          content: string;
-          author_name: string | null;
-          author_image: string | null;
-        }>();
+      gameRecord = await DB.prepare(`${gameQuery} WHERE g.id = ?`).bind(Number(slug)).first<DetailRow>();
     }
-
     if (!gameRecord || !gameRecord.content) {
       return null;
     }
@@ -303,12 +279,15 @@ WHERE g.id = ?`,
     } catch {
       // 旧库无表时静默降级为无评分
     }
+    // 旧 DSL 允许用 frontmatter 放行正文，作者资料仍以数据库的公开状态为准。
+    const canShowAuthor = gameRecord.published === 1 || options?.includeUnpublished;
     return {
       ...toPlayableGame(result.data),
       language: normalizeGameLanguage(gameRecord.language ?? result.data.language),
       id: gameRecord.id,
-      authorName: gameRecord.author_name ?? undefined,
-      authorImage: gameRecord.author_image ?? undefined,
+      author: canShowAuthor ? readAuthor(gameRecord) : undefined,
+      authorName: canShowAuthor ? gameRecord.author_name || undefined : undefined,
+      authorImage: canShowAuthor ? gameRecord.author_image || undefined : undefined,
       updatedAt,
       avgRating,
       ratingCount,

@@ -403,7 +403,7 @@
     "author": {
       "anonymous": "Anonymous",
       "profile": "Author profile",
-      "allWorks": "{count, plural, one {View # game} other {View all # games}}",
+      "allWorks": "All games ({count})",
       "works": "Published games",
       "title": "Games by {name}",
       "about": "About the author"

@@ -279,9 +279,21 @@ title: "测试作品"
     }
 
     it('返回作者昵称、头像与更新 ISO 时间（秒级时间戳）', async () => {
-      mockGameRecord();
-
+      mockGameRecord({
+        author_code: '123456789abc',
+        author_count: 2,
+        author_bio: '介绍',
+        author_links: '["https://example.org/"]',
+      });
       const game = await getGameBySlug('test-game');
+      expect(game?.author).toEqual({
+        name: '作者甲',
+        avatar: 'https://example.com/a.png',
+        code: '123456789abc',
+        count: 2,
+        bio: '介绍',
+        links: ['https://example.org/'],
+      });
 
       expect(game).not.toBeNull();
       expect(game?.authorName).toBe('作者甲');
@@ -322,10 +334,23 @@ title: "测试作品"
       expect(await getGameBySlug('draft-game')).toBeNull();
     });
 
+    it('历史 DSL 标记为发布但数据库已下架时，不对外展示未公开的作者资料', async () => {
+      mockGameRecord({
+        published: 0,
+        author_code: '123456789abc',
+        author_bio: '草稿简介',
+        content: VALID_CONTENT.replace('title:', 'published: true\ntitle:'),
+      });
+      const game = await getGameBySlug('legacy-game');
+      expect(game?.author).toBeUndefined();
+      expect(game?.authorName).toBeUndefined();
+    });
+
     it('经过鉴权的预览可以显式读取未发布作品', async () => {
-      mockGameRecord({ published: 0 });
+      mockGameRecord({ published: 0, author_code: '123456789abc', author_count: 0 });
 
       const game = await getGameBySlug('-2155', { includeUnpublished: true });
+      expect(game?.author?.count).toBe(0);
 
       expect(game?.title).toBe('测试作品');
     });

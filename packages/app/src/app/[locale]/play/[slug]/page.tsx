@@ -1,5 +1,5 @@
-import { formatLongDate, getPublicSiteUrl } from '@mui-gamebook/site-common/utils';
-import { ClockIcon, GlobeIcon, QuestionIcon, UserIcon } from '@phosphor-icons/react/dist/ssr';
+import { getPublicSiteUrl } from '@mui-gamebook/site-common/utils';
+import { GlobeIcon } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
@@ -7,7 +7,6 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import GamePlayer from '@/components/GamePlayer';
 import { GamePlayerImmersive } from '@/components/game-player';
 import CommentDialog from '@/components/game-player/CommentDialog';
-import RatingSummary from '@/components/game-player/RatingSummary';
 import JsonLd from '@/components/JsonLd';
 import PlayWebMcpTools from '@/components/PlayWebMcpTools';
 import RelatedGames from '@/components/RelatedGames';
@@ -61,7 +60,13 @@ function buildGameJsonLd(game: GameForLd, slug: string, locale: Locale, labels: 
     gamePlatform: 'Web browser',
     inLanguage: LOCALE_BCP47[gameLanguage],
     dateModified: game.updatedAt || undefined,
-    author: game.authorName ? { '@type': 'Person', name: game.authorName } : undefined,
+    author: game.authorName
+      ? {
+          '@type': 'Person',
+          name: game.authorName,
+          url: game.author?.count ? baseUrl + withLocalePrefix(`/authors/${game.author.code}`, locale) : undefined,
+        }
+      : undefined,
     publisher: { '@type': 'Organization', name: LOCALE_SITE_NAME[locale], url: baseUrl },
     aggregateRating:
       game.ratingCount && game.ratingCount > 0 && typeof game.avgRating === 'number'
@@ -157,9 +162,8 @@ export default async function PlayPage({ params }: Props) {
   const { locale: rawLocale, slug } = await params;
   const locale: Locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
   setRequestLocale(locale);
-  const [game, t, tHeader, tCommon] = await Promise.all([
+  const [game, tHeader, tCommon] = await Promise.all([
     cachedGetGameBySlug(slug),
-    getTranslations('game'),
     getTranslations('header'),
     getTranslations('common'),
   ]);
@@ -225,8 +229,6 @@ export default async function PlayPage({ params }: Props) {
         <GamePlayerImmersive
           game={game}
           slug={slug}
-          authorName={game.authorName}
-          updatedAt={game.updatedAt}
         />
 
         {game.tags && game.tags.length > 0 && (
@@ -258,8 +260,6 @@ export default async function PlayPage({ params }: Props) {
           <GamePlayer
             game={game}
             slug={slug}
-            authorName={game.authorName}
-            updatedAt={game.updatedAt}
           />
         </>
       ) : (
@@ -298,41 +298,6 @@ export default async function PlayPage({ params }: Props) {
             {languageNotice}
           </nav>
 
-          {(game.authorName || game.updatedAt) && (
-            <div className="px-4 sm:px-0 pb-4 flex items-center gap-4 flex-wrap text-sm text-gray-500">
-              {game.authorName && (
-                <span className="flex items-center gap-1.5">
-                  <UserIcon
-                    size={15}
-                    className="text-gray-400"
-                  />
-                  {t('byAuthor', { name: game.authorName })}
-                </span>
-              )}
-              {game.updatedAt && (
-                <span className="flex items-center gap-1.5">
-                  <ClockIcon
-                    size={15}
-                    className="text-gray-400"
-                  />
-                  {t('updatedAt', { date: formatLongDate(game.updatedAt, locale) })}
-                </span>
-              )}
-              <RatingSummary
-                avg={game.avgRating}
-                count={game.ratingCount}
-              />
-              <Link
-                href="/how-to-play"
-                className="flex items-center gap-1.5 text-orange-600 hover:text-orange-700 font-medium transition-colors ms-auto">
-                <QuestionIcon
-                  size={15}
-                  weight="fill"
-                />
-                {t('howToPlay')}
-              </Link>
-            </div>
-          )}
           <div className="bg-white sm:shadow-xl sm:rounded-2xl overflow-hidden">
             <GamePlayer
               game={game}

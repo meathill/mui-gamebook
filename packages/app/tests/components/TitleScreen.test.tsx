@@ -247,7 +247,7 @@ describe('TitleScreen', () => {
     expect(screen.getByText(/作者甲/)).toBeInTheDocument();
   });
 
-  it('不传作者信息时不渲染作者行（经典播放页已有，不重复）', () => {
+  it('无作者信息时不渲染署名', () => {
     renderWithProviders(
       <TitleScreen
         game={baseGame}
@@ -370,4 +370,36 @@ describe('TitleScreen', () => {
     expect(screen.getByText('How do interactive novels work?').closest('a')).toHaveAttribute('href', '/how-to-play');
     expect(screen.getByText(/Updated October 1[89], 2026/)).toBeInTheDocument();
   });
+});
+
+it.each(['classic', 'fullscreen'] as const)('%s 标题保留一处署名和一张名片，放在开始按钮后', (title_layout) => {
+  const author = { name: '林野', count: 2, code: 'abc123', bio: '我写怪谈', avatar: null, links: [] };
+  const game = { ...baseGame, title_layout, author };
+  renderWithProviders(
+    <TitleScreen
+      game={game}
+      hasSave={false}
+      onStart={vi.fn()}
+      onRestart={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole('link', { name: 'By 林野' })).toHaveAttribute('href', '/authors/abc123');
+  const card = screen.getByRole('complementary', { name: 'About the author' });
+  expect(card).toHaveTextContent('我写怪谈');
+  expect(
+    screen.getByRole('button', { name: 'Start Adventure' }).compareDocumentPosition(card) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});
+
+it('背景介绍中的站外链接也阻止搜索权重传递和窗口访问', () => {
+  renderWithProviders(
+    <TitleScreen
+      game={{ ...baseGame, backgroundStory: '[个人网站](https://example.org)' }}
+      hasSave={false}
+      onStart={vi.fn()}
+      onRestart={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole('link', { name: '个人网站' })).toHaveAttribute('rel', 'nofollow noopener');
 });

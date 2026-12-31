@@ -14,7 +14,8 @@ import {
   trackSceneView,
   trackStartReading,
 } from '@mui-gamebook/site-common/utils';
-import type { PlayableGame, PlayableScene, TextBoxPosition } from '@roudanio/parser/src/types';
+import type { GameDetail } from '@/lib/games';
+import type { PlayableScene, TextBoxPosition } from '@roudanio/parser/src/types';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { useDialog } from '@/components/Dialog';
@@ -57,7 +58,7 @@ export default function GamePlayerImmersive({
   authorName,
   updatedAt,
 }: {
-  game: PlayableGame & { id?: number; avgRating?: number; ratingCount?: number };
+  game: GameDetail;
   slug: string;
   authorName?: string;
   updatedAt?: string;

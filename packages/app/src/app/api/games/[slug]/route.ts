@@ -4,6 +4,7 @@ import { drizzle } from 'drizzle-orm/d1';
 import { and, eq, sql } from 'drizzle-orm';
 import * as schema from '@/db/schema';
 import { parse } from '@roudanio/parser';
+import { getAuthorForOwner } from '@/lib/authors';
 import { getSession } from '@/lib/auth-server';
 import { PRIVATE_GAME_CACHE_CONTROL, PUBLISHED_GAME_CACHE_CONTROL } from '@/lib/public-cache';
 
@@ -91,6 +92,8 @@ export async function GET(request: Request, { params }: Props) {
   }
   const finalGame = {
     ...result.data,
+    author:
+      game.ownerId && game.published && !game.shadowBanned ? await getAuthorForOwner(env.DB, game.ownerId) : undefined,
     title: game.title,
     description: game.description,
     backgroundStory: game.backgroundStory,

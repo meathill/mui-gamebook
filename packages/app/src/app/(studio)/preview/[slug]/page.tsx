@@ -91,16 +91,12 @@ export default async function PreviewPage({ params }: Props) {
         <GamePlayerImmersive
           game={game}
           slug={slug}
-          authorName={game.authorName}
-          updatedAt={game.updatedAt}
         />
       ) : game.title_layout === 'fullscreen' ? (
         <div className="flex flex-col grow">
           <GamePlayer
             game={game}
             slug={slug}
-            authorName={game.authorName}
-            updatedAt={game.updatedAt}
           />
         </div>
       ) : (
