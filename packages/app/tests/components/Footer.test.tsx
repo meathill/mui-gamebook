@@ -5,6 +5,7 @@ import enMessages from '../../src/i18n/messages/en.json';
 import jaMessages from '../../src/i18n/messages/ja.json';
 import zhMessages from '../../src/i18n/messages/zh.json';
 
+const route = vi.fn(() => '/games');
 const intlReplaceMock = vi.fn();
 const nextRefreshMock = vi.fn();
 
@@ -16,7 +17,7 @@ vi.mock('@/i18n/navigation', () => ({
       {children}
     </a>
   ),
-  usePathname: () => '/games',
+  usePathname: () => route(),
   useRouter: () => ({ replace: intlReplaceMock }),
 }));
 
@@ -37,6 +38,18 @@ describe('Footer', () => {
       </NextIntlClientProvider>,
     );
   }
+
+  it.each([
+    '/authors/0123456789ab',
+    '/play/book',
+    '/preview/-3462',
+  ])('%s 的页脚站外链接包含 nofollow 和 noopener', (path) => {
+    route.mockReturnValueOnce(path);
+    const { container } = renderFooter();
+    for (const link of container.querySelectorAll('a[href^="https:"]')) {
+      expect(link.getAttribute('rel')?.split(' ')).toEqual(expect.arrayContaining(['nofollow', 'noopener']));
+    }
+  });
 
   it('渲染品牌 + 三个分组列', () => {
     renderFooter();

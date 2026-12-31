@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ShareNetworkIcon, CopyIcon, CheckIcon } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,10 @@ interface ShareButtonProps {
 
 export default function ShareButton({ title, url, className = '' }: ShareButtonProps) {
   const [copied, setCopied] = useState(false);
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => {
+    setCanShare(typeof navigator.share === 'function');
+  }, []);
   const locale = useLocale();
   const t = useTranslations('share');
   const tHeader = useTranslations('header');
@@ -51,18 +55,10 @@ export default function ShareButton({ title, url, className = '' }: ShareButtonP
     }
   };
 
-  const shareToWeibo = () => {
-    const weiboUrl = `https://service.weibo.com/share/share.php?url=${encodeURIComponent(url)}&title=${encodeURIComponent(t('shareTitle', { title }))}`;
-    window.open(weiboUrl, '_blank', 'width=600,height=400');
-  };
+  const weiboUrl = `https://service.weibo.com/share/share.php?url=${encodeURIComponent(url)}&title=${encodeURIComponent(t('shareTitle', { title }))}`;
+  const twitterUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(t('shareTitle', { title }))}`;
 
-  const shareToTwitter = () => {
-    const twitterUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(t('shareTitle', { title }))}`;
-    window.open(twitterUrl, '_blank', 'width=600,height=400');
-  };
-
-  // 如果支持原生分享，直接显示按钮
-  if ('share' in navigator) {
+  if (canShare) {
     return (
       <div className={className}>
         <Button
@@ -94,13 +90,23 @@ export default function ShareButton({ title, url, className = '' }: ShareButtonP
             {copied ? t('copied') : t('copyLink')}
           </DropdownMenuItem>
           {locale === 'zh' && (
-            <DropdownMenuItem onClick={shareToWeibo}>
-              <span className="flex h-4 w-4 items-center justify-center font-bold text-red-500">微</span>
-              Weibo
+            <DropdownMenuItem asChild>
+              <a
+                href={weiboUrl}
+                target="_blank"
+                rel="nofollow noopener">
+                <span className="flex h-4 w-4 items-center justify-center font-bold text-red-500">微</span>
+                Weibo
+              </a>
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onClick={shareToTwitter}>
-            <span className="flex h-4 w-4 items-center justify-center">𝕏</span>X / Twitter
+          <DropdownMenuItem asChild>
+            <a
+              href={twitterUrl}
+              target="_blank"
+              rel="nofollow noopener">
+              <span className="flex h-4 w-4 items-center justify-center">𝕏</span>X / Twitter
+            </a>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

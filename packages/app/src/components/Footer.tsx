@@ -46,6 +46,8 @@ export default function Footer() {
   const intlRouter = useRouter();
   const intlPathname = usePathname();
   const nextRouter = useNextRouter();
+  const isAuthorSurface = /^\/(play|preview|authors|my\/author)(\/|$)/.test(intlPathname);
+  const externalRel = isAuthorSurface ? 'nofollow noopener' : 'noopener';
 
   function handleSelectLocale(next: Locale) {
     if (next === currentLocale) return;
@@ -121,7 +123,7 @@ export default function Footer() {
                 <a
                   href="https://meathill.com"
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel={`${externalRel} noreferrer`}
                   className="hover:text-gray-900 hover:underline transition-colors">
                   {chunks}
                 </a>
@@ -133,14 +135,14 @@ export default function Footer() {
             <a
               href="https://firstlook.tools"
               target="_blank"
-              rel="noopener noreferrer"
+              rel={`${externalRel} noreferrer`}
               className="text-gray-500 hover:text-gray-900 text-sm transition-colors whitespace-nowrap">
               Featured on First Look
             </a>
             <a
               href="https://www.traffiklist.com/p/muistory"
               target="_blank"
-              rel="noopener"
+              rel={externalRel}
               className="inline-flex shrink-0"
               aria-label="Featured on Traffiklist">
               <img
