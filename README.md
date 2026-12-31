@@ -30,7 +30,8 @@ MUI Gamebook 是一个创新的平台，旨在创建、游玩和分发由 AI 辅
 |------|------|
 | `/` | 首页：展示最新游戏、产品特色和 FAQ |
 | `/games` | 全部剧本列表，支持分页 |
-| `/play/[slug]` | 游戏详情和播放页面 |
+| `/play/[slug]` | 游戏详情、作者名片和播放页面 |
+| `/authors/[code]` | 作者主页和公开作品集，首次发布后自动开放，改笔名时地址不变 |
 | `/tags` | 标签浏览 |
 | `/interactive-fiction` | 互动小说主题页 |
 | `/how-to-play` | 玩法指南 |
@@ -40,6 +41,7 @@ MUI Gamebook 是一个创新的平台，旨在创建、游玩和分发由 AI 辅
 | `/skills` | Agent Skills 介绍 |
 | `/open` | 开放数据与开发者信息 |
 | `/my` | 个人中心：我的作品、API Key、设置 |
+| `/my/author` | 编辑笔名、头像、简介和最多 3 个外链，预览作者名片 |
 | `/admin` | 管理后台入口 |
 | `/sign-in` | 登录页面 |
 | `/preview/[slug]` | 作者预览未发布作品（noindex，不参与缓存） |
@@ -99,7 +101,7 @@ pnpm install
 # 创建数据库（如果尚未创建）
 # wrangler d1 create mui-gamebook
 
-# 执行 migrations/ 下的全部迁移（0000_init.sql … 0010_game_ratings.sql，共 11 个）
+# 执行 migrations/ 下的全部迁移（按文件名顺序应用，含 0020_author_profiles.sql）
 pnpm --filter @mui-gamebook/app run db:migrate:local
 
 # 修改 schema 后重新生成迁移
