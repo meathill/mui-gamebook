@@ -37,7 +37,7 @@ function Harness({
 describe('目标场景选择', () => {
   it.each(['choice', 'redirect'] as const)('%s 提供实际下拉框，已有值不隐藏其他候选', (kind) => {
     render(<Harness kind={kind} />);
-    const select = screen.getByRole('combobox', { name: '目标场景' });
+    const select = screen.getByRole('combobox', { name: '跳转到场景' });
     expect(select.tagName).toBe('SELECT');
     expect(select).toHaveValue('room');
     for (const name of ['start', 'room', '森林']) expect(screen.getByRole('option', { name })).toBeInTheDocument();
@@ -52,7 +52,7 @@ describe('目标场景选择', () => {
     expect(input).toHaveValue('');
     fireEvent.change(input, { target: { value: '书房' } });
     fireEvent.click(screen.getByLabelText('新建目标场景并连接'));
-    expect(screen.getByRole('combobox', { name: '目标场景' })).toHaveValue('');
+    expect(screen.getByRole('combobox', { name: '跳转到场景' })).toHaveValue('');
     expect(screen.queryByRole('option', { name: '书房' })).toBeNull();
   });
 
@@ -63,7 +63,7 @@ describe('目标场景选择', () => {
         target="missing"
       />,
     );
-    expect(screen.getByRole('combobox', { name: '目标场景' })).toHaveValue('missing');
+    expect(screen.getByRole('combobox', { name: '跳转到场景' })).toHaveValue('missing');
     expect(screen.getByRole('option', { name: 'missing（场景不存在，请重新选择）' })).toBeDisabled();
   });
 });

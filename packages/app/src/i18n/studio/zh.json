@@ -654,7 +654,8 @@
         "addDescription": "填写后插入剧情，之后仍可直接修改文字或再次打开表单。",
         "cancel": "取消",
         "save": "保存修改",
-        "insert": "插入"
+        "insert": "插入",
+        "choiceDescription": "选项会出现在所选场景的末尾。读者点击选项后，会进入你指定的目标场景。"
       },
       "asset": {
         "prompt": "素材描述",
@@ -677,7 +678,7 @@
         "choiceTextPlaceholder": "例如：走进森林",
         "newSceneName": "新场景名称",
         "newSceneNamePlaceholder": "例如：森林入口",
-        "targetScene": "目标场景",
+        "targetScene": "跳转到场景",
         "selectTarget": "请选择目标场景",
         "noScenes": "暂无可选场景，请新建",
         "missingScene": "{name}（场景不存在，请重新选择）",
@@ -700,7 +701,9 @@
         "thenText": "条件成立时的文字",
         "thenTextHint": "支持变量与嵌套条件；可以换行，但不能插入空行。",
         "hasElse": "条件不成立时显示其他文字",
-        "elseText": "条件不成立时的文字"
+        "elseText": "条件不成立时的文字",
+        "sourceScene": "添加到场景",
+        "selectSource": "请选择选项所属场景"
       },
       "expression": {
         "defaultLabel": "表达式",

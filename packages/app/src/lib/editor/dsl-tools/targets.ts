@@ -75,7 +75,7 @@ export function findDslTarget(doc: ProseMirrorNode, kind: DslToolKind, position:
     .sort((a, b) => a.to - a.from - (b.to - b.from))[0];
 }
 
-export function findSceneRange(doc: ProseMirrorNode, position: number) {
+export function findSceneRange(doc: ProseMirrorNode, position: number | string) {
   const headings: Array<{ id: string; from: number; contentFrom: number; to: number }> = [];
   doc.forEach((node, offset) => {
     if (node.type.name === 'heading' && node.attrs.level === 1)
@@ -87,6 +87,11 @@ export function findSceneRange(doc: ProseMirrorNode, position: number) {
       });
   });
   for (let index = 0; index < headings.length - 1; index++) headings[index].to = headings[index + 1].from;
+  if (typeof position === 'string') {
+    const matches = headings.filter((heading) => heading.id === position);
+    if (matches.length > 1) throw new Error('场景名称重复，请先修改重名场景');
+    return matches[0];
+  }
   return (
     headings.find((heading) => position >= heading.from && position < heading.to) ??
     (position === doc.content.size ? headings.at(-1) : undefined)

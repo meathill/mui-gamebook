@@ -22,6 +22,7 @@ export interface DslDraft {
   kind: DslToolKind;
   name: string;
   text: string;
+  sourceScene?: string;
   target: string;
   createTarget: boolean;
   condition: string;

@@ -84,7 +84,13 @@ export default function DslToolDialog({
               {t(session.target ? 'dialog.editTitle' : 'dialog.addTitle', { label: t(`labels.${draft.kind}`) })}
             </DialogTitle>
             <DialogDescription>
-              {t(session.target ? 'dialog.editDescription' : 'dialog.addDescription')}
+              {t(
+                session.target
+                  ? 'dialog.editDescription'
+                  : draft.kind === 'choice'
+                    ? 'dialog.choiceDescription'
+                    : 'dialog.addDescription',
+              )}
             </DialogDescription>
           </DialogHeader>
           <div className="min-h-0 space-y-5 overflow-y-auto px-5 py-5">

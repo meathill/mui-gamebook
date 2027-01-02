@@ -654,7 +654,8 @@
         "addDescription": "Insert into the story now. You can edit the text directly or reopen this form anytime.",
         "cancel": "Cancel",
         "save": "Save Changes",
-        "insert": "Insert"
+        "insert": "Insert",
+        "choiceDescription": "The choice appears at the end of the selected scene. Readers who pick it go to the destination scene."
       },
       "asset": {
         "prompt": "Prompt / Description",
@@ -677,7 +678,7 @@
         "choiceTextPlaceholder": "e.g., Enter the forest",
         "newSceneName": "New scene name",
         "newSceneNamePlaceholder": "e.g., forest_entrance",
-        "targetScene": "Target scene",
+        "targetScene": "Go to scene",
         "selectTarget": "Select a target scene",
         "noScenes": "No scenes available. Create a new one.",
         "missingScene": "{name} (scene not found, please reselect)",
@@ -700,7 +701,9 @@
         "thenText": "Text when true",
         "thenTextHint": "Supports variables and nested conditions; line breaks are allowed, but no blank lines.",
         "hasElse": "Show alternative text when false",
-        "elseText": "Text when false"
+        "elseText": "Text when false",
+        "sourceScene": "Add to scene",
+        "selectSource": "Choose where the choice appears"
       },
       "expression": {
         "defaultLabel": "Expression",

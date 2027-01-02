@@ -23,9 +23,12 @@ export interface DslEditSession {
 export function beginDslSession(editor: Editor, request: DslToolRequest, characters: string[]): DslEditSession {
   const { doc, selection } = editor.state;
   const anchor = request.position ?? selection.from;
-  const target = request.slashRange
-    ? findSceneAsset(doc, request.kind, anchor)
-    : (findDslTarget(doc, request.kind, anchor) ?? findSceneAsset(doc, request.kind, anchor));
+  // 工具栏明确要求新增，只有点击正文标记时才编辑已有场景或选项。
+  const isAdding = request.position === undefined && (request.kind === 'choice' || request.kind === 'scene');
+  const target =
+    request.slashRange || isAdding
+      ? findSceneAsset(doc, request.kind, anchor)
+      : (findDslTarget(doc, request.kind, anchor) ?? findSceneAsset(doc, request.kind, anchor));
   const session: DslEditSession = {
     id: crypto.randomUUID(),
     draft: createDslDraft(request.kind),
@@ -37,6 +40,7 @@ export function beginDslSession(editor: Editor, request: DslToolRequest, charact
     slashRange: request.slashRange ? { ...request.slashRange } : undefined,
     slashText: request.slashRange ? doc.textBetween(request.slashRange.from, request.slashRange.to) : undefined,
   };
+  if (request.kind === 'choice' && !target) session.draft.sourceScene = session.sceneId ?? '';
   if (request.kind === 'scene' && !session.sceneId && !doc.textContent.trim()) session.draft.name = 'start';
   try {
     if (target)

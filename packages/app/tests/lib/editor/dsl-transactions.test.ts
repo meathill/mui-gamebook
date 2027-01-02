@@ -119,8 +119,19 @@ describe('DSL 定点编辑事务', () => {
     const before = getEditorMarkdown(editor);
     const session = beginDslSession(editor, { kind: 'choice', position: 10, slashRange: { from: 8, to: 11 } }, []);
     expect(getEditorMarkdown(editor)).toBe(before);
-    applyDslEdit(editor, session, { ...session.draft, text: '走', target: 'room' }, context);
+    applyDslEdit(editor, session, { ...session.draft, text: '走', sourceScene: 'room', target: 'start' }, context);
+    expect(getEditorMarkdown(editor)).toMatch(/# room[\s\S]*\[走\] -> start/);
     editor.commands.undo();
+    expect(getEditorMarkdown(editor)).toBe(before);
+  });
+
+  it.each(['# start', '# start\n\n# room\n\n# room'])('所属场景被删除或重名时不写入其他位置 %s', (body) => {
+    const editor = setup(body);
+    const session = beginDslSession(editor, { kind: 'choice' }, []);
+    const before = getEditorMarkdown(editor);
+    expect(() =>
+      applyDslEdit(editor, session, { ...session.draft, sourceScene: 'room', target: 'start', text: '返回' }, context),
+    ).toThrow('场景');
     expect(getEditorMarkdown(editor)).toBe(before);
   });
 });

@@ -54,6 +54,41 @@ beforeEach(() => {
 });
 
 describe('快速工具的双向表单', () => {
+  it('在选项上连续点添加，保留原选项并能改选所属场景', async () => {
+    const onChange = vi.fn();
+    render(<Harness onChange={onChange} />);
+    const editor = await getEditor();
+    const choice = findDslTargets(editor.state.doc).find((item) => item.kind === 'choice')!;
+    act(() => {
+      editor.commands.setTextSelection(choice.from);
+    });
+    for (const text of ['返回', '再走一次']) {
+      fireEvent.click(screen.getByRole('button', { name: '添加选项' }));
+      expect(screen.getByLabelText('选项文字')).toHaveValue('');
+      const source = screen.getByRole('combobox', { name: '添加到场景' });
+      expect(source).toHaveValue(text === '返回' ? 'start' : 'room');
+      fireEvent.change(source, { target: { value: 'room' } });
+      fireEvent.change(screen.getByLabelText('选项文字'), { target: { value: text } });
+      fireEvent.change(screen.getByRole('combobox', { name: '跳转到场景' }), { target: { value: 'start' } });
+      fireEvent.click(screen.getByRole('button', { name: '插入' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    }
+    const result = parse(onChange.mock.calls.at(-1)![0]);
+    if (!result.success) throw new Error(result.error);
+    expect(result.data.scenes.start.nodes.at(-1)).toMatchObject({ text: '开门', nextSceneId: 'room' });
+    expect(result.data.scenes.room.nodes.slice(-2)).toMatchObject([
+      { text: '返回', nextSceneId: 'start' },
+      { text: '再走一次', nextSceneId: 'start' },
+    ]);
+  });
+
+  it('光标停在 start 标题上时新建场景不会重命名开场', async () => {
+    render(<Harness />);
+    await getEditor();
+    fireEvent.click(screen.getByRole('button', { name: '新建场景' }));
+    expect(screen.getByLabelText('场景名称')).toHaveValue('');
+  });
+
   it('从已有选项的下拉框选择另一个场景并回写目标', async () => {
     const onChange = vi.fn();
     render(<Harness onChange={onChange} />);
@@ -62,7 +97,7 @@ describe('快速工具的双向表单', () => {
     act(() => {
       requestDslTool(editor, { kind: 'choice', position: target.from });
     });
-    const select = screen.getByRole('combobox', { name: '目标场景' });
+    const select = screen.getByRole('combobox', { name: '跳转到场景' });
     expect(select.tagName).toBe('SELECT');
     fireEvent.change(select, { target: { value: 'start' } });
     fireEvent.click(screen.getByRole('button', { name: '保存修改' }));

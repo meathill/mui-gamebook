@@ -50,7 +50,9 @@ export function applyDslEdit(
   const tr = closeHistory(editor.state.tr);
   if (session.slashRange) tr.delete(session.slashRange.from, session.slashRange.to);
   const anchor = tr.mapping.map(session.anchor);
-  const scene = findSceneRange(tr.doc, anchor);
+  const sourceScene = draft.kind === 'choice' && !session.target ? draft.sourceScene : undefined;
+  const scene = findSceneRange(tr.doc, sourceScene ?? anchor);
+  if (sourceScene && !scene) throw new Error('选项所属场景已不存在，请重新选择');
   if (!scene && draft.kind !== 'scene') throw new Error('请先新建场景，再添加剧情内容');
   let focus = anchor;
   if (session.target) {

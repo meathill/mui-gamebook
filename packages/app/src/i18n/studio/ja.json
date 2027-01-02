@@ -654,7 +654,8 @@
         "addDescription": "ストーリーに挿入します。後からテキストを直接編集したり、再度フォームを開いたりできます。",
         "cancel": "キャンセル",
         "save": "変更を保存",
-        "insert": "挿入"
+        "insert": "挿入",
+        "choiceDescription": "選んだシーンの末尾に選択肢を追加します。読者が選ぶと、指定した移動先のシーンに進みます。"
       },
       "asset": {
         "prompt": "素材の説明",
@@ -677,7 +678,7 @@
         "choiceTextPlaceholder": "例：森に入る",
         "newSceneName": "新規シーン名",
         "newSceneNamePlaceholder": "例：森の入口",
-        "targetScene": "移動先シーン",
+        "targetScene": "移動先のシーン",
         "selectTarget": "移動先シーンを選択",
         "noScenes": "シーンがありません。新規作成してください",
         "missingScene": "{name}（存在しないシーンです。選び直してください）",
@@ -700,7 +701,9 @@
         "thenText": "条件を満たす時のテキスト",
         "thenTextHint": "変数や入れ子条件が使えます。改行は可能ですが空行は入れられません。",
         "hasElse": "条件を満たさない時に別テキストを表示",
-        "elseText": "条件を満たさない時のテキスト"
+        "elseText": "条件を満たさない時のテキスト",
+        "sourceScene": "選択肢を追加するシーン",
+        "selectSource": "追加先のシーンを選択"
       },
       "expression": {
         "defaultLabel": "式",

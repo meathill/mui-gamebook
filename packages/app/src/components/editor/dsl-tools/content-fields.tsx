@@ -29,6 +29,14 @@ export default function ContentFields({ draft, onChange, scenes, variables, char
           hint={t('sceneNameHint')}
         />
       )}
+      {draft.kind === 'choice' && draft.sourceScene !== undefined && (
+        <SceneField
+          scenes={scenes}
+          field="sourceScene"
+          value={draft.sourceScene}
+          onChange={(sourceScene) => onChange({ sourceScene })}
+        />
+      )}
       {draft.kind === 'choice' && (
         <TextField
           label={t('choiceText')}
@@ -50,31 +58,12 @@ export default function ContentFields({ draft, onChange, scenes, variables, char
                 onChange={(target) => onChange({ target })}
               />
             ) : (
-              <SelectField
-                label={t('targetScene')}
+              <SceneField
+                scenes={scenes}
+                field="targetScene"
                 value={draft.target}
                 onChange={(target) => onChange({ target })}
-                required>
-                <option
-                  value=""
-                  disabled>
-                  {scenes.length ? t('selectTarget') : t('noScenes')}
-                </option>
-                {draft.target && !scenes.includes(draft.target) && (
-                  <option
-                    value={draft.target}
-                    disabled>
-                    {t('missingScene', { name: draft.target })}
-                  </option>
-                )}
-                {scenes.map((name) => (
-                  <option
-                    key={name}
-                    value={name}>
-                    {name}
-                  </option>
-                ))}
-              </SelectField>
+              />
             )}
             <label className="flex items-center gap-2 text-sm text-gray-600">
               <Checkbox
@@ -194,5 +183,46 @@ export default function ContentFields({ draft, onChange, scenes, variables, char
         </>
       )}
     </>
+  );
+}
+
+function SceneField({
+  scenes,
+  field,
+  value,
+  onChange,
+}: {
+  scenes: string[];
+  field: 'sourceScene' | 'targetScene';
+  value: string;
+  onChange: (scene: string) => void;
+}) {
+  const t = useTranslations('editor.dslTools.content');
+  return (
+    <SelectField
+      label={t(field)}
+      value={value}
+      onChange={onChange}
+      required>
+      <option
+        value=""
+        disabled>
+        {scenes.length ? t(field === 'sourceScene' ? 'selectSource' : 'selectTarget') : t('noScenes')}
+      </option>
+      {value && !scenes.includes(value) && (
+        <option
+          value={value}
+          disabled>
+          {t('missingScene', { name: value })}
+        </option>
+      )}
+      {Array.from(new Set(scenes), (name) => (
+        <option
+          key={name}
+          value={name}>
+          {name}
+        </option>
+      ))}
+    </SelectField>
   );
 }
