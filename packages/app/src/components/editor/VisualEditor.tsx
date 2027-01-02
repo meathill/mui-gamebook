@@ -22,8 +22,7 @@ import '@xyflow/react/dist/style.css';
 import './editor.css';
 import { WEBMCP_TOOLS } from '@mui-gamebook/webmcp';
 import { hasSubstantialScript } from '@/lib/editor/generate-script';
-import { useEditorData } from '@/lib/editor/useEditorData';
-import { useEditorViewSync } from '@/lib/editor/use-editor-view-sync';
+import { useEditorScript } from '@/lib/editor/use-editor-script';
 import { useFlowNodeHandlers } from '@/lib/editor/useFlowNodeHandlers';
 import { useWebMcpTools } from '@/lib/editor/useWebMcpTools';
 import { useEditorStore } from '@/lib/editor/store';
@@ -37,7 +36,6 @@ import RichEditor, { type RichEditorHandle } from '@/components/editor/RichEdito
 import EditorSkeleton from '@/components/editor/editor-skeleton';
 import { useDialog } from '@/components/Dialog';
 import { useUnsavedChangesWarning, useUndoRedoShortcuts } from '@/hooks/useUndoRedo';
-import { useAutoSave, type SaveStatus } from '@/hooks/useAutoSave';
 
 // 非首屏重组件按需加载：设置 tab 的 @uiw/react-md-editor 是首屏包体积大头之一
 const EditorSettingsTab = dynamic(() => import('@/components/editor/EditorSettingsTab'), {
@@ -74,7 +72,6 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
 
   // Store UI 状态
   const activeTab = useEditorStore((s) => s.activeTab);
-  const setViewMode = useEditorStore((s) => s.setViewMode);
   const chatOpen = useEditorStore((s) => s.chatOpen);
   const setChatOpen = useEditorStore((s) => s.setChatOpen);
   const leftSidebarOpen = useEditorStore((s) => s.leftSidebarOpen);
@@ -93,10 +90,9 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
 
   const [sceneIds, setSceneIds] = useState<string[]>([]);
   const [editorHandle, setEditorHandle] = useState<RichEditorHandle | null>(null);
-  const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
-
   const {
     originalGame,
+    updateSettings,
     setOriginalGame,
     slug,
     setSlug,
@@ -105,39 +101,13 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
     loading,
     saving,
     error,
-    handleSave: saveGame,
-    cloudSave,
-    handleScriptImport,
-    initialFlow,
-    scanAndRegisterPendingOperations,
-  } = useEditorData({ id, setNodes }) as ReturnType<typeof useEditorData> & {
-    scanAndRegisterPendingOperations: (nodes: Node[]) => void;
-  };
-
-  // 自动保存
-  useAutoSave({
-    gameId: id,
-    content: textContent,
-    slug,
-    ready: !loading && !!originalGame,
-    onCloudSave: cloudSave,
-    onStatusChange: setSaveStatus,
-  });
-
-  const { currentDsl, handleStoryChange, handleSidebarChange } = useEditorViewSync({
-    activeTab,
-    setViewMode,
-    nodes,
-    edges,
-    setNodes,
-    setEdges,
-    originalGame,
-    setOriginalGame,
-    textContent,
-    setTextContent,
-    initialFlow,
-    scanAndRegisterPendingOperations,
-  });
+    currentDsl,
+    saveStatus,
+    handleSave,
+    handleStoryChange,
+    handleSidebarChange,
+    handleImport,
+  } = useEditorScript({ id, nodes, edges, setNodes, setEdges });
 
   useEffect(() => {
     if (!loading && searchParams.get('showImporter') === 'true') {
@@ -152,23 +122,6 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
       setSelectedEdge(edges[0] || null);
     },
   });
-
-  async function handleSave() {
-    // 流程图模式下，viewMode 是 visual；故事模式下是 text
-    const viewMode = activeTab === 'flowchart' ? 'visual' : 'text';
-    const saved = await saveGame(nodes, edges, viewMode, activeTab);
-    setSaveStatus(saved ? 'saved' : 'unsaved');
-  }
-
-  async function handleImport(script: string) {
-    await handleScriptImport(
-      script,
-      (newNodes) => setNodes(newNodes),
-      (newEdges) => setEdges(newEdges),
-      'text',
-      setViewMode,
-    );
-  }
 
   const {
     onConnect,
@@ -273,7 +226,7 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
             content={textContent}
             game={originalGame}
             id={id}
-            onChange={setOriginalGame}
+            onChange={updateSettings}
             onSlugChange={setSlug}
             slug={slug}
           />
@@ -356,6 +309,11 @@ export default function VisualEditor({ id, previewUrl }: { id: string; previewUr
           existingScript={hasSubstantialScript(originalGame) ? textContent : undefined}
           onImport={handleImport}
           onClose={() => setShowImporter(false)}
+          onManualStart={() => {
+            setShowImporter(false);
+            useEditorStore.getState().setActiveTab('story');
+            useEditorStore.getState().setGuideOpen(true);
+          }}
           onSaveStory={async (story) => {
             try {
               await fetch(`/api/cms/games/${id}`, {

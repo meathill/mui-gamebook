@@ -15,6 +15,7 @@ import {
   GitBranchIcon,
   SidebarIcon,
 } from '@phosphor-icons/react';
+import EditorGuide from './editor-guide';
 import { useEditorStore } from '@/lib/editor/store';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { SaveStatus } from '@/hooks/useAutoSave';
@@ -68,8 +69,8 @@ export default function EditorToolbar({
   const toggleChatOpen = useEditorStore((s) => s.toggleChatOpen);
 
   return (
-    <header className="bg-white border-b px-3 sm:px-4 py-2 flex justify-between items-center z-10 sticky top-16">
-      <div className="flex items-center gap-3">
+    <header className="bg-white border-b px-2 sm:px-4 py-2 flex flex-wrap gap-y-1 justify-between items-center z-10 sticky top-16">
+      <div className="flex items-center sm:gap-3">
         <Link
           href="/my/games"
           prefetch={false}
@@ -83,26 +84,26 @@ export default function EditorToolbar({
         <Tabs
           value={activeTab}
           onValueChange={(value) => setActiveTab(value as Tab)}
-          className="ml-2">
+          className="sm:ml-2">
           <TabsList className="h-auto bg-gray-100 p-0.5">
             <TabsTrigger
               value="settings"
               aria-label={t('settings')}
-              className="h-auto flex-none gap-1.5 px-3 py-3 text-xs sm:px-2.5 sm:py-1.5">
+              className="h-auto min-w-10 flex-none gap-1.5 px-2.5 py-3 text-xs sm:py-1.5">
               <GearIcon size={14} />
               <span className="hidden sm:inline">{t('settings')}</span>
             </TabsTrigger>
             <TabsTrigger
               value="story"
               aria-label={t('story')}
-              className="h-auto flex-none gap-1.5 px-3 py-3 text-xs sm:px-2.5 sm:py-1.5">
+              className="h-auto min-w-10 flex-none gap-1.5 px-2.5 py-3 text-xs sm:py-1.5">
               <BookOpenIcon size={14} />
               <span className="hidden sm:inline">{t('story')}</span>
             </TabsTrigger>
             <TabsTrigger
               value="flowchart"
               aria-label={t('flowchart')}
-              className="h-auto flex-none gap-1.5 px-3 py-3 text-xs sm:px-2.5 sm:py-1.5">
+              className="h-auto min-w-10 flex-none gap-1.5 px-2.5 py-3 text-xs sm:py-1.5">
               <GitBranchIcon size={14} />
               <span className="hidden sm:inline">{t('flowchart')}</span>
             </TabsTrigger>
@@ -113,7 +114,8 @@ export default function EditorToolbar({
       {/* 中部槽位：素材协助邀请 banner（组件自带响应式隐藏） */}
       {mediaAssistanceBanner}
 
-      <div className="flex items-center gap-1.5">
+      <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
+        <EditorGuide />
         {/* 流程图模式的工具按钮 */}
         {activeTab === 'flowchart' && (
           <>

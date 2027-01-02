@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { saveDraft, loadDraft, clearDraft } from '@/hooks/useAutoSave';
+import { act, renderHook } from '@testing-library/react';
+import { saveDraft, loadDraft, clearDraft, useAutoSave } from '@/hooks/useAutoSave';
 
 // Mock localStorage
 const store: Record<string, string> = {};
@@ -105,4 +106,65 @@ describe('useAutoSave - localStorage 草稿操作', () => {
       expect(loadDraft('game-2')).not.toBeNull();
     });
   });
+});
+
+it('只修改作品网址也会提示未保存，自动保存不会覆盖后续的修改', async () => {
+  vi.useFakeTimers();
+  try {
+    const onStatusChange = vi.fn();
+    const onCloudSave = vi.fn(async () => true);
+    const { rerender, unmount } = renderHook(
+      (slug: string) => useAutoSave({ gameId: 'qa', content: '正文', slug, ready: true, onCloudSave, onStatusChange }),
+      { initialProps: 'first' },
+    );
+    rerender('second');
+    expect(onStatusChange).toHaveBeenLastCalledWith('unsaved');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20000);
+    });
+    expect(onCloudSave).toHaveBeenCalledWith('正文', 'second');
+    expect(onStatusChange).toHaveBeenLastCalledWith('saved');
+    rerender('first');
+    expect(onStatusChange).toHaveBeenLastCalledWith('unsaved');
+    unmount();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('未改动的页面关闭时不覆盖其他标签页草稿，恢复本地草稿后仍提示未保存', () => {
+  const onStatusChange = vi.fn();
+  const onCloudSave = vi.fn(async () => true);
+  const { unmount, rerender } = renderHook(
+    (content: string) =>
+      useAutoSave({
+        gameId: 'restore',
+        content,
+        initialCloudContent: '旧稿',
+        slug: 'forest',
+        ready: true,
+        onCloudSave,
+        onStatusChange,
+      }),
+    { initialProps: '旧稿' },
+  );
+  saveDraft('restore', '另一页的修改');
+  window.dispatchEvent(new Event('beforeunload'));
+  expect(loadDraft('restore')?.content).toBe('另一页的修改');
+  rerender('本地草稿');
+  expect(onStatusChange).toHaveBeenLastCalledWith('unsaved');
+  unmount();
+  const restored = renderHook(() =>
+    useAutoSave({
+      gameId: 'restore',
+      content: '本地草稿',
+      initialCloudContent: '旧稿',
+      slug: 'forest',
+      ready: true,
+      onCloudSave,
+      onStatusChange,
+    }),
+  );
+  expect(onStatusChange).toHaveBeenLastCalledWith('unsaved');
+  restored.unmount();
 });

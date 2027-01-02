@@ -28,6 +28,7 @@ interface EditorState {
   chatOpen: boolean;
   leftSidebarOpen: boolean;
   showImporter: boolean;
+  isGuideOpen: boolean;
 
   // 选中元素
   selectedNode: Node | null;
@@ -58,6 +59,7 @@ interface EditorActions {
   setLeftSidebarOpen: (open: boolean) => void;
   toggleLeftSidebar: () => void;
   setShowImporter: (show: boolean) => void;
+  setGuideOpen: (open: boolean) => void;
 
   // 选中元素操作
   setSelectedNode: (node: Node | null) => void;
@@ -132,6 +134,7 @@ const initialState: EditorState = {
   chatOpen: uiPrefs.chatOpen,
   leftSidebarOpen: uiPrefs.leftSidebarOpen,
   showImporter: false,
+  isGuideOpen: false,
   selectedNode: null,
   selectedEdge: null,
   loading: true,
@@ -198,6 +201,7 @@ export const useEditorStore = create<EditorState & EditorActions>()(
           return { leftSidebarOpen };
         }),
       setShowImporter: (showImporter) => set({ showImporter }),
+      setGuideOpen: (isGuideOpen) => set({ isGuideOpen }),
 
       // 选中元素操作
       setSelectedNode: (selectedNode) => set({ selectedNode }),

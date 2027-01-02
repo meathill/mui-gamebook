@@ -25,6 +25,26 @@ export function readAssetDraft(kind: AssetToolKind, source: string): DslDraft {
   return draft;
 }
 
+export class MinigameVariablesError extends Error {
+  constructor() {
+    super('小游戏变量每行填写一组，名称不能重复。例如 score: 得分');
+  }
+}
+
+function parseMinigameVariables(source: string) {
+  // 只处理每行开头的变量名分隔符，不改动说明或多行文本中的冒号。
+  const normalized = source.replace(/^([\p{L}\p{N}_-]+)[ \t]*[:：][ \t]*/gmu, '$1: ');
+  let variables: Record<string, unknown>;
+  try {
+    variables = loadObject(normalized);
+  } catch {
+    throw new MinigameVariablesError();
+  }
+  if (!Object.entries(variables).every(([key, value]) => key.trim() && typeof value === 'string' && value.trim()))
+    throw new MinigameVariablesError();
+  return variables;
+}
+
 export function writeAssetDraft(draft: DslDraft, original: string): string {
   const data = loadObject(original);
   const value = data[draft.kind];
@@ -42,10 +62,7 @@ export function writeAssetDraft(draft: DslDraft, original: string): string {
   if (draft.kind === 'audio') section.type = draft.audioType;
   if (draft.kind === 'minigame') {
     if (draft.minigameVariables.trim()) {
-      const variables = loadObject(draft.minigameVariables);
-      if (!Object.values(variables).every((item) => typeof item === 'string'))
-        throw new Error('小游戏变量须使用“变量名: 用途说明”的格式');
-      section.variables = variables;
+      section.variables = parseMinigameVariables(draft.minigameVariables);
     } else delete section.variables;
   }
   data[draft.kind] = section;

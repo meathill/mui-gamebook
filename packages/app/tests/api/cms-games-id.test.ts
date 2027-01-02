@@ -134,6 +134,7 @@ describe('PUT /api/cms/games/[id]', () => {
     const res = await PUT(makeReq({ content: VALID_CONTENT, slug: 'taken-slug' }, 'PUT'), makeParams());
 
     expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: 'SLUG_TAKEN' });
   });
 
   it('成功路径：更新 games 和 gameContent 两张表', async () => {

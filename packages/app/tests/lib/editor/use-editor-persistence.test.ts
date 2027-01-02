@@ -23,6 +23,21 @@ describe('编辑器条件保存', () => {
     expect(result.current.revisionRef.current).toBe(5);
   });
 
+  it('网址重名时提示更换网址，保留当前版本', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: false,
+        status: 409,
+        json: async () => ({ code: 'SLUG_TAKEN', error: 'Slug already exists' }),
+      })),
+    );
+    const { result } = renderHook(() => useEditorPersistence('1', { slugTaken: '请更换作品网址' }));
+    result.current.revisionRef.current = 3;
+    await expect(result.current.persist('draft', 'taken')).rejects.toThrow('请更换作品网址');
+    expect(result.current.revisionRef.current).toBe(3);
+  });
+
   it('冲突保留原版本，不采用未读取过的云端版本重试覆盖', async () => {
     vi.stubGlobal(
       'fetch',

@@ -366,14 +366,18 @@
       "batchAssetsConfirm": "这将扫描所有节点并生成缺失的 AI 素材。可能需要一些时间，确定继续吗？",
       "batchAssetsSuccess": "成功生成 {count} 个素材！页面即将刷新...",
       "batchAssetsFailed": "素材生成失败：{error}",
-      "importInvalid": "导入的脚本无效：{error}"
+      "importInvalid": "导入的脚本无效：{error}",
+      "slugTaken": "这个作品网址已被占用。请在「设置」中换一个作品网址标识，再保存。",
+      "titleRequired": "请在「设置」中填写作品标题，再保存。",
+      "slugRequired": "请在「设置」中填写作品网址标识，再保存。",
+      "invalidStory": "故事格式有误，请检查正文。{error}"
     },
     "settings": {
       "heading": "游戏配置",
       "title": "标题",
-      "slug": "Slug",
+      "slug": "作品网址标识",
       "slugPlaceholder": "game-url-slug",
-      "slugHint": "URL 路径标识，仅支持小写字母、数字和连字符",
+      "slugHint": "可以保留自动生成的标识。修改时请使用小写字母、数字和连字符，不能与其他作品重复。",
       "language": "作品语言",
       "languageHint": "用于对应语言站点的优先展示和筛选",
       "description": "描述",
@@ -383,7 +387,7 @@
       "publishStatus": "发布状态",
       "published": "已发布",
       "draft": "草稿",
-      "publishHint": "已发布的游戏会在首页对所有人可见。",
+      "publishHint": "修改发布状态后请点「保存」。发布后所有人都能看到作品，草稿也可以预览。",
       "aiStyleHeading": "AI 风格（作用于全篇故事）",
       "imageStyle": "图片风格",
       "imageStylePlaceholder": "全局艺术风格提示词（如：水彩画风，奇幻风格）...",
@@ -669,7 +673,9 @@
         "minigameVariables": "小游戏变量（可选）",
         "minigameVariablesPlaceholder": "score: 得分",
         "minigameVariablesHint": "每行一个变量，格式为“变量名: 用途说明”。",
-        "manageMedia": "上传、生成或预览素材"
+        "manageMedia": "上传、生成或预览素材",
+        "minigameHint": "描述玩法或填写已有小游戏地址，至少填一项。只写描述不会自动生成可玩的小游戏。",
+        "invalidVariables": "每行写一个变量名和用途，名称不能重复。例如 score: 得分。不需要变量时可以留空。"
       },
       "content": {
         "sceneName": "场景名称",
@@ -852,6 +858,33 @@
           "description": "一个好的推理故事需要线索、嫌疑人和意想不到的结局。玩家扮演侦探，通过询问证人、检查现场来寻找真相。错误的推理可能会让真凶逍遥法外，甚至让无辜者蒙冤。",
           "example": "豪华别墅的书房里，著名收藏家被发现死在自己的椅子上。门窗紧锁，没有任何暴力痕迹。作为被请来的私家侦探，你注意到桌上的茶杯还冒着热气..."
         }
+      },
+      "manualStart": "手动创作，查看新手教程"
+    },
+    "guide": {
+      "label": "新手教程",
+      "title": "写一个有两个结局的故事",
+      "description": "从森林入口出发，让读者自己决定往哪儿走。随时点工具栏的问号重新查看。",
+      "close": "返回编辑器",
+      "opening": {
+        "title": "写下开场",
+        "body": "打开「故事」，保留开场标题 start。把下面的示例正文换成「你站在森林入口，想往哪边走？」。"
+      },
+      "choice": {
+        "title": "让读者走进森林",
+        "body": "点「添加选项」，将「添加到场景」设为 start，选项文字填「走进森林」。勾选「新建目标场景并连接」，输入「林中小屋」，点「插入」。"
+      },
+      "branch": {
+        "title": "再添一条路",
+        "body": "再点「添加选项」，仍加到 start。用「沿河前行」新建并连接「河边」。在两个新场景的标题下各写一句结局。已有场景可直接从「跳转到场景」中选。"
+      },
+      "settings": {
+        "title": "检查设置",
+        "body": "在「设置」里填写标题，保留自动生成的网址标识和默认播放模式。先保持草稿状态，点「保存」。"
+      },
+      "preview": {
+        "title": "试玩两个结局",
+        "body": "点「预览」和「开始冒险」，选「走进森林」。再次打开预览时，点「重新开始」并确认，再试「沿河前行」。要修改选项，回到正文点击方括号里的文字。"
       }
     }
   }

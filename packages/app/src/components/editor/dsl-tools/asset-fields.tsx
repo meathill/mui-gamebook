@@ -36,6 +36,7 @@ export default function AssetFields({
       <TextField
         label={t('prompt')}
         value={draft.prompt}
+        hint={draft.kind === 'minigame' ? t('minigameHint') : undefined}
         onChange={(prompt) => onChange({ prompt })}
         multiline
       />

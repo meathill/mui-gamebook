@@ -33,6 +33,32 @@ describe('EditorToolbar', () => {
     useEditorStore.setState({ activeTab: 'story', chatOpen: false });
   });
 
+  it.each(['settings', 'story'] as const)('%s 可随时打开教程，并保留当前页面', (activeTab) => {
+    useEditorStore.setState({ activeTab });
+    render(<EditorToolbar {...baseProps} />);
+    fireEvent.click(screen.getByRole('button', { name: '新手教程' }));
+    const guide = screen.getByRole('dialog');
+    for (const text of ['start', '添加到场景', '跳转到场景', '林中小屋', '河边', '设置', '预览'])
+      expect(guide).toHaveTextContent(text);
+    fireEvent.click(screen.getByRole('button', { name: '返回编辑器' }));
+    expect(useEditorStore.getState().activeTab).toBe(activeTab);
+    expect(baseProps.onSave).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['en', 'Quick guide', 'Start Over'],
+    ['ja', '入門ガイド', '最初からやり直す'],
+  ] as const)('教程使用 %s 的按钮名称', (locale, label, restart) => {
+    rtlRender(
+      <StudioIntlProvider locale={locale}>
+        <EditorToolbar {...baseProps} />
+      </StudioIntlProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: label }));
+    expect(screen.getByRole('dialog')).toHaveTextContent(restart);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  });
+
   it('显示游戏标题', () => {
     render(
       <EditorToolbar

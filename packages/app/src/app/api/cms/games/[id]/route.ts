@@ -93,7 +93,7 @@ export async function PUT(req: Request, { params }: Props) {
       .where(and(eq(schema.games.slug, newSlug), ne(schema.games.id, id)))
       .get();
     if (existing) {
-      return NextResponse.json({ error: 'Slug already exists' }, { status: 409 });
+      return NextResponse.json({ code: 'SLUG_TAKEN', error: 'Slug already exists' }, { status: 409 });
     }
     finalSlug = newSlug;
   }

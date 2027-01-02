@@ -72,7 +72,7 @@ export function useEditorViewSync({
   }, [originalGame, setTextContent]);
 
   const currentDsl = useMemo(() => {
-    if (activeTab === 'story') return textContent;
+    if (activeTab !== 'flowchart') return textContent;
     if (!originalGame || nodes.length === 0) return textContent;
     return stringify(flowToGame(nodes as Node<SceneNodeData>[], edges, originalGame));
   }, [activeTab, textContent, originalGame, nodes, edges]);

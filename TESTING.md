@@ -78,6 +78,8 @@ typecheck 目前**没有接入 CI**，只作为本地开发工具使用。
 
 ## DSL 快速工具回归
 
+手动创作验收：用未发布草稿从导入器打开新手教程，在 `start` 连续添加两个选项，分别新建并连接不同结局。把光标移到结局正文，确认「添加到场景」跟随光标，再改选其他场景插入并撤销。修改标题后切回故事保存，刷新并分别试玩两个结局。另测仅改配置后等待 20 秒自动保存、网址重名和双标签页版本冲突，两种冲突应给出不同的修改建议。
+
 片段与事务测试位于 `packages/app/tests/lib/editor/dsl-*.test.ts`，真实 TipTap + dialog 交互测试位于 `packages/app/tests/components/dsl-tool-dialog.test.tsx`；表达式往返覆盖在 `packages/parser/tests/expression-stringify.test.ts`，文本原样保存覆盖在 `packages/app/tests/lib/editor/useEditorData.test.ts`。
 
 验收需覆盖：工具栏创建后再次点击编辑、手动改文本后回填、取消/撤销/重做、中文输入法、弹窗期间外部修改、嵌套条件，以及语音/静态媒体/未知字段经保存与流程图往返的保留。

@@ -19,12 +19,21 @@ interface Props {
   existingScript?: string;
   onImport: (script: string) => void;
   onClose: () => void;
+  onManualStart?: () => void;
   onSaveStory?: (story: string) => void;
 }
 
 type ScriptMode = 'unset' | 'regenerate' | 'revise';
 
-export default function StoryImporter({ id, initialStory, existingScript, onImport, onClose, onSaveStory }: Props) {
+export default function StoryImporter({
+  id,
+  initialStory,
+  existingScript,
+  onImport,
+  onClose,
+  onManualStart,
+  onSaveStory,
+}: Props) {
   const t = useTranslations('editor.importer');
   const [story, setStory] = useState(initialStory || '');
   const dialog = useDialog();
@@ -160,6 +169,15 @@ export default function StoryImporter({ id, initialStory, existingScript, onImpo
             <XIcon size={24} />
           </button>
         </div>
+
+        {onManualStart && !existingScript && !loading && (
+          <button
+            type="button"
+            onClick={onManualStart}
+            className="mb-4 min-h-10 w-full rounded-lg border border-orange-200 bg-orange-50 px-4 py-2 text-sm font-medium text-orange-900 hover:bg-orange-100">
+            {t('manualStart')}
+          </button>
+        )}
 
         {/* 创作引导 */}
         <div className="bg-linear-to-r from-purple-50 to-blue-50 rounded-lg p-4 mb-4 border border-purple-100">

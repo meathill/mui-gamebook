@@ -55,8 +55,14 @@ export default function EditorSettingsTab({ game, id, onChange, onSlugChange, sl
         <div className="lg:col-span-2 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('title')}</label>
+              <label
+                htmlFor="game-title"
+                className="block text-sm font-medium text-gray-700 mb-1">
+                {t('title')}
+              </label>
               <Input
+                id="game-title"
+                required
                 type="text"
                 value={game.title}
                 onChange={(e) => handleChange('title', e.target.value)}
@@ -64,8 +70,14 @@ export default function EditorSettingsTab({ game, id, onChange, onSlugChange, sl
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('slug')}</label>
+              <label
+                htmlFor="game-slug"
+                className="block text-sm font-medium text-gray-700 mb-1">
+                {t('slug')}
+              </label>
               <Input
+                id="game-slug"
+                required
                 type="text"
                 value={slug}
                 onChange={(e) => onSlugChange(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}

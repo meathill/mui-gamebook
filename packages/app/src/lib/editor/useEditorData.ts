@@ -29,15 +29,17 @@ interface UseEditorDataProps {
 
 interface UseEditorDataReturn {
   originalGame: EditorGame | null;
+  updateSettings: (game: EditorGame) => void;
   setOriginalGame: React.Dispatch<React.SetStateAction<EditorGame | null>>;
   slug: string;
   setSlug: React.Dispatch<React.SetStateAction<string>>;
+  initialCloudContent: string;
   textContent: string;
   setTextContent: React.Dispatch<React.SetStateAction<string>>;
   loading: boolean;
   saving: boolean;
   error: string;
-  handleSave: (nodes: Node[], edges: Edge[], viewMode: 'visual' | 'text', activeTab: string) => Promise<boolean>;
+  handleSave: (nodes: Node[], edges: Edge[], viewMode: 'visual' | 'text') => Promise<boolean>;
   /** 静默云端保存（自动保存用），不弹 dialog */
   cloudSave: (content: string, slug: string) => Promise<boolean>;
   handleGenerateAssets: () => Promise<void>;
@@ -49,6 +51,7 @@ interface UseEditorDataReturn {
     setViewMode: (mode: 'visual' | 'text') => void,
   ) => Promise<void>;
   initialFlow: { nodes: Node[]; edges: Edge[] } | null;
+  scanAndRegisterPendingOperations: (nodes: Node[]) => void;
 }
 
 export function useEditorData({ id, setNodes }: UseEditorDataProps): UseEditorDataReturn {
@@ -56,12 +59,14 @@ export function useEditorData({ id, setNodes }: UseEditorDataProps): UseEditorDa
   const dialog = useDialog();
   const { revisionRef, persist } = useEditorPersistence(id, {
     conflict: t('cloudConflict'),
+    slugTaken: t('slugTaken'),
     saveFailed: t('saveFailed'),
   });
   const conflictNotifiedRef = useRef(false);
 
   const [originalGame, setOriginalGame] = useState<EditorGame | null>(null);
   const [slug, setSlug] = useState('');
+  const [initialCloudContent, setInitialCloudContent] = useState('');
   const [textContent, setTextContent] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -147,11 +152,14 @@ export function useEditorData({ id, setNodes }: UseEditorDataProps): UseEditorDa
 
         const result = parse(contentToUse);
         if (result.success) {
-          setOriginalGame({ ...result.data, ...data });
+          setOriginalGame(
+            contentToUse === data.content ? { ...result.data, ...data } : { ...data, ...result.data, slug: data.slug },
+          );
           if (wasPublishedRef.current === null) {
             wasPublishedRef.current = Boolean(data.published);
           }
           setSlug(data.slug);
+          setInitialCloudContent(data.content);
           setTextContent(contentToUse);
           const flow = gameToFlow(result.data);
           setInitialFlow(flow);
@@ -184,56 +192,36 @@ export function useEditorData({ id, setNodes }: UseEditorDataProps): UseEditorDa
     [handleOperationComplete],
   );
 
-  async function handleSave(
-    nodes: Node[],
-    edges: Edge[],
-    viewMode: 'visual' | 'text',
-    activeTab: string,
-  ): Promise<boolean> {
+  function updateSettings(game: EditorGame) {
+    setOriginalGame(game);
+    if (!game.title?.trim()) return;
+    setTextContent((current) => updateScriptMetadata(current, game));
+  }
+
+  async function handleSave(nodes: Node[], edges: Edge[], viewMode: 'visual' | 'text'): Promise<boolean> {
     if (!originalGame) return false;
     setSaving(true);
 
     try {
-      let gameToSave = originalGame;
-
-      if (activeTab === 'story') {
-        if (viewMode === 'visual') {
-          gameToSave = flowToGame(nodes as Node<SceneNodeData>[], edges, originalGame);
-        } else {
-          const result = parse(textContent);
-          if (result.success) {
-            gameToSave = { ...originalGame, ...result.data };
-          } else {
-            throw new Error(`Cannot save: Invalid Markdown. ${result.error}`);
-          }
-        }
-      } else {
-        if (viewMode === 'visual') {
-          const contentGame = flowToGame(nodes as Node<SceneNodeData>[], edges, originalGame);
-          gameToSave = { ...originalGame, scenes: contentGame.scenes };
-        } else {
-          const result = parse(textContent);
-          if (result.success) {
-            gameToSave = { ...originalGame, scenes: result.data.scenes };
-          }
-        }
-      }
-
+      if (!originalGame.title?.trim()) throw new Error(t('titleRequired'));
+      if (!slug) throw new Error(t('slugRequired'));
       const content =
-        viewMode === 'text'
-          ? activeTab === 'story'
-            ? textContent
-            : updateScriptMetadata(textContent, gameToSave)
-          : stringify(gameToSave);
-      setTextContent(content);
+        viewMode === 'visual'
+          ? stringify(flowToGame(nodes as Node<SceneNodeData>[], edges, originalGame))
+          : textContent;
+      const result = parse(content);
+      if (!result.success) throw new Error(t('invalidStory', { error: result.error }));
+      const gameToSave = result.data;
+      if (viewMode === 'visual') setTextContent(content);
 
       const saveResult = await persist(content, slug, {
         mediaAssistanceEnabled: originalGame.mediaAssistanceEnabled,
         mediaPlanningConfirmed: originalGame.mediaPlanningConfirmed,
       });
       if (saveResult.slug) {
-        setSlug(saveResult.slug);
+        setSlug((current) => (current === slug ? saveResult.slug! : current));
       }
+      conflictNotifiedRef.current = false;
       bindGameIdToSession(id);
       // GA4 关键事件 publish_story：只在草稿→已发布的跃迁时上报一次。
       // 下架后重新发布会再次上报（新的跃迁）；已发布状态的普通保存不上报。
@@ -252,17 +240,29 @@ export function useEditorData({ id, setNodes }: UseEditorDataProps): UseEditorDa
     }
   }
 
-  /** 静默云端保存（自动保存用），不弹 dialog，返回是否成功 */
+  // 定时保存失败时仅提示一次需要作者处理的冲突。
   async function cloudSave(contentToSave: string, slugToSave: string): Promise<boolean> {
+    // 切换发布状态需要手动确认，不能因为定时保存就把草稿公开。
+    if (!originalGame?.title?.trim() || !slugToSave) return false;
+    const parsed = parse(contentToSave);
+    if (!parsed.success || Boolean(parsed.data.published) !== wasPublishedRef.current) return false;
     try {
-      const result = await persist(contentToSave, slugToSave);
+      const result = await persist(contentToSave, slugToSave, {
+        mediaAssistanceEnabled: originalGame.mediaAssistanceEnabled,
+        mediaPlanningConfirmed: originalGame.mediaPlanningConfirmed,
+      });
       if (result.slug) {
-        setSlug(result.slug);
+        setSlug((current) => (current === slugToSave ? result.slug! : current));
       }
+      conflictNotifiedRef.current = false;
       bindGameIdToSession(id);
       return true;
     } catch (error) {
-      if (error instanceof Error && error.message === t('cloudConflict') && !conflictNotifiedRef.current) {
+      if (
+        error instanceof Error &&
+        (error.message === t('cloudConflict') || error.message === t('slugTaken')) &&
+        !conflictNotifiedRef.current
+      ) {
         conflictNotifiedRef.current = true;
         void dialog.error(error.message);
       }
@@ -312,9 +312,11 @@ export function useEditorData({ id, setNodes }: UseEditorDataProps): UseEditorDa
 
   return {
     originalGame,
+    updateSettings,
     setOriginalGame,
     slug,
     setSlug,
+    initialCloudContent,
     textContent,
     setTextContent,
     loading,
@@ -326,5 +328,5 @@ export function useEditorData({ id, setNodes }: UseEditorDataProps): UseEditorDa
     handleScriptImport,
     initialFlow,
     scanAndRegisterPendingOperations,
-  } as UseEditorDataReturn & { scanAndRegisterPendingOperations: (nodes: Node[]) => void };
+  };
 }

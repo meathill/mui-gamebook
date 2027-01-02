@@ -70,6 +70,14 @@ describe('useEditorViewSync 编辑器多视图同步', () => {
     });
     expect(result.current.textContent).toContain('hp: 10');
 
+    // 设置页也要使用最新剧本，不能从上次打开的画布恢复旧正文。
+    act(() => {
+      result.current.handleStoryChange(result.current.textContent.replace('开场正文', '修改后的开场'));
+      result.current.setActiveTab('settings');
+    });
+    expect(result.current.currentDsl).toBe(result.current.textContent);
+    expect(result.current.currentDsl).toContain('修改后的开场');
+
     // 切换到 flowchart 应按最新文本重建画布并切到 visual 模式
     act(() => {
       result.current.setActiveTab('flowchart');

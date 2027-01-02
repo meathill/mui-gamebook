@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { isImeComposing } from '@/lib/keyboard';
+import { MinigameVariablesError } from '@/lib/editor/dsl-tools/assets';
 import { isAssetTool, type DslDraft } from '@/lib/editor/dsl-tools/types';
 import type { DslEditSession } from '@/lib/editor/dsl-tools/session';
 import ContentFields from './content-fields';
@@ -52,7 +53,7 @@ export default function DslToolDialog({
     try {
       onApply(draft);
     } catch (cause) {
-      setError((cause as Error).message);
+      setError(cause instanceof MinigameVariablesError ? t('asset.invalidVariables') : (cause as Error).message);
     }
   }
   return (

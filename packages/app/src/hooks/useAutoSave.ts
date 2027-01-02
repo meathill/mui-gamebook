@@ -16,6 +16,7 @@ export type SaveStatus = 'saved' | 'saving' | 'unsaved';
 
 interface UseAutoSaveOptions {
   gameId: string;
+  initialCloudContent?: string;
   content: string;
   slug: string;
   /** 是否已完成初始加载（避免加载过程中触发保存） */
@@ -64,123 +65,77 @@ export function clearDraft(gameId: string): void {
 
 // ---- Hook ----
 
-export function useAutoSave({ gameId, content, slug, ready, onCloudSave, onStatusChange }: UseAutoSaveOptions): void {
-  // 追踪"上次成功同步到云端的内容"，用于判断是否有未保存变更
-  const lastCloudContentRef = useRef<string>('');
-  // 上次云端保存完成的时间
-  const lastCloudSaveTimeRef = useRef<number>(0);
-  // 是否正在执行云端保存
-  const savingRef = useRef(false);
-  // 云端定时器
-  const cloudTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // localStorage 防抖定时器
-  const localTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // 最新的 content/slug 引用（避免闭包陷阱）
-  const contentRef = useRef(content);
-  const slugRef = useRef(slug);
-  // 初始内容（加载时的内容），用于判断是否有实质变更
-  const initialContentRef = useRef<string | null>(null);
+export function useAutoSave({
+  gameId,
+  content,
+  initialCloudContent,
+  slug,
+  ready,
+  onCloudSave,
+  onStatusChange,
+}: UseAutoSaveOptions) {
+  const savedRef = useRef<{ content: string; slug: string } | null>(null);
+  const latest = useRef({ content, slug, onCloudSave });
+  latest.current = { content, slug, onCloudSave };
 
-  contentRef.current = content;
-  slugRef.current = slug;
-
-  // 记录初始内容
-  useEffect(() => {
-    if (ready && initialContentRef.current === null) {
-      initialContentRef.current = content;
-      lastCloudContentRef.current = content;
-    }
-  }, [ready, content]);
-
-  // localStorage 防抖保存
-  useEffect(() => {
-    if (!ready || !gameId) return;
-
-    if (localTimerRef.current) clearTimeout(localTimerRef.current);
-    localTimerRef.current = setTimeout(() => {
-      saveDraft(gameId, content);
-    }, LOCAL_DEBOUNCE_MS);
-
-    return () => {
-      if (localTimerRef.current) clearTimeout(localTimerRef.current);
-    };
-  }, [content, gameId, ready]);
-
-  // 更新保存状态
-  const updateStatus = useCallback(
-    (status: SaveStatus) => {
-      onStatusChange?.(status);
+  const markSaved = useCallback(
+    (savedContent: string, savedSlug: string) => {
+      savedRef.current = { content: savedContent, slug: savedSlug };
+      const isCurrent = latest.current.content === savedContent && latest.current.slug === savedSlug;
+      if (isCurrent) clearDraft(gameId);
+      onStatusChange?.(isCurrent ? 'saved' : 'unsaved');
     },
-    [onStatusChange],
+    [gameId, onStatusChange],
   );
 
-  // 云端保存执行
-  const doCloudSave = useCallback(async () => {
-    const currentContent = contentRef.current;
-    const currentSlug = slugRef.current;
-
-    // 没有变更则跳过
-    if (currentContent === lastCloudContentRef.current) return;
-    if (savingRef.current) return;
-
-    savingRef.current = true;
-    updateStatus('saving');
-
-    try {
-      const success = await onCloudSave(currentContent, currentSlug);
-      if (success) {
-        lastCloudContentRef.current = currentContent;
-        lastCloudSaveTimeRef.current = Date.now();
-        // 云端保存成功后清除本地草稿
-        clearDraft(gameId);
-        updateStatus('saved');
-      } else {
-        updateStatus('unsaved');
-      }
-    } catch {
-      updateStatus('unsaved');
-    } finally {
-      savingRef.current = false;
-    }
-  }, [gameId, onCloudSave, updateStatus]);
-
-  // 云端定时同步
   useEffect(() => {
     if (!ready || !gameId) return;
-
-    function scheduleCloudSave() {
-      if (cloudTimerRef.current) clearTimeout(cloudTimerRef.current);
-      cloudTimerRef.current = setTimeout(async () => {
-        await doCloudSave();
-        // 循环调度
-        scheduleCloudSave();
-      }, CLOUD_INTERVAL_MS);
-    }
-
-    scheduleCloudSave();
-
-    return () => {
-      if (cloudTimerRef.current) clearTimeout(cloudTimerRef.current);
-    };
-  }, [ready, gameId, doCloudSave]);
-
-  // 内容变更时更新状态为 unsaved
-  useEffect(() => {
-    if (!ready) return;
-    if (content !== lastCloudContentRef.current) {
-      updateStatus('unsaved');
-    }
-  }, [content, ready, updateStatus]);
-
-  // 页面卸载前紧急保存到 localStorage
-  useEffect(() => {
-    if (!gameId) return;
-
+    savedRef.current = { content: initialCloudContent ?? latest.current.content, slug: latest.current.slug };
     function handleBeforeUnload() {
-      saveDraft(gameId, contentRef.current);
+      if (latest.current.content !== savedRef.current?.content) saveDraft(gameId, latest.current.content);
     }
-
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [gameId]);
+  }, [gameId, ready, initialCloudContent]);
+
+  useEffect(() => {
+    if (!ready || !gameId) return;
+    const saved = savedRef.current;
+    const isSaved = saved?.content === content && saved.slug === slug;
+    onStatusChange?.(isSaved ? 'saved' : 'unsaved');
+    if (saved?.content === content) return;
+    const timer = setTimeout(() => {
+      if (savedRef.current?.content !== content) saveDraft(gameId, content);
+    }, LOCAL_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [content, slug, gameId, ready, onStatusChange]);
+
+  // 以固定间隔读取最新值，输入和状态更新不会反复重置计时器。
+  useEffect(() => {
+    if (!ready || !gameId) return;
+    let cancelled = false;
+    let timer = setTimeout(sync, CLOUD_INTERVAL_MS);
+    async function sync() {
+      const current = latest.current;
+      const saved = savedRef.current;
+      if (current.content !== saved?.content || current.slug !== saved.slug) {
+        onStatusChange?.('saving');
+        try {
+          const success = await current.onCloudSave(current.content, current.slug);
+          if (cancelled) return;
+          if (success) markSaved(current.content, current.slug);
+          else onStatusChange?.('unsaved');
+        } catch {
+          if (!cancelled) onStatusChange?.('unsaved');
+        }
+      }
+      if (!cancelled) timer = setTimeout(sync, CLOUD_INTERVAL_MS);
+    }
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [ready, gameId, markSaved, onStatusChange]);
+
+  return markSaved;
 }

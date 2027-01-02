@@ -5,6 +5,7 @@ import type { AssistanceSettings } from '../media-assistance/editor-save';
 
 interface PersistenceMessages {
   conflict?: string;
+  slugTaken?: string;
   saveFailed?: string;
 }
 
@@ -19,7 +20,10 @@ export function useEditorPersistence(id: string, messages?: PersistenceMessages)
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content, slug, expectedRevision: revisionRef.current, ...settings }),
       });
-      const result = (await response.json()) as { slug?: string; revision?: number; error?: string };
+      const result = (await response.json()) as { slug?: string; revision?: number; error?: string; code?: string };
+      if (response.status === 409 && result.code === 'SLUG_TAKEN') {
+        throw new Error(messages?.slugTaken ?? 'This URL is already in use. Choose a different one in Settings.');
+      }
       if (!response.ok)
         throw new Error(
           response.status === 409

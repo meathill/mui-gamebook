@@ -122,6 +122,19 @@ describe('StoryImporter', () => {
     expect(screen.getByTitle('选择 AI 提供者')).toBeInTheDocument();
   });
 
+  it('手动创作无需输入大纲或发送生成请求', () => {
+    const onManualStart = vi.fn();
+    render(
+      <StoryImporter
+        {...baseProps()}
+        onManualStart={onManualStart}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '手动创作，查看新手教程' }));
+    expect(onManualStart).toHaveBeenCalledOnce();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('点击关闭按钮触发 onClose', () => {
     const onClose = vi.fn();
     const { container } = render(<StoryImporter {...baseProps({ onClose })} />);

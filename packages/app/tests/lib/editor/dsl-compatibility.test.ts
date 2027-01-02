@@ -21,6 +21,25 @@ describe('编辑与保存兼容', () => {
     expect(next.extra).toEqual(game.extra);
   });
 
+  it('小游戏变量兼容中英文冒号，保留用途说明中的标点', () => {
+    const draft = readAssetDraft('minigame', '');
+    const output = writeAssetDraft(
+      { ...draft, prompt: '收集苹果', minigameVariables: 'score：收集：苹果数\n时间:耗时' },
+      '',
+    );
+    expect(readAssetDraft('minigame', output).minigameVariables).toBe('score: 收集：苹果数\n时间: 耗时');
+  });
+
+  it.each([
+    'score',
+    'score:',
+    'score: 1',
+    'score: 分数\nscore：重复',
+  ])('小游戏变量格式错误时给出示例 %s', (minigameVariables) => {
+    const draft = readAssetDraft('minigame', '');
+    expect(() => writeAssetDraft({ ...draft, prompt: '收集苹果', minigameVariables }, '')).toThrow('score: 得分');
+  });
+
   it('素材表单只改指定分区，保留所有未知字段', () => {
     const source = 'image:\n  prompt: 旧\n  custom: 保留\nminigame:\n  variables:\n    score: 得分\ncustom: 保留';
     const draft = readAssetDraft('image', source);

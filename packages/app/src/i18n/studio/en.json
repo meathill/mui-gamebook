@@ -366,14 +366,18 @@
       "batchAssetsConfirm": "This will scan all scenes and generate missing AI assets. It may take a while. Continue?",
       "batchAssetsSuccess": "Generated {count} assets! Refreshing page...",
       "batchAssetsFailed": "Asset generation failed: {error}",
-      "importInvalid": "Invalid imported script: {error}"
+      "importInvalid": "Invalid imported script: {error}",
+      "slugTaken": "This URL is taken. Choose a different URL slug in Settings and save again.",
+      "titleRequired": "Enter a title in Settings before saving.",
+      "slugRequired": "Enter a URL slug in Settings before saving.",
+      "invalidStory": "Check the story formatting. {error}"
     },
     "settings": {
       "heading": "Story Settings",
       "title": "Title",
-      "slug": "Slug",
+      "slug": "URL slug",
       "slugPlaceholder": "game-url-slug",
-      "slugHint": "URL path identifier; lowercase letters, numbers, and hyphens only",
+      "slugHint": "You can keep the generated slug. A new slug must be unique and use only lowercase letters, numbers and hyphens.",
       "language": "Story Language",
       "languageHint": "Used for priority display and filtering on the matching language site",
       "description": "Description",
@@ -383,7 +387,7 @@
       "publishStatus": "Publish Status",
       "published": "Published",
       "draft": "Draft",
-      "publishHint": "Published stories are visible to everyone on the homepage.",
+      "publishHint": "Click Save to change publication status. Published stories are public. You can preview a draft privately.",
       "aiStyleHeading": "AI Style (applies to the whole story)",
       "imageStyle": "Image Style",
       "imageStylePlaceholder": "Global art style prompt (e.g. watercolor, dark fantasy)...",
@@ -669,7 +673,9 @@
         "minigameVariables": "Minigame variables (optional)",
         "minigameVariablesPlaceholder": "score: Points earned",
         "minigameVariablesHint": "One variable per line, formatted as \"name: description\".",
-        "manageMedia": "Upload, generate, or preview asset"
+        "manageMedia": "Upload, generate, or preview asset",
+        "minigameHint": "Describe the gameplay or enter a link to an existing minigame. A description alone does not generate a playable game.",
+        "invalidVariables": "Use a unique name and a description on each line, e.g. score: Points earned. Leave blank if you need no variables."
       },
       "content": {
         "sceneName": "Scene name",
@@ -852,6 +858,33 @@
           "description": "A compelling mystery needs clues, suspects, and a surprising twist. Play as the detective interviewing witnesses and inspecting the scene—a wrong accusation lets the culprit walk free.",
           "example": "Inside a locked manor study, a renowned collector is found dead in his armchair with no signs of forced entry. As the private detective called to the scene, you notice the teacup on the desk is still warm..."
         }
+      },
+      "manualStart": "Write manually with the quick guide"
+    },
+    "guide": {
+      "label": "Quick guide",
+      "title": "Write a story with two endings",
+      "description": "Let readers choose a path at the edge of a forest. Reopen this guide anytime with the question mark in the toolbar.",
+      "close": "Back to editor",
+      "opening": {
+        "title": "Write the opening",
+        "body": "In Story, keep the start heading. Replace the sample paragraph with “You stand at the edge of the forest. Which way will you go?”"
+      },
+      "choice": {
+        "title": "Enter the forest",
+        "body": "Click Add Choice. Set Add to scene to start and enter “Enter the forest” as the choice label. Check “Create target scene and link to it”, name it Cabin and click Insert."
+      },
+      "branch": {
+        "title": "Add another path",
+        "body": "Add a second choice to start. Use “Follow the river” to create and link to Riverbank. Write an ending under each new heading. For an existing destination, use Go to scene."
+      },
+      "settings": {
+        "title": "Check the settings",
+        "body": "In Settings, enter a title. Keep the generated URL slug and default playback mode. Leave the story as a draft and click Save."
+      },
+      "preview": {
+        "title": "Try both endings",
+        "body": "Open Preview, click Start Adventure and choose “Enter the forest”. Reopen Preview, click Start Over and confirm to try “Follow the river”. To edit a choice, click its text in square brackets in Story."
       }
     }
   }
